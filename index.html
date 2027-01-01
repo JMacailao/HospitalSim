@@ -681,6 +681,116 @@ button.blue,
   color: #14233a;
   text-shadow: none;
 }
+#views {
+  position: absolute;
+  display: flex;
+  gap: 4px;
+  bottom: 124px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+}
+#views:empty,
+.panelOpen #views,
+.planning #views,
+.clean #views {
+  display: none;
+}
+#views button {
+  font-size: 11px;
+  padding: 6px 9px;
+  min-height: 30px;
+  background: #24507ded;
+}
+.hasViews #event {
+  bottom: 171px;
+}
+.hasViews #tip {
+  bottom: 168px;
+}
+.views10 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.viewCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px;
+  border-radius: 9px;
+  background: #24456a;
+}
+.viewCard.here {
+  background: #1f7a58;
+}
+.viewCard canvas {
+  width: 100%;
+  border-radius: 6px;
+  image-rendering: pixelated;
+}
+.viewCard:disabled canvas {
+  filter: grayscale(0.9) brightness(0.7);
+}
+.viewCard small {
+  color: #cfe8ff;
+}
+.mail {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #24354f;
+  font-size: 13px;
+}
+.mail small {
+  color: #9fb9d6;
+  white-space: nowrap;
+}
+.petPic {
+  width: 60px;
+  height: 42px;
+  image-rendering: pixelated;
+}
+#office {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  image-rendering: pixelated;
+}
+.map10 {
+  position: relative;
+  max-width: 440px;
+  margin: 0 auto 8px;
+}
+#map {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  image-rendering: pixelated;
+}
+.map10 button {
+  position: absolute;
+  transform: translate(-50%, 8%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+#lens {
+  width: min(100%, 360px);
+  height: auto;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+#lensNow {
+  text-align: center;
+}
 #photoBar {
   display: none;
 }
@@ -1231,6 +1341,169 @@ main #party:not(:empty) ~ #toast {
     transform: translate(var(--dx), 105dvh) rotate(540deg);
   }
 }
+#card10 {
+  position: absolute;
+  z-index: 3;
+  width: min(300px, calc(100% - 16px));
+  padding: 9px 11px 12px;
+  background: #1b2640;
+  border: 2px solid #0f182c;
+  border-radius: 7px;
+  box-shadow: 0 4px #0c1526a0;
+  color: white;
+  font: 800 13px N;
+  text-align: left;
+}
+#card10[hidden] {
+  display: none;
+}
+#card10::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: var(--x, 50%);
+  margin-left: -10px;
+  border: 10px solid transparent;
+  border-top: 0;
+  border-bottom-color: #1b2640;
+}
+#card10.over::before {
+  top: auto;
+  bottom: -11px;
+  border-top: 10px solid #1b2640;
+  border-bottom: 0;
+}
+#card10 .head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+#card10 .head b {
+  font: 900 16px N;
+}
+#card10 .head span {
+  flex: 1;
+  color: #8fa5cc;
+  font-weight: 900;
+  padding-left: 4px;
+}
+#card10 .head button {
+  width: 34px;
+  height: 34px;
+  margin: -4px -5px -4px 2px;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  font-size: 19px;
+}
+#card10 .five {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin: 3px 0 5px;
+}
+#card10 .five i {
+  filter: grayscale(1) brightness(0.45);
+}
+#card10 .five .on {
+  filter: none;
+}
+#card10 .money {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  margin-top: 5px;
+}
+#card10 .money span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#card10 .money strong {
+  font: 900 21px N;
+  margin-right: 7px;
+}
+#card10 .money em {
+  font: 900 17px N;
+  color: #7ff29a;
+}
+#card10 .ring {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(#1b2640 54%, transparent 56%), conic-gradient(#35bb68 var(--p), #2b3853 0);
+}
+#card10 .ring b {
+  font: 900 11px N;
+}
+#card10 p {
+  margin: 3px 0;
+  color: #7ff29a;
+  font-size: 13px;
+}
+#card10 .bad {
+  color: #ff9b8d;
+}
+#card10 small {
+  display: block;
+  color: #b6c8e6;
+  margin-top: 3px;
+}
+#card10 button {
+  color: white;
+}
+#card10 .do {
+  display: flex;
+  gap: 7px;
+  margin-top: 8px;
+}
+#card10 .do button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: none;
+  width: 46px;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px;
+  font-size: 17px;
+}
+#card10 .do button:first-child {
+  flex: 1;
+}
+#card10 .do .red {
+  background: #e8455a;
+  box-shadow:
+    inset 0 3px #ff9e97,
+    inset 0 -5px #b52840,
+    0 2px #101b31;
+}
+#card10 .do .short {
+  background: #344461;
+  color: #ff9b8d;
+  box-shadow:
+    inset 0 3px #7788a7,
+    inset 0 -5px #253351;
+}
+.card .note {
+  margin: 1px 0 3px;
+  font-size: 11px;
+  line-height: 1.25;
+  color: #7fd99b;
+}
+.card .need {
+  color: #f0b45c;
+}
+.card .title {
+  font-size: 1.06em;
+}
 @media (prefers-reduced-motion: reduce) {
   #party i {
     display: none;
@@ -1240,7 +1513,7 @@ main #party:not(:empty) ~ #toast {
   }
 }
 </style>
-<main><canvas></canvas><header><div id="stats" class="flex"></div><div id="sub" class="flex"></div><div id="ops" class="flex"></div><div id="stage"></div><div id="goals" class="flex"></div><div id="ribbon"></div></header><div id="tracking" hidden></div><div id="speech" hidden></div><div id="tip">Tap + to build • Drag to explore</div><section id="panel" hidden></section><div id="tools"></div><button id="restore" data-a="hideUI">Show UI</button><nav></nav><div id="plan" hidden></div><div id="tour" hidden></div><div id="event" hidden></div><div id="party" aria-live="polite"></div><div id="photoBar"></div><div id="fly" aria-hidden="true"></div><div id="toast" hidden></div><div id="saveWarning" hidden role="alert" style="position:absolute;z-index:999;top:25%;left:5%;width:90%;padding:8px;background:#92283b;text-align:center;pointer-events:none">Local save failed. Keep this tab open and allow site storage.</div></main>
+<main><canvas></canvas><header><div id="stats" class="flex"></div><div id="sub" class="flex"></div><div id="ops" class="flex"></div><div id="stage"></div><div id="goals" class="flex"></div><div id="ribbon"></div></header><div id="tracking" hidden></div><div id="speech" hidden></div><div id="tip">Tap + to build • Drag to explore</div><section id="panel" hidden></section><div id="card10" hidden></div><div id="views"></div><div id="tools"></div><button id="restore" data-a="hideUI">Show UI</button><nav></nav><div id="plan" hidden></div><div id="tour" hidden></div><div id="event" hidden></div><div id="party" aria-live="polite"></div><div id="photoBar"></div><div id="fly" aria-hidden="true"></div><div id="toast" hidden></div><div id="saveWarning" hidden role="alert" style="position:absolute;z-index:999;top:25%;left:5%;width:90%;padding:8px;background:#92283b;text-align:center;pointer-events:none">Local save failed. Keep this tab open and allow site storage.</div></main>
 <script>(() => {
   // node_modules/morphdom/dist/morphdom-esm.js
   var DOCUMENT_FRAGMENT_NODE = 11;
@@ -3017,6 +3290,153 @@ main #party:not(:empty) ~ #toast {
           disc(19, 18, 4, gold);
           r(18, 16, 2, 5, orange);
           break;
+        case "baby0":
+        case "baby1":
+        case "baby2":
+        case "baby3": {
+          const k = +id[4], skin = ["#f0c39a", "#d79a73", "#b97a52", "#e6ad86"][k], wrap = [rose, blue, gold, mint][k];
+          disc(12, 12, 11, ink);
+          disc(12, 12, 9, wrap);
+          disc(12, 9, 7, ink);
+          disc(12, 9, 6, skin);
+          r(11, 2, 3, 2, "#4a2f24");
+          r(9, 8, 2, 2, ink);
+          r(14, 8, 2, 2, ink);
+          r(11, 12, 3, 1, "#a8434a");
+          r(5, 17, 15, 2, white);
+          break;
+        }
+        case "more":
+          for (const y of [5, 11, 17]) {
+            r(3, y, 3, 3, white);
+            r(8, y, 13, 3, white);
+          }
+          break;
+        case "bin":
+          r(9, 2, 6, 2, white);
+          r(4, 4, 16, 3, white);
+          r(5, 8, 14, 14, white);
+          for (const x of [8, 11, 14]) r(x, 10, 2, 9, "#e8455a");
+          break;
+        case 36:
+          disc(10, 13, 9, ink);
+          disc(10, 13, 8, gold);
+          disc(14, 9, 7, ink);
+          disc(15, 8, 7, "#0000");
+          g.clearRect(9, 2, 14, 12);
+          disc(10, 13, 8, gold);
+          g.globalCompositeOperation = "destination-out";
+          disc(15, 9, 7, ink);
+          g.globalCompositeOperation = "source-over";
+          r(4, 9, 2, 5, "#fff2a3");
+          for (const [x, y, n] of [[16, 2, 6], [12, 9, 5]]) {
+            r(x, y, n, 1, blue);
+            line(x + n - 2, y + 1, x, y + n - 2, 1, blue);
+            r(x, y + n - 1, n, 1, blue);
+          }
+          break;
+        case 37:
+          r(7, 11, 10, 3, silver);
+          for (const x of [3, 17]) box(x, 5, 5, 15, rose, "#a8243c");
+          for (const x of [0, 21]) box(x, 8, 4, 9, rose, "#a8243c");
+          break;
+        case 38:
+          box(2, 17, 20, 6, silver, "#7f93ad");
+          r(4, 17, 16, 2, blue);
+          r(11, 8, 3, 9, white);
+          box(6, 11, 13, 4, silver, "#7f93ad");
+          for (const [x, y] of [[9, 4], [7, 6], [5, 9], [4, 13], [15, 4], [17, 6], [19, 9], [20, 13], [12, 2]]) r(x, y, 2, 3, "#70d8ff");
+          break;
+        case 39:
+          box(1, 3, 22, 19, "#d98a3a", "#8a4a1c");
+          r(4, 6, 16, 13, "#70c8ff");
+          disc(16, 9, 2, gold);
+          poly([[4, 19], [9, 10], [14, 19]], "#2f9a5c");
+          poly([[10, 19], [15, 13], [20, 19]], mint);
+          r(4, 18, 16, 1, "#1f7a45");
+          break;
+        case 40:
+          for (const [x, y, w, col] of [[2, 17, 20, "#8290a8"], [4, 12, 16, "#9dabc2"], [7, 7, 10, "#bac6d8"]]) box(x, y, w, 6, col, "#5f6c86");
+          line(13, 6, 18, 2, 2, mint);
+          r(15, 1, 5, 3, "#2f9a5c");
+          break;
+        case 41:
+          box(2, 9, 20, 13, "#33415c", ink);
+          r(4, 15, 16, 1, white);
+          r(4, 18, 10, 1, "#8fa2b5");
+          poly([[1, 6], [20, 1], [21, 5], [2, 10]], white);
+          for (const x of [4, 10, 16]) line(x, 8 - Math.floor(x / 5), x + 2, 4 - Math.floor(x / 5), 2, ink);
+          r(2, 9, 20, 4, white);
+          for (const x of [3, 9, 15]) r(x, 9, 3, 4, ink);
+          break;
+        case 42:
+          r(11, 0, 2, 4, silver);
+          disc(12, 13, 9, ink);
+          disc(12, 13, 8, violet);
+          for (let y = 6; y < 21; y += 3) for (let x = 5; x < 20; x += 3) if (Math.hypot(x + 1 - 12, y + 1 - 13) < 7.5) r(x, y, 2, 2, [blue, "#ff7ed1", "#70d8ff", white, violet][(x + y * 2) % 5]);
+          r(19, 2, 1, 5, gold);
+          r(17, 4, 5, 1, gold);
+          break;
+        case 43:
+          poly([[12, 1], [23, 8], [1, 8]], ink);
+          poly([[12, 2], [21, 7], [3, 7]], "#fff0cf");
+          r(2, 8, 20, 2, "#e0c48d");
+          for (const x of [4, 9, 14, 18]) {
+            r(x, 10, 3, 9, "#fff0cf");
+            r(x + 2, 10, 1, 9, "#b99a63");
+          }
+          box(1, 19, 22, 4, "#e0c48d", "#a88750");
+          break;
+        case 44:
+          disc(12, 12, 10, ink);
+          disc(12, 12, 9, "#9fe0f7");
+          r(1, 13, 22, 10, "#0000");
+          for (const x of [7, 12, 17]) r(x, 4, 1, 10, white);
+          for (const [x, y] of [[6, 13], [12, 11], [18, 13]]) {
+            disc(x, y, 3, "#1f9a55");
+            r(x - 1, y - 2, 2, 2, mint);
+          }
+          box(1, 15, 22, 8, "#b56a3c", "#74391b");
+          break;
+        case 45:
+          r(3, 3, 2, 16, gold);
+          r(19, 3, 2, 16, gold);
+          r(4, 2, 16, 2, gold);
+          box(6, 8, 8, 11, rose, "#a8243c");
+          r(8, 6, 4, 2, ink);
+          box(13, 12, 6, 7, blue, "#1c62ce");
+          box(2, 18, 20, 3, gold, orange);
+          disc(6, 22, 1, ink);
+          disc(17, 22, 1, ink);
+          break;
+        case 46:
+          box(2, 17, 20, 6, "#9a5d3b", "#5f3520");
+          line(13, 15, 13, 3, 2, "#c08048");
+          r(10, 1, 8, 2, "#c08048");
+          poly([[9, 11], [18, 11], [16, 19], [11, 19]], silver);
+          line(2, 11, 7, 15, 2, white);
+          r(1, 9, 3, 3, white);
+          r(6, 14, 3, 3, white);
+          break;
+        case 47:
+          box(1, 18, 22, 5, "#7a4a33", "#4b2a1d");
+          for (const x of [4, 10, 16]) r(x, 19, 4, 2, x === 10 ? gold : orange);
+          box(4, 5, 5, 14, silver, "#7f93ad");
+          box(4, 4, 11, 5, silver, "#7f93ad");
+          disc(18, 4, 3, white);
+          disc(20, 7, 2, white);
+          poly([[17, 9], [10, 16], [14, 16], [12, 21], [20, 13], [16, 13]], gold);
+          break;
+        case 48:
+          for (const x of [1, 12]) {
+            box(x, 4, 10, 17, white, silver);
+            r(x + 2, 9, 6, 10, blue);
+            r(x + 2, 9, 6, 1, "#9fe0ff");
+          }
+          box(0, 2, 24, 4, silver, "#7f93ad");
+          poly([[14, 9], [20, 17], [17, 23], [11, 23], [8, 17]], ink);
+          poly([[14, 11], [18, 17], [16, 21], [12, 21], [10, 17]], "#54caff");
+          break;
         case "eye":
           box(1, 6, 22, 15, "#56677c", "#33415c");
           box(7, 2, 9, 5, "#56677c", "#33415c");
@@ -3221,17 +3641,17 @@ main #party:not(:empty) ~ #toast {
   function catalog() {
     return '<div class="grid catalogue">' + data.map(([name, k, v, e, p, w, l, sec], i) => {
       if (i === 18 || cat && cat !== k) return "";
-      const n = count(i), width = roomWidth(i), lock = !free() && (lv() < l ? "Level " + l : rank() < stars(i) ? stars(i) + " stars" : ""), short = !free() && s.cash < v;
-      const info = e ? "+" + fmt(e * (width + 1) / 2) + "/min" : i >= 24 && !isShop(i) ? perk(i, 1) : [
+      const n = count(i), width = roomWidth(i), lock = lockOf(i), short = !free() && s.cash < v;
+      const info = e ? "+" + fmt(e * (width + 1) / 2) + "/min" : i >= 24 && !data[i][3] ? perk(i, 1) : [
         "+16 power",
         "+16 water",
         "+1 builder",
         "+15% floor income",
         "+25% floor income"
       ][i - 12];
-      return '<div class="card tone' + k + (lock ? " locked" : "") + '"><div class="art"><small>\u25F7 ' + sec + "s</small>" + icon(i, 61) + '<b title="Slots">' + width + '</b></div><div class="title">' + name + (n ? " <span>(" + n + ")</span>" : "") + "</div><em>" + (e ? icon("coin", 17) : "") + info + '</em><div class="utilities">' + (p > 0 ? icon("bolt", 15) + p : "") + (w > 0 ? icon("drop", 15) + w : "") + "</div>" + footprint(slot, i) + btn(
+      return '<div class="card tone' + (isFun(i) ? 2 : k) + (lock ? " locked" : "") + '"><div class="art"><small>\u25F7 ' + sec + "s</small>" + icon(i, 61) + '<b title="Slots">' + width + '</b></div><div class="title">' + name + (n ? " <span>(" + n + ")</span>" : "") + "</div><em>" + (e ? icon("coin", 17) : "") + info + '</em><div class="utilities">' + (p > 0 ? icon("bolt", 15) + p : "") + (w > 0 ? icon("drop", 15) + w : "") + "</div>" + (cardNote(i) ? '<p class="note">' + cardNote(i) + "</p>" : "") + footprint(slot, i) + btn(
         "buy " + i,
-        lock ? icon("lock", 18) + lock : free() ? "Build" : icon("coin", 21) + fmt(v),
+        lock ? lock : free() ? "Build" : icon("coin", 21) + fmt(v),
         "buy" + (short ? " short" : ""),
         !!lock
       ) + "</div>";
@@ -3957,7 +4377,20 @@ main #party:not(:empty) ~ #toast {
     ["Mini Mart", 3, 2100, 860, 1, 0, 3, 8, "\u{1F6D2}"],
     ["Server Room", 4, 2800, 0, 3, 1, 2, 9, "\u{1F5A7}"],
     ["Medical School", 3, 4800, 0, 2, 1, 6, 12, "\u{1F393}"],
-    ["Blood Bank", 3, 3600, 0, 2, 2, 4, 10, "\u{1FA78}"]
+    ["Blood Bank", 3, 3600, 0, 2, 2, 4, 10, "\u{1FA78}"],
+    ["Quiet Room", 5, 900, 0, 1, 0, 2, 6, ""],
+    ["Fitness Center", 5, 4800, 2000, 3, 2, 4, 12, ""],
+    ["Fountain Plaza", 5, 2400, 0, 1, 3, 4, 10, ""],
+    ["Art Gallery", 5, 4200, 0, 2, 0, 6, 14, ""],
+    ["Spa", 5, 12e3, 6200, 4, 6, 8, 16, ""],
+    ["Cinema", 5, 21e3, 9500, 8, 2, 10, 22, ""],
+    ["Night Club", 5, 3e4, 17500, 10, 3, 12, 26, ""],
+    ["City Museum", 5, 26e3, 0, 10, 2, 14, 30, ""],
+    ["Greenhouse", 3, 6500, 0, 4, 12, 7, 14, ""],
+    ["Concierge", 3, 7800, 0, 3, 1, 9, 14, ""],
+    ["Excavation", 3, 14e3, 0, 5, 5, 13, 25, ""],
+    ["Geothermal Plant", 4, 9e3, 0, -60, 10, 11, 30, ""],
+    ["Water Plant", 4, 6e3, 0, 4, -50, 7, 20, ""]
   );
   // Short effect text for rooms that help the whole hospital
   var perk = (k, l) => ({
@@ -3969,10 +4402,32 @@ main #party:not(:empty) ~ #toast {
     33: "+" + 3 * l + "% total income",
     34: "+" + 2 * Math.min(6, l) + " graduates",
     35: "+" + 10 * l + " blood bags",
+    36: "+" + nearPart(k, l) + "% to rooms nearby",
+    38: "+" + nearPart(k, l) + "% to rooms nearby",
+    39: "+" + nearPart(k, l) + "% to rooms nearby",
+    43: "+" + nearPart(k, l) + "% to rooms nearby",
+    44: "+" + 10 * l + "% food income",
+    45: "+" + 10 * l + "% leisure income",
+    46: "1 gem every " + Math.round(Math.max(200, 600 / l) / 60 * 10) / 10 + " min",
+    47: "+" + 60 * l + " power",
+    48: "+" + 50 * l + " water",
     29: "+" + l + (l === 1 ? " research level" : " research levels")
   })[k];
-  var perkTag = (k, l) => ({ 24: 20 * l + "%", 25: 8 * l, 26: 6 * l + "%", 27: 6 * l + "%", 28: 4 * l + "%", 29: "LAB", 33: 3 * l + "%", 34: 2 * Math.min(6, l), 35: 10 * l })[k];
+  var perkTag = (k, l) => ({ 24: 20 * l + "%", 25: 8 * l, 26: 6 * l + "%", 27: 6 * l + "%", 28: 4 * l + "%", 29: "LAB", 33: 3 * l + "%", 34: 2 * Math.min(6, l), 35: 10 * l, 36: nearPart(k, l) + "%", 38: nearPart(k, l) + "%", 39: nearPart(k, l) + "%", 43: nearPart(k, l) + "%", 44: 10 * l + "%", 45: 10 * l + "%", 46: "GEM", 47: 60 * l, 48: 50 * l })[k];
   var perkInfo = {
+    36: "Rooms that touch it earn more: left, right, above and below.",
+    38: "Rooms that touch it earn more: left, right, above and below.",
+    39: "Rooms that touch it earn more: left, right, above and below.",
+    43: "Rooms that touch it earn more: left, right, above and below.",
+    44: "Fresh food helps the Cafeteria, Food Court and Mini Mart. It counts up to 10 levels.",
+    45: "It helps the Fitness Center, Spa, Cinema and Night Club. It counts up to 10 levels.",
+    46: "The team digs for treasure while you play. It is fastest at level 3.",
+    47: "One big plant saves space. In the basement it makes 25% more power.",
+    48: "One big plant saves space. In the basement it makes about 25% more water.",
+    37: "Leisure rooms earn 15% more on floors 1 and 2.",
+    40: "Leisure rooms earn 15% more on floors 1 and 2.",
+    41: "Leisure rooms earn 15% more on floors 1 and 2.",
+    42: "Leisure rooms earn 15% more on floors 1 and 2.",
     34: "Each level has room for 2 more graduates, up to level 6.",
     35: "Each level stores 10 more bags and makes donation days faster.",
     33: "Fast computers help every room work better. Each level adds 3% total income.",
@@ -4027,6 +4482,212 @@ main #party:not(:empty) ~ #toast {
   } catch {
   }
   var tagalog = {
+    "Inbox": "Mga mensahe",
+    "Town map": "Mapa ng bayan",
+    "City view": "Tanawin ng lungsod",
+    "Baby album": "Album ng sanggol",
+    "Hospital pet": "Alaga ng ospital",
+    "Boss office": "Opisina ng Boss",
+    "Street shops": "Mga tindahan",
+    "Your hospital": "Ang ospital mo",
+    "Tap a place to send an ambulance or open a small clinic there.": "Pindutin ang lugar para magpadala ng ambulansya o magbukas ng maliit na klinika.",
+    "Choose the city behind your hospital. You keep every view you buy.": "Piliin ang lungsod sa likod ng ospital. Sa iyo na ang bawat tanawing bibilhin mo.",
+    "New babies are born in the Maternity Ward. Choose a name for each one.": "Isinisilang ang mga sanggol sa Maternity Ward. Pumili ng pangalan para sa bawat isa.",
+    "Adopt a pet. It walks around the hospital and keeps patients calm.": "Mag-ampon ng alaga. Naglalakad ito sa ospital at pinapakalma ang mga pasyente.",
+    "Your own room. Everything you buy here adds a little income.": "Sarili mong silid. May dagdag na kita ang bawat bibilhin mo rito.",
+    "Shops pay you rent. Collect it before the cash box is full.": "Nagbabayad ng renta ang mga tindahan. Kunin ito bago mapuno ang kahon.",
+    "Each goal gives coins, # gem and XP.": "Bawat layunin ay may barya, # hiyas at XP.",
+    "Old town": "Lumang bayan",
+    "Bay city": "Lungsod sa look",
+    "Rice terraces": "Hagdan-hagdang palayan",
+    "Volcano lake": "Lawa ng bulkan",
+    "Neon city": "Lungsod ng neon",
+    "Future city": "Lungsod ng hinaharap",
+    "Hometown shows the city of this branch.": "Ipinapakita ng una ang lungsod ng sangay na ito.",
+    "The view does not change your income.": "Hindi binabago ng tanawin ang kita mo.",
+    "New city view!": "Bagong tanawin!",
+    "Left": "Kaliwa",
+    "Right": "Kanan",
+    "Hospital": "Ospital",
+    "Whole town": "Buong bayan",
+    "All messages": "Lahat ng mensahe",
+    "Important only": "Mahalaga lang",
+    "Messages": "Mga mensahe",
+    "Choose what pops up on the screen. Everything is still kept here.": "Piliin ang lalabas sa screen. Nakatago pa rin dito ang lahat.",
+    "Now": "Ngayon",
+    "# min ago": "# min ang nakalipas",
+    "# h ago": "# oras ang nakalipas",
+    "# d ago": "# araw ang nakalipas",
+    "No messages yet": "Wala pang mensahe",
+    "No new messages": "Walang bagong mensahe",
+    "# new": "# bago",
+    "Lab game": "Laro sa laboratoryo",
+    "Build a Laboratory": "Magtayo ng Laboratory",
+    "The sample is clean!": "Malinis na ang sample!",
+    "Time is up!": "Ubos na ang oras!",
+    "Germs # / #": "Mikrobyo # / #",
+    "Mistakes #": "Mali #",
+    "Find the germs": "Hanapin ang mga mikrobyo",
+    "Tap the green germs. Do not tap the red cells.": "Pindutin ang berdeng mikrobyo. Huwag pindutin ang pulang selula.",
+    "A baby is born!": "May isinilang na sanggol!",
+    "Mother and baby are healthy. Choose a name, Boss.": "Malusog ang ina at sanggol. Pumili ng pangalan, Boss.",
+    "Choose a name, Boss.": "Pumili ng pangalan, Boss.",
+    "Name": "Pangalanan",
+    "The next baby comes soon.": "Malapit nang dumating ang susunod na sanggol.",
+    "Build a Maternity Ward to welcome babies.": "Magtayo ng Maternity Ward para sa mga sanggol.",
+    "Babies born here": "Mga sanggol na isinilang dito",
+    "Every # babies give you # gem.": "Bawat # sanggol ay may # hiyas.",
+    "A new baby!": "Bagong sanggol!",
+    "# born": "# isinilang",
+    "Choose your pet": "Piliin ang alaga mo",
+    "Pets keep waiting patients calm. You can change your pet later.": "Pinapakalma ng alaga ang mga naghihintay. Puwede mo itong palitan mamaya.",
+    "Rabbit": "Kuneho",
+    "Patients wait #% more calmly": "#% na mas kalmado ang naghihintay na pasyente",
+    "Your pet is happy": "Masaya ang alaga mo",
+    "Play together": "Maglaro kayo",
+    "+# heart": "+# puso",
+    "Change the name": "Palitan ang pangalan",
+    "Find your pet": "Hanapin ang alaga mo",
+    "Change your pet": "Palitan ang alaga",
+    "Welcome!": "Maligayang pagdating!",
+    "Adopt": "Mag-ampon",
+    "Wall": "Dingding",
+    "Desk": "Mesa",
+    "Rug": "Alpombra",
+    "Corner": "Sulok",
+    "Blue wall": "Asul na dingding",
+    "Wood wall": "Kahoy na dingding",
+    "Green wall": "Berdeng dingding",
+    "Simple desk": "Simpleng mesa",
+    "Dark desk": "Madilim na mesa",
+    "Marble desk": "Mesang marmol",
+    "No rug": "Walang alpombra",
+    "Red rug": "Pulang alpombra",
+    "Gold rug": "Gintong alpombra",
+    "Empty corner": "Walang laman",
+    "Big plant": "Malaking halaman",
+    "Fish tank": "Aquarium",
+    "In use": "Gamit na",
+    "Use": "Gamitin",
+    "# trophies": "# tropeo",
+    "# keepsakes": "# alaala",
+    "# babies": "# sanggol",
+    "Your last photo hangs on the wall.": "Nakasabit sa dingding ang huling litrato mo.",
+    "Save a picture in Photo mode to hang it here.": "Mag-save ng litrato sa Photo mode para isabit dito.",
+    "Bakery": "Panaderya",
+    "Flower shop": "Tindahan ng bulaklak",
+    "Food stalls": "Mga kainan",
+    "BAKERY": "PANADERYA",
+    "FLOWERS": "BULAKLAK",
+    "FOOD": "KAINAN",
+    "Each level pays rent equal to #% of your income.": "Bawat level ay may rentang #% ng kita mo.",
+    "Cash box": "Kahon ng pera",
+    "It is full after # minutes.": "Mapupuno ito pagkalipas ng # minuto.",
+    "Collect rent": "Kunin ang renta",
+    "Rent collected": "Nakuha ang renta",
+    "Open the bakery": "Buksan ang panaderya",
+    "Open the flower shop": "Buksan ang tindahan ng bulaklak",
+    "Open the food stalls": "Buksan ang mga kainan",
+    "Make it better": "Pagandahin ito",
+    "+#% of income as rent": "+#% ng kita bilang renta",
+    "of income as rent": "ng kita bilang renta",
+    "Bakery open!": "Bukas na ang panaderya!",
+    "Flower shop open!": "Bukas na ang tindahan ng bulaklak!",
+    "Food stalls open!": "Bukas na ang mga kainan!",
+    "Tap a place on the map.": "Pindutin ang isang lugar sa mapa.",
+    "Small clinic": "Maliit na klinika",
+    "Small clinics": "Maliliit na klinika",
+    "Trips here are #% faster": "#% na mas mabilis ang biyahe rito",
+    "There is no clinic here yet.": "Wala pang klinika rito.",
+    "Send an ambulance": "Magpadala ng ambulansya",
+    "All ambulances are busy": "Abala ang lahat ng ambulansya",
+    "Buy an ambulance first": "Bumili muna ng ambulansya",
+    "Make the clinic bigger": "Palakihin ang klinika",
+    "Open a small clinic": "Magbukas ng maliit na klinika",
+    "Clinic open!": "Bukas na ang klinika!",
+    "Adopt a pet": "Mag-ampon ng alaga",
+    "A dog, a cat or a rabbit keeps patients calm.": "Pinapakalma ng aso, pusa o kuneho ang mga pasyente.",
+    "Use the town map to earn more.": "Gamitin ang mapa ng bayan para kumita pa.",
+    "Open a street shop": "Magbukas ng tindahan",
+    "A bakery, flowers or food stalls pay you rent.": "Nagbabayad ng renta ang panaderya, bulaklakan o kainan.",
+    "Choose a new city view": "Pumili ng bagong tanawin",
+    "Old town, a bay, a volcano and more.": "Lumang bayan, look, bulkan at iba pa.",
+    "Landlord": "May-ari",
+    "Open # street shops": "Magbukas ng # tindahan",
+    "Baby friend": "Kaibigan ng sanggol",
+    "Name # babies": "Pangalanan ang # sanggol",
+    "Germ hunter": "Tagahuli ng mikrobyo",
+    "Find # germs": "Humanap ng # mikrobyo",
+    "Town helper": "Katulong ng bayan",
+    "Open small clinics in # places": "Magbukas ng klinika sa # lugar",
+    "Traveler": "Manlalakbay",
+    "Own # city views": "Magkaroon ng # tanawin",
+    "City views": "Mga tanawin",
+    "Unlock six new cities behind your hospital, from the old town to the future.": "Magbukas ng anim na bagong lungsod sa likod ng ospital, mula lumang bayan hanggang hinaharap.",
+    "Tap places to send ambulances and open small clinics.": "Pindutin ang mga lugar para magpadala ng ambulansya at magbukas ng klinika.",
+    "A bakery, a flower shop and food stalls pay you rent.": "Nagbabayad ng renta ang panaderya, bulaklakan at kainan.",
+    "Choose a name for every baby born in your hospital.": "Pumili ng pangalan para sa bawat sanggol na isinilang sa ospital mo.",
+    "Adopt a dog, a cat or a rabbit.": "Mag-ampon ng aso, pusa o kuneho.",
+    "Decorate your own room and show your trophies.": "Ayusin ang sarili mong silid at ipakita ang mga tropeo.",
+    "Find the germs under the microscope.": "Hanapin ang mga mikrobyo sa mikroskopyo.",
+    "Better rooms": "Mas magandang silid",
+    "Rooms get new lights and gold details at levels #, # and #": "May bagong ilaw at gintong detalye ang silid sa level #, # at #",
+    "Families and sounds": "Pamilya at mga tunog",
+    "Families visit, happy patients wave, and every room has its own sound.": "Bumibisita ang pamilya, kumakaway ang masayang pasyente, at may sariling tunog ang bawat silid.",
+    "Fairer game": "Mas patas na laro",
+    "High levels take longer and late upgrades cost more. You keep everything you have.": "Mas matagal ang mataas na level at mas mahal ang huling upgrade. Sa iyo pa rin ang lahat ng mayroon ka.",
+    "Choose which messages pop up. The rest wait in your inbox.": "Piliin ang mga mensaheng lalabas. Nasa inbox ang iba.",
+    "Quiet Room": "Tahimik na Silid",
+    "Fitness Center": "Sentro ng Ehersisyo",
+    "Fountain Plaza": "Plasa ng Bukal",
+    "Art Gallery": "Galeriya ng Sining",
+    "Spa": "Pahingahang Spa",
+    "Cinema": "Sinehan",
+    "Night Club": "Sayawan",
+    "City Museum": "Museo ng Lungsod",
+    "Greenhouse": "Taniman",
+    "Concierge": "Tagasalubong",
+    "Excavation": "Paghuhukay",
+    "Geothermal Plant": "Plantang Geothermal",
+    "Water Plant": "Planta ng Tubig",
+    "+#% to rooms nearby": "+#% sa mga katabing silid",
+    "+#% food income": "+#% kita ng pagkain",
+    "+#% leisure income": "+#% kita ng libangan",
+    "# gem every # min": "# hiyas bawat # min",
+    "+#% income on floors #\u2013#": "+#% kita sa palapag #\u2013#",
+    "+#% in the basement": "+#% sa basement",
+    "Best between two busy rooms": "Mainam sa gitna ng dalawang abalang silid",
+    "Uses less next to a Utility Room": "Mas tipid kapag katabi ng Utility Room",
+    "Needs": "Kailangan ang",
+    "Security Office Lv #": "Security Office Lv #",
+    "Security Lv #": "Seguridad Lv #",
+    "Treat # patients first": "Gumamot muna ng # pasyente",
+    "Upgrade a Security Office to level # first": "Gawin munang level # ang Security Office",
+    "Rooms that touch it earn more: left, right, above and below.": "Mas kumikita ang mga katabing silid: kaliwa, kanan, itaas at ibaba.",
+    "Fresh food helps the Cafeteria, Food Court and Mini Mart. It counts up to # levels.": "Nakakatulong ang sariwang pagkain sa Cafeteria, Food Court at Mini Mart. Hanggang # level ang bilang.",
+    "It helps the Fitness Center, Spa, Cinema and Night Club. It counts up to # levels.": "Nakakatulong ito sa Fitness Center, Spa, Sinehan at Sayawan. Hanggang # level ang bilang.",
+    "The team digs for treasure while you play. It is fastest at level #": "Naghuhukay ng kayamanan ang grupo habang naglalaro ka. Pinakamabilis ito sa level #",
+    "One big plant saves space. In the basement it makes #% more power.": "Tipid sa espasyo ang malaking planta. Sa basement, #% na mas maraming kuryente ang gawa nito.",
+    "One big plant saves space. In the basement it makes about #% more water.": "Tipid sa espasyo ang malaking planta. Sa basement, mga #% na mas maraming tubig ang gawa nito.",
+    "Leisure rooms earn #% more on floors # and #": "Mas malaki ng #% ang kita ng libangan sa palapag # at #",
+    "Treasure found": "May nahanap na kayamanan",
+    "Same kind of room next door": "Kauri ang katabing silid",
+    "Rooms nearby": "Mga katabing silid",
+    "Low floor": "Mababang palapag",
+    "Rooms helped": "Mga natutulungang silid",
+    "Next level": "Susunod na level",
+    "Needs staff": "Kailangan ng tauhan",
+    "Details": "Detalye",
+    "New rooms": "Mga bagong silid",
+    "Thirteen new rooms, from a Quiet Room to a Night Club and a City Museum.": "Labintatlong bagong silid, mula Tahimik na Silid hanggang Sayawan at Museo.",
+    "Quick upgrade card": "Mabilis na upgrade",
+    "Tap a room to see its stars, income and bonuses right beside it.": "Pindutin ang silid para makita sa tabi nito ang mga bituin, kita at bonus.",
+    "Good neighbors": "Mabuting kapitbahay",
+    "Rooms of the same kind help each other, and decor helps the rooms it touches.": "Nagtutulungan ang magkakauring silid, at natutulungan ng dekorasyon ang mga katabi nito.",
+    "\u2192 +#% to rooms nearby": "\u2192 +#% sa mga katabing silid",
+    "\u2192 +#% food income": "\u2192 +#% kita ng pagkain",
+    "\u2192 +#% leisure income": "\u2192 +#% kita ng libangan",
+    "\u2192 # gem every # min": "\u2192 # hiyas bawat # min",
     "Progress": "Progreso",
     "Games": "Mga laro",
     "Festival": "Pista",
@@ -5520,6 +6181,8 @@ main #party:not(:empty) ~ #toast {
   var audio;
   var focus = -1;
   function notify(str) {
+    remember(str);
+    if (ticking && noteLevel()) return;
     let o = $("#toast");
     noticeTop();
     o.hidden = false;
@@ -5549,7 +6212,7 @@ main #party:not(:empty) ~ #toast {
   var count = (id) => s.rooms.filter((r) => open(r) && (id == null || r.t === id)).length;
   function xp(n) {
     let prev2 = lv();
-    s.xp += n;
+    s.xp += n * Math.max(0.16, 1 - 0.045 * Math.max(0, prev2 - 4));
     if (lv() > prev2) {
       s.gems += 2;
       party(say2("Level") + " " + lv() + "!", "+2 " + say2("gems"));
@@ -5564,7 +6227,8 @@ main #party:not(:empty) ~ #toast {
         w -= d[5] < 0 ? open(r) ? d[5] * r.l : 0 : d[5];
         b += r.end ? -1 : open(r) && r.t === 14 ? r.l : 0;
       }
-    return free() ? [999, 999, Math.max(1, b)] : [p, w, b];
+    const more = supplyExtra();
+    return free() ? [999, 999, Math.max(1, b)] : [p + more[0], w + more[1], b];
   }
   var projects = () => s.rooms.concat(s.liftJob || [], s.floorJob || []);
   var project = (i) => i === -2 ? s.floorJob : i === -1 ? s.liftJob : s.rooms[i];
@@ -5997,7 +6661,7 @@ main #party:not(:empty) ~ #toast {
     if (!p.join) return;
     let pos = queue.indexOf(p);
     if (pos < 0) return;
-    p.patience -= dt * (1 - 0.08 * levels(26, 5)) * (r.items?.includes(0) ? 0.55 : 1) * (pos ? 2.2 : 0.7) * p.temper;
+    p.patience -= dt * (1 - 0.08 * levels(26, 5)) * petCalm() * (r.items?.includes(0) ? 0.55 : 1) * (pos ? 2.2 : 0.7) * p.temper;
     p.atSeat = pos >= (r.span || 1);
     if (!p.atSeat && r.span > 1) {
       const taken = new Set(queue.filter((q) => q !== p).map((q) => q.bed));
@@ -6138,6 +6802,7 @@ main #party:not(:empty) ~ #toast {
     outageStep();
     step8();
     step9();
+    step10();
     sim.crowd = (sim.crowd || 0) - Math.sign(sim.crowd || 0) * Math.min(Math.abs(sim.crowd || 0), dt / 30);
     repair(dt);
     economicStep(dt);
@@ -6807,7 +7472,7 @@ main #party:not(:empty) ~ #toast {
     return -west() + (span < 0 ? span / 2 : clamp(x + west(), 0, span));
   }
   function roomWidth(k) {
-    return { 2: 3, 4: 2, 5: 2, 6: 2, 7: 2, 8: 2, 9: 3, 10: 2, 11: 3, 17: 2, 30: 2, 34: 2 }[k] || 1;
+    return { 2: 3, 4: 2, 5: 2, 6: 2, 7: 2, 8: 2, 9: 3, 10: 2, 11: 3, 17: 2, 30: 2, 34: 2, 37: 2, 38: 2, 39: 2, 40: 2, 41: 3, 42: 2, 43: 2, 44: 2, 46: 2, 47: 2, 48: 2 }[k] || 1;
   }
   function fitSlots(i, w, skip = -1) {
     if (i < 0) return -1;
@@ -7428,10 +8093,13 @@ main #party:not(:empty) ~ #toast {
     if (data[r.t][1] === 1) m *= 1 + 0.06 * levels(27, 10);
     if (bossAt(i)) m *= wk(2) ? 2 : 1.5;
     if (isShop(r.t)) m *= shopBoost(i);
+    m *= extraPart(i);
     return Math.round(data[r.t][3] * 1.42 ** ((l || r.l) - 1) * m);
   }
-  var rate = () => (sim.accredited ? 1.15 : 1) * speedFactor() * (issue(1) && !paper() ? 0.45 : issue(0) ? 0.75 : 1) * moodNow() * (1 + 0.04 * levels(28, 10)) * (1 + 0.04 * study(5)) * cityBonus() * (roofHas("garden") ? 1.03 + 0.01 * gardenKinds() : 1) * (1 + 0.02 * (parkDecks() + lotSize("dorm") + lotSize("kids") + +parkHas("ev"))) * (1 + 0.03 * levels(33, 10)) * disasterHit() * outageHit() * cutHit() * s.rooms.reduce((a, r, i) => a + earn(i), 0);
-  var cost = (i) => Math.round((wk(3) ? 0.8 : 1) * (1 - 0.06 * study(1)) * data[s.rooms[i].t][2] * 0.35 * 1.65 ** (s.rooms[i].l - 1));
+  var rate = () => (sim.accredited ? 1.15 : 1) * speedFactor() * (issue(1) && !paper() ? 0.45 : issue(0) ? 0.75 : 1) * moodNow() * (1 + 0.04 * levels(28, 10)) * (1 + 0.04 * study(5)) * cityBonus() * (roofHas("garden") ? 1.03 + 0.01 * gardenKinds() : 1) * (1 + 0.02 * (parkDecks() + lotSize("dorm") + lotSize("kids") + +parkHas("ev"))) * (1 + 0.03 * levels(33, 10)) * disasterHit() * outageHit() * cutHit() * (1 + 5e-3 * officeOwn().length + 0.01 * postSum()) * s.rooms.reduce((a, r, i) => a + earn(i), 0);
+  // The last upgrades cost more, so there is always something to save for
+  var steep = (l) => 1.65 ** (l - 1) * 1.32 ** Math.max(0, l - 4);
+  var cost = (i) => Math.round((wk(3) ? 0.8 : 1) * (1 - 0.06 * study(1)) * data[s.rooms[i].t][2] * 0.35 * steep(s.rooms[i].l));
   var floorPrice = () => Math.round(1200 * 1.35 ** (s.floors - 3));
   var goals = [
     ["Build a Pharmacy", 3, 1, 800],
@@ -7502,6 +8170,7 @@ main #party:not(:empty) ~ #toast {
   function hud() {
     growthHud();
     toolsHud();
+    viewsHud();
     hud3();
     tourHud();
     eventHud();
@@ -7518,7 +8187,7 @@ main #party:not(:empty) ~ #toast {
   }
   var benefit = (i, l) => {
     let k = s.rooms[i].t;
-    return k === 12 ? "+" + 16 * l + " power" : k === 13 ? "+" + 16 * l + " water" : k === 14 ? "+" + l + " crew" : k === 15 || k === 16 ? "+" + (k === 15 ? 15 : 25) * l + "% floor income" : k >= 24 && !isShop(k) ? perk(k, l) : "+" + fmt(earn(i, l)) + "/min";
+    return k === 12 ? "+" + 16 * l + " power" : k === 13 ? "+" + 16 * l + " water" : k === 14 ? "+" + l + " crew" : k === 15 || k === 16 ? "+" + (k === 15 ? 15 : 25) * l + "% floor income" : k >= 24 && !data[k][3] ? perk(k, l) : "+" + fmt(earn(i, l)) + "/min";
   };
   var ids = () => s.rooms.map((r, i) => i).filter(
     (i) => s.rooms[i] && s.rooms[i].parent == null && (!cat || data[s.rooms[i].t][1] === cat)
@@ -7526,12 +8195,15 @@ main #party:not(:empty) ~ #toast {
   var upIds = () => ids().filter((i) => open(s.rooms[i]) && s.rooms[i].l < TOP);
   var stars = (i) => ({ 8: 2, 9: 2, 10: 3, 11: 2, 17: 4 })[i] || 1;
   function show(m, keep = false) {
+    if (m === "Room" && mode !== m && s.rooms[focus]) roomSound(s.rooms[focus].t);
     mode = m;
-    main.classList.toggle("panelOpen", !!m);
-    panel.hidden = !m;
+    if (m !== "Room") pop10 = false;
+    main.classList.toggle("panelOpen", !!m && !pop10);
+    panel.hidden = !m || pop10;
     hud();
-    if (!m) return;
-    let h = '<div class="top"><div class="flex"><h2>' + (m === "News" ? "What's new" : m === "Medicine" ? "Pharmacy game" : m === "Disaster" ? "Disaster days" : m === "Technicians" ? "Maintenance crew" : m === "Drive" ? "Ambulance driver" : m === "Storybook" ? "Story book" : m === "Rescue" ? "Helicopter rescue" : m === "Power" ? "Power cut" : m === "Talk" ? "Staff talk" : m === "Kids" ? "Children's wing" : m === "Station" ? "Train station" : m) + (m === "Build" && slot >= 0 ? " \xB7 " + levelLabel(slot) : "") + "</h2><div>" + btn("close", "\u2715", "red") + "</div></div>";
+    drawCard();
+    if (!m || pop10) return;
+    let h = '<div class="top"><div class="flex"><h2>' + (m === "News" ? "What's new" : m === "Medicine" ? "Pharmacy game" : m === "Disaster" ? "Disaster days" : m === "Technicians" ? "Maintenance crew" : m === "Drive" ? "Ambulance driver" : m === "Storybook" ? "Story book" : m === "Rescue" ? "Helicopter rescue" : m === "Power" ? "Power cut" : m === "Talk" ? "Staff talk" : m === "Kids" ? "Children's wing" : m === "Station" ? "Train station" : { Map: "Town map", Babies: "Baby album", Pet: "Hospital pet", Office: "Boss office", Views: "City view", Shops: "Street shops", Lens: "Lab game" }[m] || m) + (m === "Build" && slot >= 0 ? " \xB7 " + levelLabel(slot) : "") + "</h2><div>" + btn("close", "\u2715", "red") + "</div></div>";
     if (["Build", "Rooms"].includes(m))
       h += '<div class="flex tabs">' + [0, 4, 1, 2, 3, 5].map(
         (i) => btn(
@@ -7547,7 +8219,7 @@ main #party:not(:empty) ~ #toast {
     if (m in guides && !met(m)) {
       guiding = m;
       meet(m);
-    } else if (["Achievements", "Cities", "Parking", "Dormitory", "Garage", "Kids", "Station"].includes(m)) meet(m);
+    } else if (["Inbox", "Achievements", "Cities", "Parking", "Dormitory", "Garage", "Kids", "Station"].includes(m)) meet(m);
     if (guiding && guides[guiding]) h += '<div class="guide">' + icon("star", 30) + "<span>" + guides[guiding] + "</span></div>";
     if (m !== "Welcome" && tourStep() >= 0) h += tourCard();
     if (m === "Settings" && gameMode() === 0)
@@ -7582,8 +8254,8 @@ main #party:not(:empty) ~ #toast {
     }
     if (m === "Goals")
       h += row(
-        icon("Floor", 38) + " " + count() + " rooms \xB7 " + sim.layout.length + " floors \xB7 " + rank() + " stars<br>" + (growth() ? "Earn another star every 4 rooms or floors. " : "") + "Level " + lv() + " \xB7 " + (lv() === 50 ? "MAX" : s.xp % 30 + " / 30 XP")
-      ) + goalTiles() + dailyPanel() + '<p>Each goal gives coins, 1 gem and 12 XP.</p><div class="grid">' + tasks(99) + "</div>";
+        icon("Floor", 38) + " " + count() + " rooms \xB7 " + sim.layout.length + " floors \xB7 " + rank() + " stars<br>" + (growth() ? "Earn another star every 4 rooms or floors. " : "") + "Level " + lv() + " \xB7 " + (lv() === 50 ? "MAX" : Math.floor(s.xp % 30) + " / 30 XP")
+      ) + goalTiles() + moreTiles() + dailyPanel() + '<p>Each goal gives coins, 1 gem and XP.</p><div class="grid">' + tasks(99) + "</div>";
     if (m === "Boost")
       h += row(
         icon("Boost", 46) + "<h2>Double room income</h2>" + fmt(rate()) + " \u2192 <em>" + fmt(2 * rate()) + "/min</em>" + btn("double", "2 minutes \xB7 " + icon("gem", 20) + " 2", "buy")
@@ -7592,7 +8264,7 @@ main #party:not(:empty) ~ #toast {
     if (m === "Floor" && !floorTab)
       h += btn("shaftView", "View stairs & elevator", "buy blue") + hub(m);
     if (m === "Settings")
-      h += '<div class="row">Pixel Hospital Tycoon \xB7 9.0<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : s.xp % 30 + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
+      h += '<div class="row">Pixel Hospital Tycoon \xB7 10.0<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : Math.floor(s.xp % 30) + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
     if (m === "Reset") h += btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
@@ -7623,7 +8295,7 @@ main #party:not(:empty) ~ #toast {
     }
     if (m === "Event") h += eventPanel();
     if (m === "Achievements") h += badgePanel();
-    const more = { News: newsPanel, Ambulances: fleetPanel, Story: storyPanel, Ranking: rankPanel, Surgery: surgeryPanel, Decorate: decorPanel, Backup: backupPanel, Parking: parkPanel, Dormitory: dormPanel, Garage: garagePanel, Medicine: medPanel, Disaster: disasterPanel, Repair: repairPanel, Technicians: techPanel, Drive: drivePanel, Inspection: auditPanel, Garden: gardenPanel, Storybook: bookPanel, Games: gamesPanel, Rescue: rescuePanel, Power: powerPanel, Talk: talkPanel, Festival: festPanel, Kids: kidsPanel, Station: stationPanel, Cures: curePanel }[m];
+    const more = { News: newsPanel, Ambulances: fleetPanel, Story: storyPanel, Ranking: rankPanel, Surgery: surgeryPanel, Decorate: decorPanel, Backup: backupPanel, Parking: parkPanel, Dormitory: dormPanel, Garage: garagePanel, Medicine: medPanel, Disaster: disasterPanel, Repair: repairPanel, Technicians: techPanel, Drive: drivePanel, Inspection: auditPanel, Garden: gardenPanel, Storybook: bookPanel, Games: gamesPanel, Rescue: rescuePanel, Power: powerPanel, Talk: talkPanel, Festival: festPanel, Kids: kidsPanel, Station: stationPanel, Cures: curePanel, Map: mapPanel, Babies: babyPanel, Pet: petPanel, Office: officePanel, Views: viewPanel, Inbox: inboxPanel, Shops: shopsPanel, Lens: lensPanel }[m];
     if (more) h += more();
     if (m === "Team") h += teamPanel();
     if (m === "Cities") h += cityPanel();
@@ -7939,7 +8611,7 @@ main #party:not(:empty) ~ #toast {
   // Build menu: the three most useful rooms right now
   function picksRow() {
     if (cat || tourStep() >= 0) return "";
-    const [p, w] = supply(), list = [], ok = (k) => free() || lv() >= data[k][6] && rank() >= stars(k);
+    const [p, w] = supply(), list = [], ok = (k) => !lockOf(k);
     const add = (k, why) => list.length < 3 && ok(k) && !list.some((v) => v[0] === k) && list.push([k, why]);
     if (p < 4 && w < 4) add(25, "Power and water are low");
     else if (p < 4) add(12, "Power is low");
@@ -8073,6 +8745,8 @@ main #party:not(:empty) ~ #toast {
         for (let x = x0, j = f; x < x1; x += 11, j++)
           R(x, floorY(f) - 45 + [0, 1, 2, 1][j % 4], 2, 3, (j + Math.floor(t * 2)) % 3 ? cols2[j % 4] : "#fff6c4");
       for (const x of [70, 235, 400]) parol(x, roof + 6, 0.9);
+      // No tree when a building stands there
+      if (sideLots(false).length) return;
       const x = towerWidth + 12;
       for (let n = 0; n < 6; n++) R(x + 15 - n * 3, ground - 41 + n * 6, 4 + n * 6, 7, n % 2 ? "#1f8a5b" : "#2aa86f");
       for (let n = 0; n < 11; n++) R(x + 15 + (n * 7 % 5 - 2) * (1 + n / 4), ground - 34 + n * 3, 2, 2, (n + Math.floor(t * 2)) % 2 ? cols2[n % 4] : F);
@@ -8819,9 +9493,12 @@ main #party:not(:empty) ~ #toast {
     park: { max: 6, w: PARKW, high: 26, price: (n) => parkPrice(n), done: "Parking deck open!", panel: "Parking" },
     dorm: { max: 4, w: DORMW, high: 26, price: (n) => 8e3 * 2 ** n, done: "Dormitory floor open!", panel: "Dormitory" },
     garage: { max: 1, w: GARW, high: 30, price: () => 3e3, done: "Ambulance garage open!", panel: "Garage" },
-    kids: { max: 3, w: 128, high: 30, price: (n) => Math.round(6e3 * 1.8 ** n / 100) * 100, done: "Children's wing open!", panel: "Kids" }
+    kids: { max: 3, w: 128, high: 30, price: (n) => Math.round(6e3 * 1.8 ** n / 100) * 100, done: "Children's wing open!", panel: "Kids" },
+    bake: { max: 3, w: 46, high: 44, flat: true, price: (n) => Math.round(8e3 * 2.6 ** n / 100) * 100, done: "Bakery open!", panel: "Shops" },
+    bloom: { max: 3, w: 46, high: 44, flat: true, price: (n) => Math.round(8e3 * 2.6 ** n / 100) * 100, done: "Flower shop open!", panel: "Shops" },
+    stall: { max: 3, w: 46, high: 44, flat: true, price: (n) => Math.round(8e3 * 2.6 ** n / 100) * 100, done: "Food stalls open!", panel: "Shops" }
   };
-  var eastLots = ["park", "dorm", "kids"];
+  var eastLots = ["park", "dorm", "kids", "bake", "bloom", "stall"];
   var lotSize = (k) => clamp(Math.floor(Number(s[k]?.n)) || 0, 0, lots[k].max);
   var hasLot = (k) => !!(lotSize(k) || s[k]?.end);
   // The garage opens up the left side of the town, the other buildings the right side
@@ -8836,7 +9513,7 @@ main #party:not(:empty) ~ #toast {
     return s[k]?.left ? -garageSpan() - 26 - before - lots[k].w : campusEnd() + 12 + before;
   };
   var eastEnd = () => campusEnd() + (sideLots(false).length ? 12 + lotSpan(sideLots(false)) : 0);
-  var lotHigh = () => Math.max(0, ...eastLots.filter(hasLot).map((k) => lots[k].high * (lotSize(k) + (s[k].end ? 1 : 0)) + 30));
+  var lotHigh = () => Math.max(0, ...eastLots.filter(hasLot).map((k) => lots[k].high * (lots[k].flat ? 1 : lotSize(k) + (s[k].end ? 1 : 0)) + 30));
   // The emptier side keeps the town balanced
   var calmSide = () => west() <= eastEnd() - campusEnd();
   // Visitors come from the parking gate, or from the street nearby
@@ -8872,7 +9549,7 @@ main #party:not(:empty) ~ #toast {
       if (!s[k]?.end || gameTime() < s[k].end) continue;
       const { end, ...rest } = s[k];
       s[k] = { ...rest, n: Math.min(lots[k].max, lotSize(k) + 1) };
-      party(say2(lots[k].done), k === "garage" ? say2("Ambulances finish trips faster") : k === "dorm" ? "+2% " + say2("total income") : k === "kids" ? "+2% " + say2("total income") + " \xB7 +3% " + say2("patients") : "+2% " + say2("total income") + " \xB7 +4% " + say2("patients"));
+      party(say2(lots[k].done), k === "garage" ? say2("Ambulances finish trips faster") : k === "dorm" ? "+2% " + say2("total income") : lots[k].flat ? "+1.5% " + say2("of income as rent") : k === "kids" ? "+2% " + say2("total income") + " \xB7 +3% " + say2("patients") : "+2% " + say2("total income") + " \xB7 +4% " + say2("patients"));
       save();
       if (mode === lots[k].panel) show(mode, true);
     }
@@ -8909,6 +9586,7 @@ main #party:not(:empty) ~ #toast {
       tile("Dormitory", 16, "Staff dormitory", at("dorm")),
       tile("Garage", 5, "Ambulance garage", at("garage")),
       tile("Kids", 31, "Children's wing", at("kids")),
+      tile("Shops", 7, "Street shops", shopSum() + " / 9"),
       tile("Station", "Floor", "Train station", stops9() ? stops9() + " / 3" : s.station?.end ? "Building" : "Build")
     ]) + row("Parking and the children's wing bring more patients. The dormitory makes treatment faster. Trains and ambulances bring people from far away.");
   };
@@ -9326,7 +10004,7 @@ main #party:not(:empty) ~ #toast {
     }
   }
   // ---- Smart upgrades: cheapest first, up to a share of the coins
-  var costAt = (i, l) => Math.round((wk(3) ? 0.8 : 1) * (1 - 0.06 * study(1)) * data[s.rooms[i].t][2] * 0.35 * 1.65 ** (l - 1));
+  var costAt = (i, l) => Math.round((wk(3) ? 0.8 : 1) * (1 - 0.06 * study(1)) * data[s.rooms[i].t][2] * 0.35 * steep(l));
   var spendLimit = () => [25, 50, 75, 100].includes(s.spend) ? s.spend : 50;
   function smartPlan() {
     const list = upIds().map((i) => ({ i, l: s.rooms[i].l, price: cost(i) })), limit = free() ? Infinity : s.cash * spendLimit() / 100;
@@ -10519,6 +11197,7 @@ main #party:not(:empty) ~ #toast {
   var gamesNow = () => [
     { k: "surgery", pic: 8, name: "Surgery", go: "surgery", need: count(8) ? "" : "Build an Operating Room", wait: surgWait(), best: (s.tops?.surgery || 0) + " / 3" },
     { k: "med", pic: 3, name: "Pharmacy game", go: "medGame", need: count(3) ? "" : "Build a Pharmacy", wait: medWait(), best: (s.tops?.med || 0) + " / 6" },
+    { k: "lab", pic: 4, name: "Lab game", go: "lab", need: count(4) ? "" : "Build a Laboratory", wait: lensWait(), best: (s.tops?.lab || 0) + " / 100" },
     { k: "drive", pic: 5, name: "Ambulance driver", go: "practice", need: fleet().n ? "" : "Buy an ambulance", wait: driveWait(), best: (s.tops?.drive || 0) + " coins" },
     { k: "rescue", pic: "star", name: "Helicopter rescue", go: "rescue", need: sim.pad ? "" : "Buy the helipad under Floor, Roof", wait: rescueWait(), best: (s.tops?.rescue || 0) + " / 100" },
     { pic: 12, name: "Repairs", go: "Repair", need: faultOf() ? "" : "Waits for a breakdown", wait: 0, best: (s.fixed || 0) + " fixed" },
@@ -11080,6 +11759,11 @@ main #party:not(:empty) ~ #toast {
       if (!blob) return notify("The picture could not be saved");
       const file = new File([blob], "pixel-hospital.png", { type: "image/png" });
       s.photos = (s.photos || 0) + 1;
+      const big = photoPic(), small = document.createElement("canvas"), side = Math.min(big.width, big.height);
+      small.width = small.height = 104;
+      small.getContext("2d").drawImage(big, (big.width - side) / 2, big.height * 0.72 - side * 0.72, side, side, 0, 0, 104, 104);
+      s.snap = small.toDataURL("image/jpeg", 0.75);
+      save();
       if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
         try {
           await navigator.share({ files: [file] });
@@ -11146,12 +11830,1525 @@ main #party:not(:empty) ~ #toast {
     return true;
   }
 
+  // ---- 10.0: city backgrounds, town map, street shops, baby ward, lab game, pet, Boss office, inbox, level details
+  Object.assign(lockAt, { Inbox: 1, Map: 3, Views: 4, Babies: 4, Pet: 2, Office: 3, Shops: 3 });
+  Object.assign(unlockName, { Inbox: "Inbox", Map: "Town map", Views: "City view", Babies: "Baby album", Pet: "Hospital pet", Office: "Boss office", Shops: "Street shops" });
+  Object.assign(guides, {
+    Map: "Tap a place to send an ambulance or open a small clinic there.",
+    Views: "Choose the city behind your hospital. You keep every view you buy.",
+    Babies: "New babies are born in the Maternity Ward. Choose a name for each one.",
+    Pet: "Adopt a pet. It walks around the hospital and keeps patients calm.",
+    Office: "Your own room. Everything you buy here adds a little income.",
+    Shops: "Shops pay you rent. Collect it before the cash box is full."
+  });
+  // City views. Each one paints into W x low pixels with the horizon at y0
+  var cityViews = [["Hometown", 1, 0], ["Old town", 4, 3e4], ["Bay city", 8, 9e4], ["Rice terraces", 12, 2e5], ["Volcano lake", 17, 4e5], ["Neon city", 23, 8e5], ["Future city", 30, 15e5]];
+  var viewNow = () => cityViews[s.view?.at] ? s.view.at : 0;
+  var ownView = (k) => !k || !!s.view?.own?.includes(k);
+  // Lit windows and signs are kept on a second picture, drawn after the night shade
+  var glowOn = null;
+  function lamp(x, y, w, h, col) {
+    R(x, y, w, h, col);
+    if (!glowOn) return;
+    glowOn.fillStyle = col;
+    glowOn.fillRect(x, y, w, h);
+  }
+  function cityGlow() {
+    const late = clamp((Math.abs((photoHour ?? (sim.clock / 5 + 7) % 24) - 12) - 5) / 2.5, 0, 1);
+    if (s.low || !skyCache?.glow || late < 0.2) return;
+    c.save();
+    c.globalAlpha = late * (viewNow() === 5 ? 0.85 : 0.6);
+    // Draw only the strips above the street and above the buildings beside the hospital
+    const pic = skyCache.glow, size = world(), one = pic.width / size, tallPic = pic.height / one, shift = skyShift(), from = pan, to = pan + size / zoom, cuts = [];
+    for (const k in lots) if (hasLot(k)) cuts.push([lotX(k), lotX(k) + (lots[k].w === KIDW ? 80 : lots[k].w), lots[k].high * (lots[k].flat ? 0.75 : Math.max(1, k === "garage" && fleet().n > 2 ? 2 : lotSize(k))) + 2]);
+    const edges = [from, to, ...cuts.flatMap((v) => [v[0], v[1]])].filter((x) => x >= from && x <= to);
+    for (let j = zoom < 1 ? -1 : 0; j <= (zoom < 1 ? 1 : 0); j++) edges.push(...[j * size - west(), (j + 1) * size - west()].filter((x) => x > from && x < to));
+    edges.sort((p, q) => p - q);
+    for (let n = 1; n < edges.length; n++) {
+      const x = edges[n - 1], wide = edges[n] - x, mid = x + wide / 2;
+      if (wide < 0.5) continue;
+      const end = Math.min(H, shift + tallPic, ground - Math.max(5, ...cuts.filter((v) => mid > v[0] && mid < v[1]).map((v) => v[2]))), top2 = Math.max(0, shift), tile2 = Math.floor((mid + west()) / size) * size - west();
+      if (end > top2) c.drawImage(pic, (x - tile2) * one, (top2 - shift) * one, wide * one, (end - top2) * one, x, top2, wide, end - top2);
+    }
+    c.restore();
+  }
+  // Small steady random number for each building
+  var dice = (n) => Math.abs(Math.sin(n * 127.1 + 31.7) * 43758.5) % 1;
+  function ridge(W, y0, low, tall, wide, seed, col, top) {
+    for (let x = 0; x < W; x += 3) {
+      const h = Math.round(tall * (0.62 + 0.25 * Math.sin(x / wide + seed) + 0.13 * Math.sin(x / wide * 2.7 + seed * 2)));
+      R(x, y0 - h, 3, h + low, col);
+      if (top) R(x, y0 - h, 3, 2, top);
+    }
+  }
+  function block(x, y0, w, h, low, n, [wall, side, edge, glass], night, lit = "#ffe397") {
+    const y = Math.round(y0 - h), kind = Math.floor(dice(n + 0.5) * 7), q = Math.round(w * 0.22);
+    glowOn?.clearRect(x, y, w, h + low);
+    R(x, y, w, h + low, wall);
+    R(x + w - q, y, q, h + low, side);
+    R(x, y, w, 2, edge);
+    if (kind === 0) {
+      R(x + 3, y - 7, w - 6, 7, wall);
+      R(x + 6, y - 13, w - 12, 6, side);
+      R(x + w / 2, y - 27, 1, 14, edge);
+    } else if (kind === 1) for (let j = 0; j < 7; j++) R(x + j * w / 14, y - 2 * j, w - j * w / 7, 2, j % 2 ? side : wall);
+    else if (kind === 2) {
+      for (let j = 0; j < w; j += 2) R(x + j, y - Math.round(Math.sqrt(Math.max(0, 1 - (2 * j / w - 1) ** 2)) * 8), 2, 9, wall);
+      R(x + w / 2, y - 15, 1, 8, edge);
+    } else if (kind === 3) {
+      R(x + 4, y - 10, 8, 8, "#8a6f5d");
+      R(x + 3, y - 12, 10, 2, "#a58873");
+      R(x + 5, y - 2, 1, 2, D);
+      R(x + 10, y - 2, 1, 2, D);
+    } else if (kind === 4) {
+      R(x + 2, y - 5, w - 4, 5, "#6fae7c");
+      for (let j = 4; j < w - 4; j += 5) R(x + j, y - 8, 4, 4, "#4f9868");
+    } else if (kind === 5) {
+      R(x + w * 0.3, y - 16, w * 0.4, 16, wall);
+      R(x + w * 0.3, y - 16, w * 0.4, 1, edge);
+    }
+    const style = Math.floor(dice(n + 9) * 3);
+    for (let v = 6; v < h + 20; v += style === 1 ? 7 : 9) {
+      if (style === 1) {
+        R(x + 2, y + v, w - 4, 4, glass);
+        for (let u = 3; u < w - 4; u += 7) if (night && dice(n * 7 + v + u) < 0.5) lamp(x + u, y + v, 5, 4, lit);
+        continue;
+      }
+      for (let u = 3; u < w - 4; u += style ? 5 : 7) {
+        if (night && dice(n * 3 + v * 1.7 + u) < 0.45) lamp(x + u, y + v, style ? 2 : 4, 5, lit);
+        else R(x + u, y + v, style ? 2 : 4, 5, dice(n + v + u) < 0.3 ? edge : glass);
+      }
+    }
+  }
+  function blocks(W, y0, low, high, step, seed, pal, night, lit) {
+    for (let x = -10, j = 0; x < W + 10; j++) {
+      const n = seed * 100 + j, w = Math.round(step * (0.75 + dice(n) * 0.6)), h = high * (0.45 + dice(n + 3) * 0.55);
+      block(x, y0, w, h, low, n, pal, night, lit);
+      x += w + (dice(n + 7) < 0.3 ? 5 : 1);
+    }
+  }
+  function treeRow(W, y0, cols2, seed = 0, step = 13) {
+    for (let x = -4, j = 0; x < W; x += step, j++) {
+      const r = 6 + dice(j + seed) * 6, y = y0 - 1;
+      R(x + 4, y - 4, 2, 8, "#6d4a35");
+      R(x, y - r - 4, 11, r, cols2[0]);
+      R(x + 2, y - r - 7, 7, 4, cols2[1]);
+    }
+  }
+  // Below street level the horizon follows the ground. Above it, it moves slowly
+  var skyShift = () => cam < 0 ? Math.round(cam) : Math.floor(cam * 0.13);
+  // Keeps the scenery the same size when the whole town is on the screen
+  var viewTall = () => Math.min(H, 720);
+  function paintView(k, W, y0, tall, low, night) {
+    const glow = "#ffe397";
+    if (k === 1) {
+      // Old town: stone houses, tiled roofs and a church
+      ridge(W, y0, low, tall * 0.56, 90, 1, "#a9cdd2");
+      ridge(W, y0, low, tall * 0.5, 130, 3, "#8fbf9c", "#a9d3a6");
+      const houses = (y, big, seed) => {
+        for (let x = -12, j = 0; x < W; j++) {
+          const n = seed * 50 + j, w = Math.round(big * (0.8 + dice(n) * 0.5)), h = Math.round(big * (0.75 + dice(n + 2) * 0.45)), wall = ["#f0dcb4", "#e7c3a0", "#f3ead4", "#d9b98c"][j % 4];
+          glowOn?.clearRect(x - 3, y - h - 14, w + 6, h + 14 + low);
+          R(x, y - h, w, h + low, wall);
+          R(x + w - 5, y - h, 5, h + low, "#00000018");
+          for (let q = 0; q < 7; q++) R(x - 3 + q * 1.5, y - h - q * 2, w + 6 - q * 3, 2, q % 2 ? "#b8573f" : "#cf6c4d");
+          R(x, y - h * 0.5, w, 2, "#8a5f43");
+          for (let u = 5; u < w - 8; u += 11) {
+            R(x + u - 1, y - h + 5, 8, 9, "#6d4733");
+            (night && dice(n + u) < 0.6 ? lamp : R)(x + u, y - h + 6, 6, 7, night && dice(n + u) < 0.6 ? glow : "#cfe3e0");
+            R(x + u + 3, y - h + 6, 1, 7, "#6d4733");
+            R(x + u, y - h * 0.5 + 6, 6, 11, night && dice(n + u * 2) < 0.4 ? glow : "#7b5038");
+          }
+          x += w + 3;
+        }
+      };
+      const hill = Math.round(tall * 0.3);
+      for (let j = 4; j > 0; j--) {
+        houses(y0 - hill * j / 4, 20 + (4 - j) * 3, j + 5);
+        treeRow(W, y0 - hill * j / 4 + 16, ["#5aa56c", "#74bd84"], j, 41);
+      }
+      houses(y0 - 10, 27, 1);
+      c.save();
+      c.translate(0, -hill * 0.86);
+      for (let x = W * 0.24; x < W; x += 330) {
+        R(x, y0 - 78, 62, 90 + low, "#ead9b2");
+        for (let q = 0; q < 12; q++) R(x + 5 + q * 2.1, y0 - 80 - q * 2, 52 - q * 4.2, 2, "#d9c493");
+        for (const u of [-8, 52]) {
+          R(x + u, y0 - 102, 19, 114 + low, "#dcc79a");
+          R(x + u + 14, y0 - 102, 5, 114 + low, "#c6ae7d");
+          for (let q = 0; q < 6; q++) R(x + u + q * 1.5, y0 - 104 - q * 2, 19 - q * 3, 2, "#b8573f");
+          R(x + u + 9, y0 - 124, 1, 9, D);
+          R(x + u + 7, y0 - 121, 5, 1, D);
+          R(x + u + 6, y0 - 94, 7, 11, night ? glow : "#5d4a3a");
+          R(x + u + 7, y0 - 89, 5, 5, "#d9a441");
+        }
+        disc(x + 31, y0 - 62, 7, "#8fb9c9");
+        disc(x + 31, y0 - 62, 5, night ? glow : "#d9eef2");
+        R(x + 24, y0 - 28, 15, 32, "#6d4733");
+      }
+      c.restore();
+      houses(y0 + 8, 32, 4);
+      treeRow(W, y0 + 14, ["#4d9a64", "#66b478"], 4, 29);
+    } else if (k === 2) {
+      // Bay: skyline across the water, a long bridge and a beach
+      const sea = Math.round(y0 - tall * 0.25);
+      ridge(W, sea, 30, tall * 0.2, 80, 2, "#a5d3dc");
+      blocks(W, sea, 4, tall * 0.34, 25, 6, ["#a9cfe4", "#8fbcd6", "#e6f6fb", "#d5eef8"], night, glow);
+      R(0, sea, W, tall + low, "#45aede");
+      R(0, sea + 16, W, tall + low, "#3a9fd3");
+      R(0, sea, W, 1, "#c9f2fb");
+      for (let j = 0; j < W / 4; j++) R(j * 53 % W, sea + 3 + j * 29 % Math.round(tall * 0.25 + 4), 5 + j % 7, 1, "#8edcf3");
+      R(0, sea - 5, W, 3, "#e8edf1");
+      R(0, sea - 2, W, 1, "#90a4b4");
+      for (let j = 0; j < W / 90; j++) {
+        const x = j * 97 + 40, y = sea + 24 + j % 3 * 17;
+        R(x, y, 34, 5, "#67b06f");
+        R(x + 5, y - 5, 22, 6, "#4f9868");
+        R(x - 2, y + 4, 38, 2, "#f0dca3");
+      }
+      for (let x = 30; x < W; x += 118) {
+        R(x, sea - 46, 4, 54, "#dfe7ec");
+        R(x + 3, sea - 46, 1, 54, "#9fb2c0");
+        for (let q = 1; q < 11; q++) for (const d of [-1, 1]) {
+          const X = x + 2 + d * q * 5;
+          for (let v = 0; v < 8; v++) R(x + 2 + (X - x - 2) * v / 8, sea - 45 + 40 * v / 8, 1, 1, "#ffffffb0");
+        }
+      }
+      R(0, y0 - 5, W, low + 8, "#f0dca3");
+      for (let x = 12; x < W; x += 47) {
+        const n = 13 + x * 7 % 6;
+        for (let q = 0; q < n; q++) R(x + Math.round(q * q / 40), y0 - 4 - q * 5, 3, 6, q % 2 ? "#9a6a41" : "#b27e50");
+        for (const [u, v, w] of [[-14, 3, 7], [-10, 0, 13], [-5, -4, 12], [3, -2, 13], [12, 2, 7]]) R(x + Math.round(n * n / 40) + u, y0 - 4 - n * 5 + v, w, 3, v ? "#2fa866" : "#3cc07a");
+      }
+    } else if (k === 3) {
+      // Rice terraces: curved green steps with small huts
+      ridge(W, y0, low, tall * 0.62, 70, 1, "#a7cfd6", "#dff1f0");
+      ridge(W, y0, low, tall * 0.53, 54, 4, "#7fb7a5");
+      const at = (x, j) => y0 - tall * 0.42 + j * 11 + Math.sin(x / 46 + j * 0.25) * 9 + Math.sin(x / 21 + j) * 2;
+      for (let j = 0; j < Math.ceil(tall * 0.42 / 11) + 4; j++)
+        for (let x = 0; x < W; x += 3) {
+          const y = Math.round(at(x, j));
+          R(x, y, 3, j > tall * 0.42 / 11 ? low + 60 : 40, ["#6fbf5e", "#82cc68", "#5fae57"][j % 3]);
+          R(x, y, 3, 2, j % 2 ? "#c8ec9a" : "#a9e0e8");
+          R(x, y + 6, 3, 2, "#4a8a4b");
+        }
+      for (let x = 35, j = 2; x < W; x += 74, j = (j + 5) % 9) {
+        const y = Math.round(at(x, j)) + 1;
+        R(x + 3, y - 9, 14, 9, "#a8764a");
+        R(x + 8, y - 7, 4, 7, night ? glow : "#5b3d28");
+        for (let q = 0; q < 6; q++) R(x - 1 + q * 1.8, y - 9 - q * 2, 22 - q * 3.6, 2, q % 2 ? "#c9a35c" : "#dbb970");
+      }
+      treeRow(W, y0 + 10, ["#3f8f58", "#58aa6c"], 2, 17);
+    } else if (k === 4) {
+      // A perfect volcano over a quiet lake
+      ridge(W, y0, low, tall * 0.2, 100, 2, "#a9cbd8");
+      for (let m = W * 0.58; m > -300; m -= 760) {
+        const top = tall * 0.56;
+        for (let y = 0; y < top; y += 3) {
+          const w = 7 + (y / top) ** 1.5 * top * 0.95;
+          R(m - w, y0 - top + y, 2 * w, 3, y < top * 0.2 ? "#8d93a5" : y < top * 0.5 ? "#76869b" : "#648f83");
+          R(m + w * 0.25, y0 - top + y, w * 0.75, 3, "#0000001c");
+          if (y < top * 0.3) R(m - w * 0.5 + Math.sin(y) * 2, y0 - top + y, 4, 3, "#dfe6ee");
+        }
+        R(m - 7, y0 - top, 14, 2, "#ff8a4a");
+      }
+      const lake = Math.round(y0 - tall * 0.2);
+      R(0, lake, W, tall + low, "#5fb4d4");
+      R(0, lake, W, 1, "#d4f3fa");
+      for (let j = 0; j < W / 5; j++) R(j * 61 % W, lake + 3 + j * 17 % Math.round(tall * 0.2 + 4), 8 + j % 9, 1, "#9adcee");
+      for (let x = 20; x < W; x += 97) {
+        R(x, lake - 7, 17, 8, "#c98b5a");
+        R(x - 2, lake - 10, 21, 3, "#8f4f38");
+        R(x + 6, lake - 5, 5, 6, night ? glow : "#5b3d28");
+        R(x + 30, lake + 9, 15, 2, "#7a4a30");
+        R(x + 36, lake, 1, 9, D);
+        for (let q = 0; q < 5; q++) R(x + 37, lake + 1 + q * 1.6, 2 + q, 2, F);
+      }
+      R(0, y0 - 3, W, low + 6, "#67b06f");
+      treeRow(W, y0 + 2, ["#2f8a5c", "#46a874"], 7, 15);
+    } else if (k === 5) {
+      // Neon: dark towers with bright signs
+      const cols2 = ["#ff5fa8", "#54e0ff", "#ffd94a", "#8dff9e", "#c08bff"];
+      blocks(W, y0, low, tall * 0.56, 30, 1, ["#5a5b9c", "#4c4d8a", "#8d8ed0", "#7476b8"], true, "#ffc9ee");
+      blocks(W, y0, low, tall * 0.42, 36, 2, ["#413f78", "#363466", "#7c6fd0", "#565499"], true, "#9ff0ff");
+      blocks(W, y0, low, tall * 0.27, 41, 3, ["#2c2b58", "#232249", "#5c55a8", "#403e78"], true, "#ffe397");
+      for (let x = 14, j = 0; x < W - 20; x += 43, j++) {
+        const h = tall * (0.15 + dice(j) * 0.22), a = cols2[j % 5];
+        if (j % 3) {
+          R(x, y0 - h, 9, 30, "#17163a");
+          R(x + 1, y0 - h + 1, 7, 28, a + "55");
+          for (let q = 0; q < 4; q++) lamp(x + 2, y0 - h + 3 + q * 7, 5, 4, a);
+        } else {
+          R(x - 4, y0 - h, 34, 12, "#17163a");
+          lamp(x - 3, y0 - h + 1, 32, 1, a);
+          lamp(x - 3, y0 - h + 10, 32, 1, a);
+          for (let q = 0; q < 5; q++) lamp(x + q * 6, y0 - h + 4, 4, 4, q % 2 ? F : a);
+        }
+      }
+    } else if (k === 6) {
+      // Future: white curved towers, glass domes and sky bridges
+      ridge(W, y0, low, tall * 0.2, 90, 1, "#b5dbe8");
+      for (const [step, high, seed, a, b, e] of [[52, 0.55, 2, "#cfe6f0", "#b4d3e2", "#8fc3da"], [64, 0.4, 5, "#eef7fa", "#cfe2ec", "#5fc6de"]])
+        for (let x = -12, j = 0; x < W; x += step, j++) {
+          const h = Math.round(tall * high * (0.6 + dice(j + seed) * 0.4)), w = 21 + Math.round(dice(j * 3 + seed) * 9);
+          for (let y = 0; y < h + low; y += 3) {
+            const bend = Math.round(w * (0.72 + 0.28 * Math.sin(y / h * 3)));
+            R(x + (w - bend) / 2, y0 - h + y, bend, 3, a);
+            R(x + (w + bend) / 2 - 5, y0 - h + y, 5, 3, b);
+            if (y % 9 === 6) (night && dice(j + y) < 0.7 ? lamp : R)(x + (w - bend) / 2 + 2, y0 - h + y, bend - 7, 3, night && dice(j + y) < 0.7 ? "#9ff5ff" : e);
+            else glowOn?.clearRect(x + (w - bend) / 2, y0 - h + y, bend, 3);
+          }
+          for (let q = 0; q < 7; q++) R(x + w / 2 - 7 + q, y0 - h - q * 2, 14 - 2 * q, 2, e);
+          R(x + w / 2, y0 - h - 24, 1, 12, a);
+          if (j % 2) R(x + w - 3, y0 - h * 0.55, step - w + 8, 5, b);
+        }
+      for (let x = 30; x < W; x += 120) {
+        for (let q = 0; q < 50; q += 2) {
+          const h = Math.round(Math.sqrt(Math.max(0, 1 - (q / 25 - 1) ** 2)) * 25);
+          R(x + q, y0 + 2 - h, 2, h + low, q % 10 ? "#8fe0e8cc" : F);
+        }
+        R(x + 9, y0 - 9, 9, 9, "#4fb47c");
+        R(x + 26, y0 - 13, 11, 13, "#3f9e6c");
+      }
+      treeRow(W, y0 + 8, ["#52b58a", "#74cfa4"], 9, 23);
+    } else {
+      // Home: hills, three rows of buildings and a green park
+      ridge(W, y0, low, tall * 0.43, 95, 1, "#b2d8e4");
+      ridge(W, y0, low, tall * 0.33, 62, 4, "#9dcad4");
+      blocks(W, y0, low, tall * 0.5, 31, 1, ["#9bcbe2", "#8abdd8", "#d2ecf6", "#c4e6f3"], night, glow);
+      blocks(W, y0, low, tall * 0.37, 37, 2, ["#78afcd", "#69a0c1", "#b6dcec", "#a8d3e6"], night, glow);
+      blocks(W, y0, low, tall * 0.23, 42, 3, ["#5b8cb0", "#4c7ba0", "#8fbfd8", "#94c5dd"], night, glow);
+      treeRow(W, y0 + 8, ["#5aa77c", "#74bd90"], 1, 14);
+    }
+  }
+  // Moving parts in front of the painted city
+  function viewLive() {
+    if (s.low) return;
+    const k = viewNow(), y0 = Math.round(H * 0.71) + skyShift(), W = world(), x0 = -west(), tall = viewTall();
+    if (!k && !s.city) {
+      const x = x0 + W * 0.79, y = y0 - 52;
+      for (let q = 0; q < 34; q += 2) for (const d of [-1, 1]) R(x + d * q * 0.42, y + q, 2, 2, "#4c7ba0");
+      for (let j = 0; j < 10; j++) {
+        const a = t * 0.22 + j * Math.PI / 5;
+        for (let q = 4; q < 30; q += 4) R(x + Math.cos(a) * q, y + Math.sin(a) * q, 1, 1, F);
+        R(x + Math.cos(a) * 31 - 2, y + Math.sin(a) * 31, 5, 5, ["#ff6b81", "#ffce34", "#54caff", "#37dd94", "#c79bff"][j % 5]);
+      }
+      for (let j = 0; j < 40; j++) R(x + Math.cos(j * 0.157) * 29, y + Math.sin(j * 0.157) * 29, 2, 2, "#dff1f8");
+    } else if (k === 2) {
+      for (let j = 0; j < 4; j++) {
+        const x = x0 + (t * (3 + j) + j * 140) % (W + 40) - 20, y = y0 - tall * 0.2 + j * 13;
+        R(x, y, 20, 4, ["#e8525f", "#ffce34", F, "#37c98a"][j]);
+        R(x + 2, y + 4, 16, 1, "#1f6e9c");
+        R(x + 9, y - 15, 1, 15, D);
+        for (let n = 0; n < 6; n++) R(x + 11, y - 14 + n * 2, 2 + n, 2, F);
+      }
+    } else if (k === 4) {
+      for (let j = 0; j < 7; j++) {
+        const q = (t * 0.07 + j / 7) % 1;
+        R(x0 + W * 0.58 - 4 + q * 46, y0 - tall * 0.57 - q * 42, 7 + q * 16, 5 + q * 5, "rgba(245,248,252," + 0.75 * (1 - q) + ")");
+      }
+    } else if (k === 5) {
+      const cols2 = ["#ff5fa8", "#54e0ff", "#ffd94a", "#8dff9e"];
+      for (let j = 0; j < W / 47; j++) if (Math.sin(t * 2 + j * 1.9) > 0) R(x0 + j * 47 + 9, y0 - tall * (0.1 + dice(j + 2) * 0.3), 3, 3, cols2[j % 4]);
+      for (const u of [0.3, 0.72]) for (let q = 0; q < 40; q++) R(x0 + W * u + Math.sin(t * 0.3 + u * 9) * q * 2.4, y0 - tall * 0.3 - q * 4, 3 + q * 0.3, 4, "#ffffff0c");
+    } else if (k === 6) {
+      for (let j = 0; j < 6; j++) {
+        const d = j % 2 ? 1 : -1, p = (t * (13 + j * 3) + j * 97) % (W + 40), x = x0 + (d > 0 ? p - 20 : W + 20 - p), y = y0 - tall * (0.2 + j * 0.055);
+        R(x, y, 12, 4, ["#ff8fb5", F, "#ffce34", "#54caff", "#37dd94", "#c79bff"][j]);
+        R(x + 3, y - 2, 6, 2, "#bfeaff");
+        R(x + 2, y + 5, 8, 1, "#8ff5ff90");
+      }
+    }
+  }
+  var skyTones = { 5: ["#2f2a6b", "#8a4f9e", "#ff9fb0"], 4: ["#68b3ea", "#c4e4f4", "#ffe3c2"], 1: ["#74bdee", "#cfe9f2", "#ffe2b8"], 6: ["#5fc3ee", "#c5f0f8", "#f5fbff"] };
+  var skyTone = (n) => (skyTones[viewNow()] || ["#6bbbf2", "#b9e8fb", "#ffedcb"])[n];
+  function viewPanel() {
+    setTimeout(viewThumbs);
+    return '<div class="views10">' + cityViews.map(([name, level, price], k) => {
+      const mine = ownView(k), here = viewNow() === k, low = !mine && !free() && lv() < level;
+      return '<button data-a="view ' + k + '" class="viewCard' + (here ? " here" : "") + '"' + (low ? " disabled" : "") + '><canvas class="thumb" width="150" height="84" data-k="' + k + '"></canvas><b>' + name + "</b><small>" + (here ? "You are here" : mine ? "Choose" : low ? "Level " + level : price8(price)) + "</small></button>";
+    }).join("") + "</div><p>" + (s.city ? "Hometown shows the city of this branch." : "The view does not change your income.") + "</p>";
+  }
+  function viewThumbs() {
+    const old = c;
+    for (const el of document.querySelectorAll("canvas.thumb")) {
+      c = el.getContext("2d");
+      const k = +el.dataset.k, sky = c.createLinearGradient(0, 0, 0, 84), tones = skyTones[k] || ["#6bbbf2", "#b9e8fb", "#ffedcb"];
+      tones.forEach((v, i) => sky.addColorStop(i / 2, v));
+      R(0, 0, 150, 84, sky);
+      c.save();
+      c.scale(0.5, 0.5);
+      try {
+        paintView(k, 300, 150, 250, 20, false);
+      } finally {
+        c.restore();
+        c = old;
+      }
+    }
+    c = old;
+  }
+  function chooseView(k) {
+    if (!cityViews[k] || viewNow() === k) return;
+    if (!ownView(k)) {
+      if (!free() && lv() < cityViews[k][1] || !spend8(cityViews[k][2])) return;
+      s.view = { at: k, own: [...s.view?.own || [], k] };
+      party(say2("New city view!"), say2(cityViews[k][0]));
+    } else s.view = { at: k, own: s.view?.own || [] };
+    save();
+    show("Views", true);
+  }
+  // Quick camera buttons
+  var wideTown = () => garageSpan() > 0 || eastLots.some(hasLot);
+  function viewsHud() {
+    const on2 = wideTown() && !mode && pick < 0 && move < 0 && !hiddenUI;
+    main.classList.toggle("hasViews", on2);
+    set("#views", on2 ? [["Left", west() > 0], ["Hospital", true], ["Right", eastEnd() > campusEnd()], ["Whole town", true]].map(([n, ok], i) => ok ? btn("look10 " + i, n) : "").join("") : "");
+  }
+  function lookAt10(i) {
+    follow = cinema = null;
+    if (i === 3 || !wideTown()) return overview();
+    const from = [-west(), -6, campusEnd() - 4][i], to = [6, campusEnd() + 2, eastEnd() + 4][i], phone = main.clientHeight > main.clientWidth;
+    const floors = i === 1 ? 45 * (Math.max(s.floors, sim.east || 0) + sim.deep) + 190 : lotHigh() + 150, room2 = Math.max(220, main.clientHeight - (phone ? 355 : 210));
+    magnify(Math.min(world() / (to - from), room2 * world() / main.clientWidth / floors, 4));
+    pan = horizontal((from + to) / 2 - world() / zoom / 2);
+    aim = cam = clamp(i === 1 ? (H + 55 / scale + 45 * Math.max(s.floors, sim.east || 0) - 49 - 45 * sim.deep) / 2 - H * 0.71 : 55 - H * 0.2, bottom(), maxCam());
+  }
+  // Inbox and message level. Only messages the game sends by itself can be quiet
+  var ticking = false;
+  var noteLevels = ["All messages", "Important only", "Quiet"];
+  var noteLevel = () => clamp(Math.floor(Number(s.note)) || 0, 0, 2);
+  function remember(title, text = "") {
+    if (!ticking) return;
+    const clean = (v) => String(v).replace(/<[^>]*>/g, "").replace(/[<>&"]/g, "").slice(0, 120), one = [clean(title), clean(text), Date.now()];
+    s.inbox = [one, ...(Array.isArray(s.inbox) ? s.inbox : []).filter((v) => v[0] !== one[0] || v[1] !== one[1] || one[2] - v[2] > 6e4)].slice(0, 40);
+    s.unread = Math.min(40, (s.unread || 0) + 1);
+  }
+  function inboxPanel() {
+    const list = Array.isArray(s.inbox) ? s.inbox : [], ago = (v) => Math.max(0, Math.floor((Date.now() - v) / 6e4));
+    s.unread = 0;
+    return row("<b>Messages</b><br>Choose what pops up on the screen. Everything is still kept here.") + '<div class="tabs9">' + noteLevels.map((n, i) => btn("note " + i, n, i === noteLevel() ? "green" : "blue")).join("") + "</div>" + (list.length ? list.map(([title, text, at]) => '<div class="mail"><span><b>' + title + "</b>" + (text ? "<br>" + text : "") + "</span><small>" + (ago(at) < 1 ? "Now" : ago(at) < 60 ? ago(at) + " min ago" : ago(at) < 1440 ? Math.floor(ago(at) / 60) + " h ago" : Math.floor(ago(at) / 1440) + " d ago") + "</small></div>").join("") : row("No messages yet"));
+  }
+  // Rooms gain details at levels 3, 5 and 10
+  function levelArt(l, w) {
+    if (l < 3) return;
+    R(0, 8, w, 1, "#ffffff90");
+    for (let x = 6; x < w - 8; x += 20) {
+      R(x, 8, 11, 1, "#fff6c4");
+      R(x + 1, 9, 9, 3, "#fff6c41f");
+    }
+    for (let x = 5; x < w - 6; x += 15) R(x, 36, 7, 1, "#ffffff66");
+    if (l < 5) return;
+    R(0, 31, w, 1, "#ffce34");
+    R(0, 40, w, 1, "#c98f1f");
+    R(1, 34, 5, 6, "#b5623f");
+    R(0, 29, 3, 5, "#37a86b");
+    R(3, 27, 3, 7, "#4fc384");
+    if (l < 10) return;
+    for (const x of [0, w - 2]) {
+      R(x, 8, 2, 33, "#ffce34");
+      R(x, 8, 1, 33, "#fff0a8");
+    }
+    for (let j = 0; j < 3; j++) {
+      const a = Math.sin(t * 2.4 + j * 2.1), x = w * (0.22 + j * 0.28), y = 13 + j * 5 % 9;
+      if (a > 0.45) {
+        R(x - 1.5, y, 4, 1, "#fff8d0");
+        R(x, y - 1.5, 1, 4, "#fff8d0");
+      }
+    }
+  }
+  // Families visit, and happy patients wave goodbye
+  function visitorExtra(p, x, y, sleeping) {
+    if (p.riding || p.z % 1 || sleeping || s.low) return;
+    const dir = p.dir || 1;
+    if (p.id % 5 === 1 && p.type !== "ER") {
+      const u = x - dir * 10, gift = p.id % 3, bob = Math.sin(t * 2 + p.id);
+      actor(u, y, p.id + 3, false, dir, p.moving ? 1 : 0, false);
+      if (gift === 0) {
+        R(u + 4, y - 22 + bob, 1, 13, "#dfe7ec");
+        R(u + 2, y - 29 + bob, 6, 7, ["#ff5f86", "#54caff", "#ffce34"][p.id % 4 % 3]);
+        R(u + 3, y - 28 + bob, 2, 2, "#ffffffb0");
+      } else if (gift === 1) {
+        R(u + 3, y - 9, 2, 4, "#3a9a5c");
+        for (const [a, b, k] of [[1, 12, "#ff7eb0"], [4, 13, "#ffce34"], [6, 11, "#ff465e"]]) R(u + a, y - b, 3, 3, k);
+      } else {
+        R(u + 3, y - 8, 6, 5, "#e8455a");
+        R(u + 5, y - 8, 2, 5, "#ffe193");
+      }
+    }
+    if (p.leaving && p.happy > 72) {
+      R(x + dir * 4, y - 17 + Math.sin(t * 11 + p.id) * 1.4, 2, 5, "#d79a73");
+      const q = (t * 0.5 + p.id * 0.37) % 1.6;
+      if (q < 1) {
+        const v = y - 23 - q * 11, a = x - 2 + Math.sin(q * 6) * 2;
+        R(a, v, 2, 2, "#ff5f86");
+        R(a + 3, v, 2, 2, "#ff5f86");
+        R(a, v + 1, 5, 2, "#ff5f86");
+        R(a + 1, v + 3, 3, 1, "#ff5f86");
+        R(a + 2, v + 4, 1, 1, "#ff5f86");
+      }
+    }
+  }
+  // Every kind of room has its own short sound
+  function roomSound(k) {
+    if (!audio || audio.state !== "running" || !s.sound || !volume()) return;
+    const at = audio.currentTime + 0.02, tune = (list, gap, long, loud, type) => list.forEach((f, j) => f && playNote(f, at + j * gap, long, loud, type));
+    if ([5, 9, 17].includes(k)) tune([880, 0, 880, 0, 1047], 0.13, 0.1, 0.025, "square");
+    else if ([1, 2, 8, 27].includes(k)) tune([70, 62, 0, 0, 70, 62], 0.14, 0.2, 0.09, "sine");
+    else if ([4, 29, 35].includes(k)) tune([420, 560, 500, 700, 840], 0.07, 0.09, 0.03, "sine");
+    else if ([6, 10].includes(k)) tune([180, 180, 180, 1200], 0.16, 0.14, 0.02, "sawtooth");
+    else if (k === 11) tune([523, 659, 784, 659, 523], 0.2, 0.34, 0.03, "sine");
+    else if ([7, 30, 31, 32, 20].includes(k)) tune([1319, 1047, 1568], 0.11, 0.3, 0.025, "triangle");
+    else if ([12, 14, 25].includes(k)) tune([82, 87, 82, 87], 0.13, 0.17, 0.03, "sawtooth");
+    else if ([13, 21, 22].includes(k)) tune([900, 700, 1100, 800], 0.1, 0.07, 0.03, "sine");
+    else if (k === 15) tune([1800, 2100, 1900, 0, 2200, 2000], 0.09, 0.07, 0.015, "sine");
+    else if ([19, 33, 26, 28].includes(k)) tune([660, 990, 660, 1320], 0.07, 0.06, 0.015, "square");
+    else if (k === 34) tune([784, 784, 784], 0.14, 0.2, 0.03, "triangle");
+    else tune([659, 880], 0.12, 0.25, 0.025, "triangle");
+  }
+  var nightChords = [[220, 262, 330], [175, 220, 262], [131, 196, 262], [165, 196, 247]];
+  // Lab game: find the germs under the microscope
+  var lens = null;
+  var lensWait = () => Math.max(0, Math.ceil((sim.lensAt || 0) - sim.clock));
+  function startLens() {
+    if (!count(4) || lensWait()) return;
+    const l = gameLv("lab"), need = 6 + 2 * l, cells = [];
+    for (let j = 0; j < need + 13; j++) {
+      const a = Math.random() * 6.3, d = Math.sqrt(Math.random()) * 58, v = Math.random() * 6.3, fast = (j < need ? 7 : 4) + l * 2;
+      cells.push({ x: 75 + Math.cos(a) * d, y: 75 + Math.sin(a) * d, u: Math.cos(v) * fast, v: Math.sin(v) * fast, bad: j < need, k: j });
+    }
+    lens = { lv: l, need, cells, hit: 0, miss: 0, left: 22, span: 22, at: 0 };
+    show("Lens");
+  }
+  function lensPanel() {
+    const q = lens;
+    if (!q) return btn("Games", "Back to Games", "buy");
+    if (q.over) return row('<div class="big">' + (q.hit === q.need ? "The sample is clean!" : "Time is up!") + "</div>Germs " + q.hit + " / " + q.need + " \xB7 Mistakes " + q.miss + "<br>" + q.text) + btn("Games", "Back to Games", "buy") + btn("close", "Continue", "buy blue");
+    return row("<b>Find the germs</b> \xB7 Level " + q.lv + "<br>Tap the green germs. Do not tap the red cells.<div class=\"op\"><i id=\"lensBar\" style=\"left:0;width:100%\"></i></div>") + '<div class="roadbox"><canvas id="lens" width="150" height="150"></canvas></div><div class="big" id="lensNow"></div>';
+  }
+  function lensTap(x, y) {
+    const q = lens;
+    if (!q || q.over) return;
+    const near = q.cells.filter((v) => !v.gone).map((v) => [Math.hypot(v.x - x, v.y - y) - (v.bad ? 3 : 0), v]).sort((a, b) => a[0] - b[0])[0];
+    if (!near || near[0] > 9) return;
+    if (near[1].bad) {
+      near[1].gone = q.at;
+      q.hit++;
+      sound(600 + q.hit * 40);
+      if (q.hit === q.need) lensEnd();
+    } else {
+      q.miss++;
+      q.left -= 2;
+      q.flash = 0.35;
+      sound(160);
+    }
+  }
+  function lensTick(wall) {
+    const q = lens, el = $("#lens");
+    if (!q || q.over || document.hidden) return;
+    q.at += wall;
+    q.left -= wall;
+    q.flash = Math.max(0, (q.flash || 0) - wall);
+    for (const v of q.cells) {
+      v.x += v.u * wall;
+      v.y += v.v * wall;
+      const d = Math.hypot(v.x - 75, v.y - 75);
+      if (d > 60) {
+        const nx = (v.x - 75) / d, ny = (v.y - 75) / d, dot = v.u * nx + v.v * ny;
+        if (dot > 0) {
+          v.u -= 2 * dot * nx;
+          v.v -= 2 * dot * ny;
+        }
+      }
+    }
+    if (q.left <= 0) return lensEnd();
+    const bar = $("#lensBar"), now2 = $("#lensNow");
+    if (bar) bar.style.width = clamp(q.left / q.span * 100, 0, 100) + "%";
+    if (now2) now2.textContent = q.hit + " / " + q.need;
+    if (!el) return;
+    const old = c;
+    c = el.getContext("2d");
+    try {
+      R(0, 0, 150, 150, "#14203a");
+      disc(75, 75, 74, "#0c1428");
+      disc(75, 75, 69, q.flash ? "#ffd3d3" : "#fbeee0");
+      for (let j = 0; j < 30; j++) R(20 + j * 37 % 110, 20 + j * 53 % 110, 2, 2, "#f0d8c4");
+      for (const v of q.cells) {
+        if (v.gone != null) {
+          const k = (q.at - v.gone) * 3;
+          if (k < 1) for (let j = 0; j < 6; j++) R(v.x + Math.cos(j) * k * 12, v.y + Math.sin(j) * k * 12, 2, 2, "#37dd94");
+          continue;
+        }
+        if (v.bad) {
+          const a = q.at * 2 + v.k;
+          for (let j = 0; j < 8; j++) R(v.x + Math.cos(a + j * 0.785) * 7 - 1, v.y + Math.sin(a + j * 0.785) * 7 - 1, 2, 2, "#1f8a5b");
+          disc(v.x, v.y, 5, "#2fae74");
+          disc(v.x, v.y, 3, "#6fe0a4");
+          R(v.x - 2, v.y - 1, 1, 2, D);
+          R(v.x + 2, v.y - 1, 1, 2, D);
+        } else {
+          disc(v.x, v.y, 7, "#c93a4c");
+          disc(v.x, v.y, 5, "#e8606f");
+          disc(v.x, v.y, 2, "#d14a5b");
+        }
+      }
+    } finally {
+      c = old;
+    }
+  }
+  function lensEnd() {
+    const q = lens, all = q.hit === q.need;
+    q.over = true;
+    sim.lensAt = sim.clock + 150;
+    q.text = gainCoins(Math.round((0.3 + 1.5 * q.hit / q.need) * payLv("lab") * eventUnit())) + (all && q.miss < 2 ? " \xB7 " + gainGems(1) : "") + played("lab", Math.round(q.hit / q.need * 100), all && q.miss < 2);
+    s.germs = (s.germs || 0) + q.hit;
+    xp(4);
+    if (mode === "Lens") show("Lens", true);
+  }
+  addEventListener("pointerdown", (e) => {
+    if (e.target.id !== "lens") return;
+    const q = e.target.getBoundingClientRect();
+    lensTap((e.clientX - q.left) / q.width * 150, (e.clientY - q.top) / q.height * 150);
+    e.preventDefault();
+  });
+  // Babies born in the Maternity Ward
+  var babyNames = ["Hope", "Luna", "Mika", "Amihan", "Ligaya", "Sofia", "Tala", "Gabriel", "Mateo", "Kiko", "Bayani", "Elias", "Noah", "Joaquin", "Althea", "Dalisay", "Andres", "Isla", "Marco", "Rafael", "Bituin", "Lucas"];
+  var babies = () => Array.isArray(s.babies) ? s.babies : [];
+  function babyStep() {
+    if (sim.born || !count(11) || tourStep() >= 0) return;
+    sim.nextBorn ?? (sim.nextBorn = sim.clock + 45);
+    if (sim.clock < sim.nextBorn) return;
+    const from = Math.floor(Math.random() * babyNames.length);
+    sim.born = { c: Math.floor(Math.random() * 4), names: [0, 5, 11].map((n) => babyNames[(from + n) % babyNames.length]) };
+    sim.nextBorn = sim.clock + 260;
+    roomSound(11);
+  }
+  function babyPanel() {
+    const q = sim.born;
+    return (q ? row(icon("baby" + q.c, 54) + '<div class="big">A baby is born!</div>Mother and baby are healthy. Choose a name, Boss.') + '<div class="tabs9">' + q.names.map((n, i) => btn("baby " + i, n, "green")).join("") + "</div>" : row(count(11) ? "The next baby comes soon." : "Build a Maternity Ward to welcome babies.")) + (s.births ? row("Babies born here \xB7 " + s.births + "<br>Every 5 babies give you 1 gem.") : "") + '<div class="tiles">' + babies().map(([name, k, at]) => '<div class="tile">' + icon("baby" + clamp(k, 0, 3), 40) + "<b>" + name + "</b><small>" + new Date(at).toLocaleDateString() + "</small></div>").join("") + "</div>";
+  }
+  function nameBaby(i) {
+    const q = sim.born;
+    if (!q?.names[i]) return;
+    s.babies = [[q.names[i], q.c, Date.now()], ...babies()].slice(0, 30);
+    s.births = (s.births || 0) + 1;
+    sim.born = null;
+    gainCoins(Math.round(0.6 * eventUnit()));
+    if (s.births % 5 === 0) gainGems(1);
+    xp(3);
+    roomSound(11);
+    show("Babies", true);
+  }
+  // Hospital pet
+  var petKinds = [["Dog", 5], ["Cat", 5], ["Rabbit", 8]];
+  var petNames = ["Bantay", "Muning", "Puti", "Kape", "Choco", "Ulap"];
+  var petLove = () => s.pet ? clamp(Math.floor(Number(s.pet.love)) || 0, 0, 5) : -1;
+  var petCalm = () => 1 - 0.04 * (petLove() + 1);
+  function petArt(k, x, y, dir, step, sit, size = 1) {
+    const [coat, dark, pale] = [["#c98f58", "#8a5a34", "#f0d3ad"], ["#8c8f9c", "#5d6070", "#dcdde4"], ["#f4f1ec", "#d3cbc0", "#ffb3c4"]][k] || [];
+    c.save();
+    c.translate(x, y);
+    c.scale(dir * size, size);
+    R(-7, -1, 15, 1.4, "#1a294340");
+    if (sit) {
+      R(-5, -7, 7, 7, coat);
+      R(0, -8, 4, 8, coat);
+      R(1, -4, 2, 4, pale);
+      R(-8, -3 + Math.sin(t * 5), 4, 2, dark);
+    } else {
+      R(-6, -7, 11, 4, coat);
+      R(-5, -4, 8, 1, pale);
+      for (const [u, a] of [[-5, 1], [-2, -1], [1, 1], [3, -1]]) R(u, -3, 2, 3 - Math.max(0, a * step) * 1.5, dark);
+      R(-9, -9 + Math.sin(t * 9), 4, 2, dark);
+    }
+    R(2, -12, 7, 6, coat);
+    R(7, -9, 3, 3, pale);
+    R(9, -9, 1, 1, D);
+    R(6, -11, 1, 2, D);
+    if (k === 2) {
+      R(3, -18, 2, 7, coat);
+      R(6, -18, 2, 7, coat);
+      R(3.5, -17, 1, 5, pale);
+    } else if (k) {
+      R(2, -14, 2, 2, coat);
+      R(7, -14, 2, 2, coat);
+    } else {
+      R(1, -12, 2, 5, dark);
+      R(3, -13, 4, 1, coat);
+    }
+    R(2, -6, 6, 1, "#ff465e");
+    c.restore();
+  }
+  function petStep() {
+    if (!s.pet) return void (sim.petAt = null);
+    const q = sim.petAt ??= { x: 150, z: 0, to: 220, wait: 0, last: sim.clock }, dt = clamp(sim.clock - q.last, 0, 0.3);
+    q.last = sim.clock;
+    if (q.z >= s.floors) q.z = 0;
+    if (q.wait > 0) return void (q.wait -= dt);
+    const d = q.to - q.x;
+    q.dir = Math.sign(d) || q.dir || 1;
+    q.x += q.dir * Math.min(Math.abs(d), 23 * dt);
+    if (Math.abs(q.to - q.x) > 0.5) return;
+    if (q.stairs) {
+      q.stairs = false;
+      q.z = Math.floor(Math.random() * s.floors);
+    } else {
+      q.wait = 3 + Math.random() * 6;
+      q.stairs = Math.random() < 0.3;
+    }
+    q.to = q.stairs ? 26 : base + 10 + Math.random() * (towerWidth - base - 40);
+  }
+  function drawPet() {
+    const q = sim.petAt;
+    if (!q || !s.pet) return;
+    const y = floorY(q.z) - 1, still = q.wait > 0;
+    q.screen = [q.x, y];
+    petArt(s.pet.k, q.x, y, q.dir || 1, Math.sin(t * 13), still);
+    if (still && Math.sin(t * 1.3) > 0.5) {
+      R(q.x - 1, y - 22, 2, 2, "#ff5f86");
+      R(q.x + 2, y - 22, 2, 2, "#ff5f86");
+      R(q.x, y - 20, 3, 2, "#ff5f86");
+    }
+  }
+  var petWait = () => Math.max(0, Math.ceil((sim.petted || 0) - sim.clock));
+  function petPanel() {
+    if (!s.pet) return row("<b>Choose your pet</b><br>Pets keep waiting patients calm. You can change your pet later.") + '<div class="tiles">' + petKinds.map(([n, g], k) => '<button class="tile" data-a="adopt ' + k + '"><canvas class="petPic" data-k="' + k + '" width="40" height="28"></canvas><b>' + n + "</b><small>" + (free() ? "Free" : icon("gem", 15) + " " + g) + "</small></button>").join("") + "</div>";
+    return row('<canvas class="petPic" data-k="' + s.pet.k + '" width="40" height="28"></canvas><div class="big">' + petNames[s.pet.n] + "</div><span class=\"hearts\">" + "\u2665".repeat(petLove()) + "<u>" + "\u2665".repeat(5 - petLove()) + "</u></span><br>Patients wait " + Math.round(100 - petCalm() * 100) + "% more calmly") + btn("petHug", petWait() ? "Your pet is happy \xB7 " + petWait() + "s" : petLove() > 4 ? "Play together" : "Play together \xB7 +1 heart", "buy", !!petWait()) + btn("petName", "Change the name", "buy blue") + btn("petSee", "Find your pet", "buy blue") + "<h3>Change your pet</h3>" + '<div class="tiles">' + petKinds.map(([n, g], k) => k === s.pet.k ? "" : '<button class="tile" data-a="adopt ' + k + '"><canvas class="petPic" data-k="' + k + '" width="40" height="28"></canvas><b>' + n + "</b><small>" + (free() ? "Free" : icon("gem", 15) + " " + g) + "</small></button>").join("") + "</div>";
+  }
+  function adopt(k) {
+    if (!petKinds[k] || s.pet?.k === k) return;
+    if (!free()) {
+      if (s.gems < petKinds[k][1]) return notify("Need more gems");
+      s.gems -= petKinds[k][1];
+    }
+    s.pet = { k, n: s.pet?.n ?? k, love: petLove() > 0 ? petLove() : 0 };
+    party(say2("Welcome!"), petNames[s.pet.n]);
+    save();
+    show("Pet", true);
+  }
+  // Boss office
+  var officeParts = [["Wall", ["#5f7fa8", "#8a5a44", "#2f6b5c"], ["Blue wall", "Wood wall", "Green wall"]], ["Desk", ["#b27e50", "#33415c", "#e9eef2"], ["Simple desk", "Dark desk", "Marble desk"]], ["Rug", ["", "#b32f4a", "#c79b3a"], ["No rug", "Red rug", "Gold rug"]], ["Corner", ["", "plant", "fish"], ["Empty corner", "Big plant", "Fish tank"]]];
+  var officeOwn = () => Array.isArray(s.office?.own) ? s.office.own : [];
+  var officeAt = (k) => officeOwn().includes(k * 3 + s.office?.at?.[k]) ? s.office.at[k] : 0;
+  var officePrice = (j) => j === 2 ? 6e4 : 15e3;
+  function officePanel() {
+    return '<div class="roadbox"><canvas id="office" width="160" height="100"></canvas></div>' + row((s.badges || []).length + " trophies \xB7 " + (s.keeps || []).length + " keepsakes \xB7 " + (s.births || 0) + " babies<br>" + (s.snap ? "Your last photo hangs on the wall." : "Save a picture in Photo mode to hang it here.") + "<br><em>+" + officeOwn().length / 2 + "% total income</em>") + officeParts.map(([name, , list], k) => "<h3>" + name + '</h3><div class="tabs9">' + list.map((n, j) => {
+      const own = !j || officeOwn().includes(k * 3 + j);
+      return btn("office " + (k * 3 + j), n + "<small>" + (officeAt(k) === j ? "In use" : own ? "Use" : price8(officePrice(j))) + "</small>", officeAt(k) === j ? "green" : "blue");
+    }).join("") + "</div>").join("");
+  }
+  function officeBuy(n) {
+    const k = Math.floor(n / 3), j = n % 3;
+    if (!officeParts[k]) return;
+    if (j && !officeOwn().includes(n)) {
+      if (!spend8(officePrice(j))) return;
+      s.office = { ...s.office, own: [...officeOwn(), n] };
+    }
+    const at = [0, 1, 2, 3].map(officeAt);
+    at[k] = j;
+    s.office = { own: officeOwn(), at };
+    save();
+    show("Office", true);
+  }
+  var snapPic = null;
+  function officePic() {
+    const el = $("#office");
+    if (!el) return;
+    const old = c, [wall, desk, rug, corner] = officeParts.map(([, list], k) => list[officeAt(k)]);
+    if (typeof s.snap === "string" && s.snap.startsWith("data:image/jpeg") && snapPic?.from !== s.snap) {
+      snapPic = new Image();
+      snapPic.from = snapPic.src = s.snap;
+    }
+    c = el.getContext("2d");
+    try {
+      R(0, 0, 160, 100, wall);
+      for (let x = 0; x < 160; x += 16) R(x, 0, 1, 70, "#00000018");
+      R(0, 68, 160, 4, "#00000030");
+      R(0, 72, 160, 28, "#c9a172");
+      for (let x = 4; x < 160; x += 22) R(x, 72, 1, 28, "#a97f52");
+      if (rug) {
+        R(40, 84, 84, 11, rug);
+        R(42, 86, 80, 1, "#ffffff70");
+        R(42, 92, 80, 1, "#ffffff70");
+      }
+      // Window with the city view
+      R(8, 10, 42, 34, F);
+      c.save();
+      c.beginPath();
+      c.rect(10, 12, 38, 30);
+      c.clip();
+      R(10, 12, 38, 30, isNight() ? "#2b3a72" : skyTone(1));
+      c.translate(10, 0);
+      c.scale(0.25, 0.25);
+      paintView(viewNow(), 160, 166, 150, 20, isNight());
+      c.restore();
+      R(28, 12, 2, 30, F);
+      // Photo of the hospital
+      R(60, 8, 32, 32, "#8a5a34");
+      R(62, 10, 28, 28, "#f2ead8");
+      if (snapPic?.complete && snapPic.naturalWidth) c.drawImage(snapPic, 63, 11, 26, 26);
+      else {
+        R(70, 21, 12, 8, "#9fb0bd");
+        disc(76, 25, 3, "#33415c");
+      }
+      // Trophy shelves
+      for (let f = 0; f < 3; f++) {
+        R(102, 21 + f * 16, 50, 2, "#6d4733");
+        for (let j = 0; j < 6; j++) {
+          const n = f * 6 + j, x = 104 + j * 8, y = 21 + f * 16;
+          if (f < 2 && n < Math.ceil((s.badges || []).length / 4)) {
+            R(x, y - 8, 5, 4, "#ffce34");
+            R(x + 2, y - 4, 1, 2, "#ffce34");
+            R(x + 1, y - 2, 3, 2, "#a86d21");
+          }
+          if (f === 2 && j < (s.keeps || []).length) {
+            R(x, y - 6, 5, 6, fests[s.keeps[j]]?.[2][0] || "#ffce34");
+            R(x + 1, y - 5, 2, 2, F);
+          }
+        }
+      }
+      if (corner === "plant") {
+        R(5, 78, 10, 12, "#b5623f");
+        for (const [u, v] of [[2, 58], [8, 52], [13, 60], [5, 66]]) R(u, v, 6, 16, v % 4 ? "#37a86b" : "#4fc384");
+      } else if (corner === "fish") {
+        R(2, 60, 26, 18, "#33415c");
+        R(3, 61, 24, 16, "#54bfe0");
+        for (let j = 0; j < 3; j++) R(5 + (t * (4 + j) + j * 8) % 18, 64 + j * 4, 4, 2, ["#ff8a3c", "#ffce34", "#ff5f86"][j]);
+        R(4, 78, 22, 12, "#6d4733");
+      }
+      c.save();
+      c.translate(82, 84);
+      c.scale(1.7, 1.7);
+      R(-7, -17, 14, 15, "#33415c");
+      bossActor(0, 0, 1, 0, false);
+      c.restore();
+      R(54, 69, 58, 4, desk);
+      R(54, 69, 58, 1, "#ffffff80");
+      R(57, 73, 52, 15, desk);
+      R(57, 73, 52, 15, "#0000001c");
+      R(95, 58, 13, 10, D);
+      R(96, 59, 11, 8, "#54caff");
+      R(60, 65, 9, 4, F);
+      if (s.pet) petArt(s.pet.k, 128, 92, -1, 0, true, 1.5);
+    } finally {
+      c = old;
+    }
+  }
+  // Shops on the street pay rent
+  var shopLots = ["bake", "bloom", "stall"];
+  var shopNames = { bake: "Bakery", bloom: "Flower shop", stall: "Food stalls" };
+  var shopSum = () => shopLots.reduce((n, k) => n + lotSize(k), 0);
+  var rentSpeed = () => rate() * 0.015 * shopSum();
+  var rentMax = () => Math.round(rentSpeed() * 12);
+  var rentNow = () => Math.floor(clamp(Number(s.rent) || 0, 0, 1e12));
+  function rentStep() {
+    const dt = clamp(sim.clock - (sim.rentAt ?? sim.clock), 0, 1);
+    sim.rentAt = sim.clock;
+    if (shopSum() && tourStep() < 0 && rentNow() < rentMax()) s.rent = Math.min(rentMax(), (Number(s.rent) || 0) + rentSpeed() / 60 * dt);
+  }
+  function takeRent() {
+    const n = rentNow();
+    if (n < 1) return;
+    s.rent = 0;
+    gainCoins(n);
+    fx("coin");
+    notify("Rent collected \xB7 +" + fmt(n) + " coins");
+    if (mode === "Shops") show("Shops", true);
+  }
+  function shopsPanel() {
+    return row("<b>Street shops</b><br>Each level pays rent equal to 1.5% of your income." + (shopSum() ? "<br>Cash box \xB7 " + fmt(rentNow()) + " / " + fmt(rentMax()) + meter(rentNow() / Math.max(1, rentMax()) * 100) + "It is full after 12 minutes." : "")) + (shopSum() ? btn("rent", "Collect rent \xB7 " + icon("coin", 18) + fmt(rentNow()), "buy", rentNow() < 1) : "") + shopLots.map((k) => "<h3>" + shopNames[k] + (lotSize(k) ? " \xB7 Level " + lotSize(k) + " / 3" : "") + "</h3>" + lotButton(k, "Open the " + { bake: "bakery", bloom: "flower shop", stall: "food stalls" }[k], "Make it better", "+1.5% of income as rent")).join("");
+  }
+  function drawShops() {
+    for (const k of shopLots) {
+      if (!hasLot(k)) continue;
+      const x = lotX(k), n = lotSize(k), g = ground, dark = hour() >= 18 || hour() < 6, W = 46;
+      if (x > pan + world() / zoom || x + W + 10 < pan) continue;
+      if (!n) {
+        scaffold(x, W, g, 32, s[k].end);
+        continue;
+      }
+      const [wall, a, b] = { bake: ["#f2d6a8", "#e8455a", F], bloom: ["#d9efe2", "#ff8fb5", "#fff0f6"], stall: ["#cfe3f2", "#ffb02e", F] }[k];
+      R(x, g - 32, W, 32, wall);
+      R(x, g - 32, W, 1, F);
+      R(x + 3, g - 18, 26, 13, D);
+      R(x + 4, g - 17, 24, 11, dark ? "#ffe6a8" : "#e9f6fb");
+      R(x + 32, g - 19, 11, 19, "#7b4a30");
+      R(x + 34, g - 17, 7, 9, dark ? "#ffe6a8" : "#bfeaff");
+      if (k === "bake") {
+        for (let j = 0; j < 5; j++) R(x + 5 + j * 4.6, g - 10, 4, 3, j % 2 ? "#c98552" : "#e0a468");
+        R(x + 11, g - 15, 9, 5, F);
+        R(x + 12, g - 16, 7, 1, "#ff8fb5");
+        R(x + 15, g - 18, 1, 2, "#ff465e");
+        for (let j = 0; j < 3; j++) R(x + 38 + Math.sin(t + j) * 2, g - 40 - (t * 5 + j * 6) % 17, 3, 3, "#ffffff70");
+        R(x + 37, g - 39, 5, 7, "#9a5a44");
+      } else if (k === "bloom") for (let j = 0; j < 9; j++) {
+        const u = j < 5 ? x + 5 + j * 4.6 : x + 1 + (j - 5) * 7;
+        R(u + 1, g - (j < 5 ? 9 : 5), 1, 4, "#3a9a5c");
+        R(u, g - (j < 5 ? 12 : 8) + Math.sin(t * 2 + j) * 0.5, 3, 3, ["#ff465e", "#ffce34", "#ff8fb5", "#c79bff", F][j % 5]);
+      }
+      else {
+        for (let j = 0; j < 4; j++) {
+          R(x + 6 + j * 6, g - 12, 1, 7, "#a8764a");
+          R(x + 5 + j * 6, g - 13, 3, 4, ["#c9552f", "#e0a13c"][j % 2]);
+        }
+        R(x + 4, g - 6, 24, 1, Math.sin(t * 9) > 0 ? "#ff8a3c" : "#ffce34");
+        for (let j = 0; j < 3; j++) R(x + 8 + j * 7 + Math.sin(t * 2 + j), g - 22 - (t * 6 + j * 5) % 12, 2, 2, "#ffffff60");
+      }
+      for (let j = 0; j < 8; j++) R(x - 2 + j * 6.25, g - 24, 6.3, 5 + j % 2, j % 2 ? b : a);
+      R(x + 4, g - 32, W - 8, 8, D);
+      fit({ bake: "BAKERY", bloom: "FLOWERS", stall: "FOOD" }[k], x + W / 2, g - 25.5, 7, W - 12, "#ffe193");
+      if (n > 1) for (let j = 0; j < 9; j++) R(x + 2 + j * 5, g - 34, 2, 2, Math.floor(t * 3 + j) % 2 ? "#ffce34" : "#fff6c4");
+      if (n > 2) {
+        R(x + 8, g - 43, W - 16, 9, a);
+        star8(x + W / 2, g - 38.5, 3.5);
+      }
+      if (!s.low) actor(x + 22 + Math.sin(t * 0.5 + x) * 9, g + 3, x + 300 & 31, false, Math.cos(t * 0.5 + x) > 0 ? 1 : -1, 1, false);
+      if (s[k].end) scaffold(x, W, g, 32, s[k].end);
+      if (rentNow() > rentMax() * 0.35 && k === shopLots.find((v) => lotSize(v))) {
+        const y = g - 56 + Math.sin(t * 3) * 2;
+        disc(x + W / 2, y, 8, D);
+        disc(x + W / 2, y, 6.5, "#ffce34");
+        label("$", x + W / 2, y + 3.5, 9, "#a86d21");
+      }
+    }
+  }
+  function star8(x, y, r) {
+    R(x - r, y - 1, 2 * r, 2, "#ffce34");
+    R(x - 1, y - r, 2, 2 * r, "#ffce34");
+    R(x - r * 0.6, y - r * 0.6, 1.2 * r, 1.2 * r, "#ffce34");
+  }
+  // Town map with small clinics
+  var mapSpots = [[20, 24], [72, 18], [86, 50], [16, 62], [44, 12], [70, 82]];
+  var mapPick = null;
+  var postAt = (k) => clamp(Math.floor(Number(s.posts?.[k])) || 0, 0, 3);
+  var postSum = () => callPlaces.reduce((n, v, k) => n + postAt(k), 0);
+  var postPrice = (k) => Math.round(12e3 * 2.6 ** postAt(k) * 1.5 ** callPlaces.filter((v, j) => j !== k && postAt(j)).length / 1e3) * 1e3;
+  function mapPanel() {
+    if (sim.call && mapPick == null) mapPick = sim.call.k;
+    const k = mapPick, n = postAt(k), here = sim.call?.k === k;
+    return '<div class="map10"><canvas id="map" width="180" height="170"></canvas>' + callPlaces.map((name, j) => '<button data-a="place10 ' + j + '" class="' + (sim.call?.k === j ? "red" : j === k ? "green" : postAt(j) ? "blue" : "") + '" style="left:' + mapSpots[j][0] + "%;top:" + mapSpots[j][1] + '%" aria-label="' + name + '">' + icon(sim.call?.k === j ? 5 : postAt(j) ? 1 : "star", 22) + "</button>").join("") + "</div>" + (k == null ? row("Tap a place on the map.") : row("<b>" + callPlaces[k] + "</b><br>" + (n ? "Small clinic \xB7 Level " + n + " / 3<br><em>+" + n + "% total income</em> \xB7 <em>Trips here are " + n * 10 + "% faster</em>" : "There is no clinic here yet.")) + (here ? btn("mapSend", freeCars() ? "Send an ambulance" : fleet().n ? "All ambulances are busy" : "Buy an ambulance first", "buy red", !freeCars()) : "") + (n < 3 ? btn("clinic10 " + k, (n ? "Make the clinic bigger" : "Open a small clinic") + " \xB7 " + price8(postPrice(k)), "buy") : "")) + btn("Ambulances", "Ambulances \xB7 " + fleet().n + " / 4", "buy blue") + row("Small clinics \xB7 <em>+" + postSum() + "% total income</em>");
+  }
+  function mapPic() {
+    const el = $("#map");
+    if (!el) return;
+    const old = c, at = (k) => [mapSpots[k][0] * 1.8, mapSpots[k][1] * 1.7], home = [90, 88];
+    c = el.getContext("2d");
+    try {
+      R(0, 0, 180, 170, "#8fcf86");
+      for (let j = 0; j < 60; j++) R(j * 47 % 180, j * 71 % 170, 5, 2, j % 2 ? "#82c37b" : "#9ad892");
+      // River and bridge
+      for (let y = 0; y < 170; y += 2) {
+        const x = 122 + Math.sin(y / 23) * 11;
+        R(x, y, 15, 2, "#54b4e0");
+        R(x, y, 1, 2, "#d9f3fb");
+        if ((y + Math.floor(t * 6)) % 22 < 2) R(x + 4, y, 7, 1, "#a9e2f5");
+      }
+      for (let k = 0; k < 6; k++) {
+        const [x, y] = at(k);
+        for (const [w, col] of [[7, "#5a6b84"], [1, "#ffe9a8"]]) {
+          R(Math.min(x, home[0]) - w / 2, home[1] - w / 2, Math.abs(x - home[0]) + w, w, col);
+          R(x - w / 2, Math.min(y, home[1]) - w / 2, w, Math.abs(y - home[1]) + w, col);
+        }
+      }
+      const art = [
+        (x, y) => { for (let j = 0; j < 3; j++) { R(x - 17 + j * 11, y - 3, 10, 9, "#f0dcb4"); R(x - 18 + j * 11, y - 7, 12, 4, ["#ff6b81", "#ffce34", "#54caff"][j]); } },
+        (x, y) => { R(x - 17, y - 6, 34, 14, "#ffd98a"); R(x - 19, y - 10, 38, 4, "#c9552f"); R(x + 15, y - 21, 1, 12, D); R(x + 16, y - 21, 7, 4, red); for (let j = 0; j < 4; j++) R(x - 14 + j * 8, y - 3, 4, 5, "#7fc4e8"); },
+        (x, y) => { R(x - 15, y - 8, 28, 15, "#a9b7c6"); R(x - 17, y - 11, 32, 3, "#3f6fb0"); R(x - 11, y, 15, 6, "#ffce34"); R(x - 9, y + 1, 11, 2, "#bfeaff"); },
+        (x, y) => { R(x - 17, y - 10, 34, 20, "#d9834f"); R(x - 16, y - 9, 32, 18, "#e0935f"); R(x, y - 9, 1, 18, F); disc(x, y, 4, "#f0b083"); R(x - 17, y - 4, 2, 8, F); R(x + 15, y - 4, 2, 8, F); },
+        (x, y) => { R(x - 9, y - 5, 18, 14, F); for (let j = 0; j < 5; j++) R(x - 11 + j * 2, y - 6 - j * 2, 22 - j * 4, 2, "#c9552f"); R(x, y - 23, 1, 9, D); R(x - 2, y - 20, 5, 1, D); R(x - 2, y + 2, 5, 7, "#7b4a30"); },
+        (x, y) => { R(x - 20, y - 11, 40, 22, "#c9d96a"); for (let j = 0; j < 5; j++) R(x - 20, y - 9 + j * 5, 40, 2, j % 2 ? "#a8c24f" : "#7fb04a"); R(x + 9, y - 14, 8, 6, "#a8764a"); R(x + 7, y - 17, 12, 3, "#dbb970"); }
+      ];
+      art.forEach((f, k) => f(...at(k)));
+      for (let j = 0; j < 26; j++) {
+        const x = (j * 59 + 11) % 176, y = (j * 37 + 29) % 160;
+        if (mapSpots.some((v) => Math.abs(v[0] * 1.8 - x) < 26 && Math.abs(v[1] * 1.7 - y) < 24) || Math.abs(y - 88) < 11 || Math.abs(x - 126) < 22 || Math.hypot(x - 90, y - 80) < 32) continue;
+        if (j % 3) {
+          R(x + 2, y + 3, 2, 4, "#6d4a35");
+          R(x, y - 3, 6, 6, "#3f9e5c");
+        } else {
+          R(x, y, 9, 7, "#f3ead4");
+          R(x - 1, y - 3, 11, 3, "#4f86b5");
+        }
+      }
+      // The hospital
+      R(73, 62, 34, 27, F);
+      R(73, 62, 34, 2, "#9fb7c9");
+      for (let j = 0; j < 8; j++) R(77 + j % 4 * 7, 72 + Math.floor(j / 4) * 7, 4, 4, "#7fc4e8");
+      R(85, 53, 10, 10, red);
+      R(89, 55, 2, 6, F);
+      R(87, 57, 6, 2, F);
+      for (const q of sim.trips || []) {
+        const [x, y] = at(q.k), k = clamp((sim.clock - (q.start ?? 0)) / Math.max(1, q.end - (q.start ?? 0)), 0, 1), d = 1 - Math.abs(2 * k - 1), one = Math.abs(x - 90), all = one + Math.abs(y - 88), go = d * all;
+        const X = go < one ? 90 + Math.sign(x - 90) * go : x, Y = go < one ? 88 : 88 + Math.sign(y - 88) * (go - one);
+        R(X - 6, Y - 5, 12, 8, D);
+        R(X - 5, Y - 4, 10, 6, F);
+        R(X - 1, Y - 3, 2, 4, red);
+        R(X - 2, Y - 2, 4, 2, red);
+        R(X - 2, Y - 6, 4, 2, Math.sin(t * 12) > 0 ? red : "#54caff");
+      }
+    } finally {
+      c = old;
+    }
+  }
+  function openPost(k) {
+    if (!callPlaces[k] || postAt(k) >= 3 || !spend8(postPrice(k))) return;
+    s.posts = { ...s.posts, [k]: postAt(k) + 1 };
+    xp(5);
+    party(say2("Clinic open!"), say2(callPlaces[k]));
+    show("Map", true);
+  }
+  var moreTiles = () => tiles("Your hospital", [
+    tile("Map", "Floor", "Town map", sim.call ? "Ambulance call" : postSum() + " / 18"),
+    tile("Babies", "baby1", "Baby album", sim.born ? "A new baby!" : (s.births || 0) + " born"),
+    tile("Pet", "star", "Hospital pet", s.pet ? petNames[s.pet.n] : "Adopt"),
+    tile("Office", 23, "Boss office", officeOwn().length + " / 8"),
+    tile("Views", "drop", "City view", cityViews[viewNow()][0]),
+    tile("Inbox", "people", "Inbox", s.unread ? s.unread + " new" : "No new messages")
+  ]);
+  function step10() {
+    babyStep();
+    petStep();
+    rentStep();
+    digStep();
+  }
+  var tick10 = (wall) => {
+    cardTick();
+    if (mode === "Lens") lensTick(wall);
+    if (mode === "Office") officePic();
+    if (mode === "Map") {
+      mapPic();
+      // The map shows a new call at once
+      const now2 = [sim.call?.k, freeCars()].join();
+      if (mapPic.was !== now2) {
+        if (mapPic.was != null) show("Map", true);
+        mapPic.was = now2;
+      }
+    }
+    if (mode === "Pet") for (const el of document.querySelectorAll(".petPic")) {
+      const old = c;
+      c = el.getContext("2d");
+      c.clearRect(0, 0, 40, 28);
+      petArt(+el.dataset.k, 19, 26, 1, Math.sin(t * 9), false, 1.35);
+      c = old;
+    }
+  };
+  function action10(a, i) {
+    if (["Map", "Babies", "Pet", "Office", "Views", "Inbox", "Shops"].includes(a)) {
+      if (locked9(a)) return true;
+      if (a === "Map") mapPick = null;
+      show(a);
+    } else if (a === "view") chooseView(i);
+    else if (a === "look10") lookAt10(i);
+    else if (a === "note") {
+      s.note = clamp(i || 0, 0, 2);
+      show("Inbox", true);
+    } else if (a === "lab") startLens();
+    else if (a === "baby") nameBaby(i);
+    else if (a === "adopt") adopt(i);
+    else if (a === "petName") {
+      if (s.pet) s.pet.n = (s.pet.n + 1) % petNames.length;
+      show("Pet", true);
+    } else if (a === "petHug") {
+      if (s.pet && !petWait()) {
+        s.pet.love = Math.min(5, petLove() + 1);
+        sim.petted = sim.clock + 120;
+        sound(880);
+        xp(1);
+      }
+      show("Pet", true);
+    } else if (a === "petSee") {
+      const q = sim.petAt;
+      if (!q) return true;
+      show("");
+      reveal(q.z, q.x - 40, 90);
+    } else if (a === "office") officeBuy(i);
+    else if (a === "rent") takeRent();
+    else if (a === "place10") {
+      mapPick = i;
+      show("Map", true);
+    } else if (a === "mapSend") {
+      if (sim.call && freeCars()) sendCar();
+      show("Map", true);
+    } else if (a === "clinic10") openPost(i);
+    else return false;
+    return true;
+  }
+
+  // ---- 10.0: more rooms, bonuses between neighbors, and a small card for upgrades
+  var nearKinds = { 36: [8, 2], 38: [8, 2], 39: [8, 2], 43: [16, 4] };
+  var nearPart = (k, l) => nearKinds[k] ? nearKinds[k][0] + nearKinds[k][1] * l : 0;
+  var isFun = (k) => k === 37 || k >= 40 && k <= 42;
+  var isFood = (k) => k === 7 || k === 30 || k === 32;
+  // Some rooms open after the hospital has treated enough patients
+  var treatNeed = { 37: 40, 38: 80, 39: 150, 40: 250, 41: 400, 42: 600, 43: 900 };
+  function lockOf(k) {
+    if (free()) return "";
+    if (lv() < data[k][6]) return icon("lock", 18) + "Level " + data[k][6];
+    if (rank() < stars(k)) return icon("lock", 18) + stars(k) + " stars";
+    if (s.treated < treatNeed[k]) return icon("people", 20) + treatNeed[k] + " patients";
+    if (k === 42 && levels(26, 2) < 2) return icon("lock", 18) + "Security Lv 2";
+    return "";
+  }
+  var cardNote = (k) => k === 42 ? 'Needs <b class="need">Security Office Lv 2</b>' : isFun(k) ? "+15% income on floors 1\u20132" : k === 47 || k === 48 ? "+25% in the basement" : nearKinds[k] ? "Best between two busy rooms" : count(25) && (data[k][4] > 0 || data[k][5] > 0) ? "Uses less next to a Utility Room" : "";
+  // Rooms that touch this one: left, right, above and below
+  function touching(i, sides = false) {
+    const r = s.rooms[i], w = r?.span || 1, list = [];
+    const add = (j) => {
+      const q = s.rooms[j], p = q ? q.parent ?? j : i;
+      if (p !== i && open(s.rooms[p]) && !list.includes(p)) list.push(p);
+    };
+    if (bay(i) > 0) add(i - 1);
+    if (bay(i) + w < 7) add(i + w);
+    if (sides) return list;
+    const { x, z } = levelOf(i);
+    sim.layout.forEach((v, f) => {
+      if (v.x === x && Math.abs(v.z - z) === 1) for (let n = 0; n < w; n++) add(f * 7 + bay(i) + n);
+    });
+    return list;
+  }
+  var nearBonus = (i) => Math.min(60, touching(i).reduce((n, j) => n + nearPart(s.rooms[j].t, s.rooms[j].l), 0));
+  var sameTeam = (i) => data[s.rooms[i].t][3] > 0 && touching(i, true).some((j) => data[s.rooms[j].t][3] > 0 && data[s.rooms[j].t][1] === data[s.rooms[i].t][1]);
+  // Every extra a room gets, as [percent, reason]
+  function extras(i) {
+    const k = s.rooms[i].t, list = [];
+    if (!data[k][3]) return list;
+    if (sameTeam(i)) list.push([5, "Same kind of room next door"]);
+    const near = s.rooms.some((r) => r && nearKinds[r.t]) ? nearBonus(i) : 0;
+    if (near) list.push([near, "Rooms nearby"]);
+    if (isFun(k)) {
+      if (fl(i) === 0 || fl(i) === 1) list.push([15, "Low floor"]);
+      const help = levels(45, 10);
+      if (help) list.push([10 * help, "Concierge"]);
+    }
+    if (isFood(k)) {
+      const help = levels(44, 10);
+      if (help) list.push([10 * help, "Greenhouse"]);
+    }
+    return list;
+  }
+  var extraPart = (i) => 1 + extras(i).reduce((n, v) => n + v[0], 0) / 100;
+  // Utility Rooms save 1 power and 1 water for each neighbor. Plants work better below ground.
+  function supplyExtra() {
+    let p = 0, w = 0;
+    s.rooms.forEach((r, i) => {
+      if (!open(r) || r.native) return;
+      if (r.t === 25) for (const j of touching(i)) {
+        p += +(data[s.rooms[j].t][4] > 0);
+        w += +(data[s.rooms[j].t][5] > 0);
+      }
+      if (fl(i) < 0 && r.t === 47) p += 15 * r.l;
+      if (fl(i) < 0 && r.t === 48) w += 12 * r.l;
+    });
+    return [p, w];
+  }
+  // Excavation: the team finds a gem from time to time
+  var digTime = () => Math.max(200, 600 / Math.max(1, levels(46, 3)));
+  function digStep() {
+    if (!count(46)) return sim.digAt = null;
+    sim.digAt = Math.min(sim.digAt ?? 1e9, sim.clock + digTime());
+    if (sim.clock < sim.digAt) return;
+    sim.digAt = sim.clock + digTime();
+    s.gems++;
+    notify("Treasure found \xB7 +1 gem");
+  }
+  // ---- The small card beside a room
+  var pop10 = false, cardAt = 0;
+  function openCard(i) {
+    focus = i;
+    pop10 = true;
+    show("Room");
+  }
+  // Move the camera only when the room is off the screen
+  function seeRoom(i) {
+    const w = pitch * (s.rooms[i].span || 1), wide = world() / zoom;
+    follow = cinema = null;
+    if (origin(i) < pan + 4 || origin(i) + w > pan + wide - 4) pan = horizontal(origin(i) + w / 2 - wide / 2);
+    const y = floorY(fl(i)) * scale;
+    if (y < 190 || y > main.clientHeight - 300) aim = cam = clamp(cam + (main.clientHeight * 0.4 - y) / scale, bottom(), maxCam());
+  }
+  function cardHtml() {
+    const i = focus, r = s.rooms[i], d = data[r.t], top2 = (sub) => '<div class="head"><b>' + d[0] + "</b><span>" + sub + "</span>" + (d[4] > 0 ? icon("bolt", 15) + d[4] : "") + (d[5] > 0 ? " " + icon("drop", 15) + d[5] : "") + btn("close", "\u2715") + "</div>";
+    if (!open(r)) return top2(levelLabel(i)) + '<p>' + status(r, i) + "</p>";
+    const gain = benefit(i, r.l), left = Math.max(0, 1 - (r.age || 0) / 600), list = extras(i), helps = nearPart(r.t, r.l) ? touching(i).filter((j) => data[s.rooms[j].t][3]).length : 0;
+    return top2("Lv " + r.l) + '<div class="five">' + [1, 2, 3, 4, 5].map((n) => '<i class="' + (r.l >= n * 2 ? "on" : "") + '">' + icon("star", 24) + "</i>").join("") + "</div>" + meter(r.l / TOP * 100) + '<div class="money"><span>' + (d[3] ? icon("coin", 22) + "<strong>" + fmt(earn(i)) + "</strong>" + icon("people", 20) + "<strong>" + crowd(i) + "</strong>" : "<em>" + gain + "</em>") + '</span><div class="ring" title="Equipment" style="--p:' + Math.round(left * 100) + '%"><b>' + Math.round(left * 100) + "%</b></div></div>" + (worn(r) ? '<p class="bad">This room is closed</p>' : closed(i) ? '<p class="bad">' + (required(r.t) >= 0 ? "Needs staff" : "This room is closed") + "</p>" : list.slice(0, 3).map(([n, why]) => "<p>+" + n + "% income \xB7 " + why + "</p>").join("")) + (helps ? "<p>Rooms helped \xB7 " + helps + "</p>" : "") + (r.l < TOP ? "<small>Next level \xB7 " + benefit(i, r.l + 1) + "</small>" : "") + '<div class="do">' + (worn(r) ? btn("service", "Replace equipment \xB7 80", "buy") : r.l < TOP ? btn("up " + i, icon("coin", 24) + fmt(cost(i)), "buy blue" + (s.cash < cost(i) ? " short" : "")) : btn("more10", "MAX \xB7 Details", "buy blue")) + btn("more10", icon("more", 24), "buy") + btn("remove " + i, icon("bin", 24), "buy red") + "</div>";
+  }
+  function drawCard() {
+    const el = $("#card10");
+    if (!pop10 || mode !== "Room" || !s.rooms[focus]) {
+      if (pop10 && mode === "Room") show("");
+      el.hidden = true;
+      return;
+    }
+    const next = el.cloneNode(false);
+    next.innerHTML = tr(cardHtml());
+    morphdom_esm_default(el, next, { childrenOnly: true });
+    el.querySelectorAll(".do button").forEach((b, n) => b.setAttribute("aria-label", tr(["Upgrade", "Details", "Remove room"][n])));
+    el.hidden = false;
+    placeCard();
+  }
+  function placeCard() {
+    const el = $("#card10"), w = el.offsetWidth, h = el.offsetHeight, x = (origin(focus) + pitch * (s.rooms[focus].span || 1) / 2 - pan) * scale;
+    const foot = floorY(fl(focus)) * scale, head = foot - 46 * scale, low = main.clientHeight - 80, under = foot + 12 + h <= low || head - h - 12 < 92;
+    const left = clamp(x - w / 2, 8, main.clientWidth - w - 8);
+    el.style.left = left + "px";
+    el.style.top = clamp(under ? foot + 12 : head - h - 12, 92, Math.max(92, low - h)) + "px";
+    el.style.setProperty("--x", clamp(x - left, 18, w - 18) + "px");
+    el.classList.toggle("over", !under);
+  }
+  function cardTick() {
+    if (!pop10) return;
+    if (prev - cardAt > 400 || prev < cardAt) {
+      cardAt = prev;
+      drawCard();
+    } else if (!$("#card10").hidden) placeCard();
+  }
+  // Green frames show which neighbors share a bonus
+  function cardGlow() {
+    if (!pop10 || mode !== "Room" || !open(s.rooms[focus])) return;
+    const frame = (i, text) => {
+      const w = pitch * (s.rooms[i].span || 1) - 2, x = origin(i), y = floorY(fl(i)) - 43;
+      if (text) {
+        R(x, y, w, 41, "rgba(70,230,120,0.34)");
+        const wide = Math.min(w - 2, text.length * 5 + 6);
+        R(x + w / 2 - wide / 2, y + 12, wide, 11, "#1b2640d9");
+        label(text, x + w / 2, y + 20, 8, "#8dffae");
+      }
+      const k = 0.65 + Math.sin(t * 5) * 0.35;
+      for (const [a, b, u, v] of [[x - 1, y - 1, w + 2, 2], [x - 1, y + 40, w + 2, 2], [x - 1, y, 2, 41], [x + w - 1, y, 2, 41]]) R(a, b, u, v, "rgba(70,230,120," + k + ")");
+    };
+    const me = s.rooms[focus], give = nearPart(me.t, me.l);
+    for (const j of touching(focus)) {
+      const q = s.rooms[j], from = nearPart(q.t, q.l), pay = data[me.t][3] > 0;
+      if (give && data[q.t][3]) frame(j, "+" + give + "%");
+      else if (from && pay) frame(j, "+" + from + "%");
+      else if (me.t === 25 && (data[q.t][4] > 0 || data[q.t][5] > 0)) frame(j, "-1");
+      else if (pay && data[q.t][3] && data[q.t][1] === data[me.t][1] && fl(j) === fl(focus)) frame(j, "+5%");
+    }
+    frame(focus);
+  }
+  // ---- Art for the new rooms. w is the free width, left of the door
+  var plusTone = { 36: "#5a5f9e", 37: "#5d83b5", 38: "#6fb7c8", 39: "#c9b18b", 40: "#8fbfa4", 41: "#5b3f63", 42: "#43305f", 43: "#b6a07a", 44: "#8cc48f", 45: "#b98a63", 46: "#8b6f55", 47: "#8a6a58", 48: "#6ba3c9" };
+  var plusSign = { 36: "QUIET", 37: "FITNESS", 38: "FOUNTAIN", 39: "GALLERY", 40: "SPA", 41: "CINEMA", 42: "NIGHT CLUB", 43: "MUSEUM", 44: "GREENHOUSE", 45: "CONCIERGE", 46: "EXCAVATION", 47: "GEOTHERMAL", 48: "WATER PLANT" };
+  function plusArt(k, l, w) {
+    const wood = "#8a5a3c", more = l >= 10 ? 3 : l >= 5 ? 2 : l >= 3 ? 1 : 0, m = Math.round(w / 2);
+    const pot = (x, h = 9) => {
+      R(x, 28, 6, 5, "#c8703f");
+      R(x, 28, 6, 1, "#e79a63");
+      for (const [a, b] of [[-1, 4], [2, h], [5, 5]]) {
+        R(x + a, 28 - b, 2, b, "#2f9a5c");
+        R(x + a, 28 - b, 1, b - 1, "#67d183");
+      }
+    };
+    if (k === 36) {
+      // Quiet Room: moon, soft lamp and a long sofa
+      R(2, 7, w - 2, 25, "#2c3566");
+      for (let j = 0; j < 9; j++) R(5 + j * 7 % (w - 6), 9 + j * 5 % 12, 1, 1, Math.sin(t * 2 + j) > 0 ? "#fff6c4" : "#7f8bd0");
+      disc(10, 14, 4, "#ffe48a");
+      disc(12, 13, 4, "#2c3566");
+      R(18, 24, 22, 5, "#8b7fd6");
+      R(17, 21, 24, 4, "#a79cf0");
+      R(16, 23, 3, 8, "#7568c4");
+      R(39, 23, 3, 8, "#7568c4");
+      actor(29, 33, 23, false, 1, 0, false, "sit");
+      const z = t * 0.6 % 1;
+      label("z", 35 + z * 4, 14 - z * 6, 6, "rgba(160,200,255," + (1 - z) + ")");
+      pot(6);
+      return;
+    }
+    if (k === 37) {
+      // Fitness Center: mirror, treadmills and weights
+      R(3, 9, w - 4, 14, "#9ed3ea");
+      for (let x = 6; x < w - 8; x += 16) R(x, 10, 2, 12, "#ffffff8c");
+      for (const x of [6, 32]) {
+        R(x, 30, 22, 3, "#2b3348");
+        for (let j = 0; j < 5; j++) R(x + 1 + (j * 4 + 20 - Math.floor(t * 14) % 4) % 20, 30, 2, 1, "#7f8ba6");
+        R(x + 19, 18, 2, 12, "#5c6a86");
+        R(x + 15, 17, 7, 3, D);
+        R(x + 16, 18, 4, 1, "#6dffb0");
+        actor(x + 9, 30, x + 4, false, 1, 1, false);
+      }
+      const x = w - 30;
+      R(x, 31, 26, 2, "#5c6a86");
+      R(x, 25, 26, 1, "#5c6a86");
+      for (let j = 0; j < 4; j++) for (const y of [22, 28]) {
+        R(x + 1 + j * 6, y, 2, 4, ["#e8455a", "#3f8ce0"][j % 2]);
+        R(x + 4 + j * 6, y, 2, 4, ["#e8455a", "#3f8ce0"][j % 2]);
+        R(x + 3 + j * 6, y + 1, 1, 2, "#c9d3df");
+      }
+      return;
+    }
+    if (k === 38) {
+      // Fountain Plaza: stone basin, moving water and benches
+      R(2, 7, w - 2, 25, "#bfe7f2");
+      for (let x = 2; x < w - 4; x += 10) {
+        R(x, 24, 9, 9, "#3d9c62");
+        R(x + 2, 22, 5, 3, "#5dc07c");
+      }
+      R(m - 22, 29, 44, 5, "#9fb0bd");
+      R(m - 22, 29, 44, 1, "#e3ebf0");
+      R(m - 20, 27, 40, 2, "#4fb9ea");
+      R(m - 3, 16, 6, 11, "#b9c7d1");
+      R(m - 11, 18, 22, 3, "#cfdae2");
+      R(m - 9, 17, 18, 1, "#7ad4f5");
+      for (let j = 0; j < 14 + more * 4; j++) {
+        const q = (t * 0.8 + j / (14 + more * 4)) % 1, side = j % 2 ? 1 : -1, far = 6 + j % 3 * 5;
+        R(m + side * q * far, 14 - Math.sin(q * 2.6) * 6 + q * q * 15, 1.5, 2, j % 3 ? "#e6fbff" : "#5cc6ef");
+      }
+      for (const x of [6, w - 22]) {
+        R(x, 29, 15, 2, wood);
+        R(x + 1, 31, 2, 3, D);
+        R(x + 12, 31, 2, 3, D);
+      }
+      actor(14, 35, 9, false, 1, 0, false, "sit");
+      return;
+    }
+    if (k === 39 || k === 43) {
+      const museum = k === 43;
+      R(2, 7, w - 2, 25, museum ? "#efe3c8" : "#f3ead8");
+      R(2, 29, w - 2, 3, museum ? "#a98d5f" : "#c7ab7d");
+      if (museum) {
+        // City Museum: columns, a dinosaur and glass cases
+        for (const x of [4, m - 2, w - 9]) {
+          R(x, 10, 5, 22, "#fffaf0");
+          R(x + 3, 10, 1, 22, "#d3c5a5");
+          R(x - 1, 8, 7, 2, "#d3c5a5");
+        }
+        const bone = "#f7f1e0", edge = "#8d7b58", u = 20;
+        R(u - 7, 30, 30, 3, "#6b4b36");
+        for (const [a, b, x, y] of [[u, 17, 15, 3], [u + 14, 12, 3, 7], [u + 15, 10, 8, 4], [u - 7, 18, 8, 2], [u + 2, 20, 2, 10], [u + 11, 20, 2, 10]]) {
+          R(a, b + 1, x, y, edge);
+          R(a, b, x, y, bone);
+        }
+        for (let j = 0; j < 4; j++) R(u + 2 + j * 3, 20, 1, 4, bone);
+        R(u + 20, 11, 1, 1, D);
+        for (let j = 0; j < 2; j++) {
+          const x = m + 9 + j * 20;
+          R(x, 24, 13, 9, "#7b5b41");
+          R(x, 14, 13, 10, "#a9dcec");
+          R(x + 1, 15, 2, 8, "#ffffffa0");
+          if (j) disc(x + 7, 20, 3, "#ffce34");
+          else {
+            R(x + 5, 17, 4, 7, "#c8703f");
+            R(x + 4, 19, 6, 3, "#e79a63");
+          }
+        }
+      } else {
+        // Art Gallery: framed pictures with small lights
+        const scenes = [["#7cc7ef", "#4f9a55", "#ffe27a"], ["#ff9e6b", "#7c4a86", "#fff0b8"], ["#3c5aa8", "#1f2f63", "#fff6c4"], ["#f4b6cf", "#ff6e92", "#ffffff"]];
+        for (let j = 0; j * 25 + 24 < w; j++) {
+          const x = 5 + j * 25, [sky2, land, sun] = scenes[j % 4];
+          R(x, 11, 20, 14, "#a06a34");
+          R(x, 11, 20, 1, "#ffce34");
+          R(x + 2, 13, 16, 10, sky2);
+          for (let u = 0; u < 16; u++) R(x + 2 + u, 20 - Math.round(Math.abs(Math.sin(u / 4 + j)) * 3), 1, 3 + Math.round(Math.abs(Math.sin(u / 4 + j)) * 3), land);
+          disc(x + 13, 15, 1, sun);
+          R(x + 7, 9, 6, 1, "#fff6c4");
+          R(x + 3, 12, 14, 1, "#fff6c455");
+        }
+      }
+      actor(m + 2, 36, 15, false, -1, 0, false);
+      if (more) actor(m + 26, 36, 20, false, -1, 0, false);
+      return;
+    }
+    if (k === 40) {
+      // Spa: warm pool, stones, towels and steam
+      R(2, 7, w - 2, 25, "#d9eddf");
+      for (let x = 4; x < w - 2; x += 7) {
+        R(x, 8, 2, 20, "#9cc88f");
+        R(x, 13 + x % 9, 2, 1, "#6fa264");
+      }
+      R(4, 25, 46, 8, "#8c6a4e");
+      R(6, 26, 42, 5, "#58c6e6");
+      for (let j = 0; j < 7; j++) R(7 + (j * 6 + t * 3) % 38, 27 + j % 2 * 2, 3, 1, "#c5f4ff");
+      for (const [x, v] of [[18, 2], [34, 5]]) {
+        R(x, 21, 5, 5, skinTones[v]);
+        R(x, 20, 5, 2, "#3d2b25");
+        R(x, 20, 5, 1, F);
+      }
+      for (let j = 0; j < 3; j++) puff(12 + j * 13, 22, j / 3, "255,255,255", 2);
+      for (const [a, y, v, col] of [[0, 30, 13, "#6f7c8f"], [2, 27, 9, "#8c9aae"], [3, 24, 6, "#aab7c8"]]) {
+        R(w - 22 + a, y, v, 3, col);
+        R(w - 22 + a, y, v, 1, "#ffffff55");
+      }
+      R(w - 16, 20, 4, 4, "#3aa564");
+      return;
+    }
+    if (k === 41) {
+      // Cinema: a changing film, rows of seats and heads
+      R(2, 7, w - 2, 26, "#2a1f33");
+      R(2, 7, 6, 23, "#b0324a");
+      R(w - 7, 7, 6, 23, "#b0324a");
+      for (const x of [3, 6, w - 6, w - 3]) R(x, 7, 1, 23, "#7d2035");
+      const film = Math.floor(t / 3) % 4, x = 12, v = w - 24, y = 10;
+      R(x - 1, y - 1, v + 2, 15, D);
+      R(x, y, v, 13, ["#7cc7ef", "#1c2450", "#ff9e6b", "#8be0a4"][film]);
+      if (film === 0) for (let j = 0; j < 4; j++) R(x + (j * 24 + t * 8) % (v - 8), y + 2 + j % 3 * 3, 8, 2, F);
+      if (film === 1) {
+        for (let j = 0; j < 12; j++) R(x + j * 19 % v, y + j * 5 % 12, 1, 1, F);
+        R(x + t * 20 % (v - 8), y + 6, 7, 3, "#c9d3df");
+      }
+      if (film === 2) for (let j = 0; j < v; j += 2) R(x + j, y + 9 - Math.abs(Math.sin(j / 9)) * 5, 2, 4 + Math.abs(Math.sin(j / 9)) * 5, "#7c4a86");
+      if (film === 3) cross(x + v / 2 - 3, y + 3, red);
+      R(x, 23, v, 2, "#ffffff22");
+      for (let j = 0; j < Math.floor((w - 12) / 11); j++) {
+        R(7 + j * 11, 28, 9, 6, "#d23f58");
+        R(7 + j * 11, 28, 9, 1, "#ff8296");
+        if ((j * 7 + 3) % 5 < 2 + more) {
+          R(9 + j * 11, 23, 5, 5, skinTones[j % 7]);
+          R(9 + j * 11, 23, 5, 3, ["#3d2b25", "#6e4128", "#1f2433"][j % 3]);
+        }
+      }
+      return;
+    }
+    if (k === 42) {
+      // Night Club: lights, mirror ball, music and dancers
+      R(2, 7, w - 2, 26, "#1e1740");
+      for (let j = 0; j < 4; j++) {
+        const q = Math.sin(t * 1.6 + j * 1.7) * 18, hue = ["255,90,160", "90,200,255", "255,206,52", "120,255,170"][j];
+        for (let y = 0; y < 20; y += 2) R(m + (j - 1.5) * 12 + q * y / 20 - y / 5, 11 + y, 3 + y / 2.5, 2, "rgba(" + hue + ",0.2)");
+      }
+      R(m, 7, 1, 3, "#c9d3df");
+      disc(m, 13, 4, "#9fb0d0");
+      for (let j = 0; j < 6; j++) R(m - 3 + j * 2 % 6, 10 + j, 1, 1, Math.sin(t * 9 + j * 2) > 0 ? F : "#c79bff");
+      for (let j = 0; j < Math.floor((w - 6) / 8); j++) R(4 + j * 8, 32, 7, 3, ["#ff5fa0", "#54caff", "#ffce34", "#6dffb0"][(j + Math.floor(t * 3)) % 4]);
+      for (const x of [4, w - 13]) {
+        R(x, 17, 10, 15, D);
+        disc(x + 5, 21, 2, "#56677c");
+        disc(x + 5, 27, 3 + (Math.sin(t * 9) > 0 ? 0.6 : 0), "#56677c");
+      }
+      for (let j = 0; j < 3 + Math.min(2, more); j++) actor(22 + j * 13, 34 - Math.abs(Math.sin(t * 5 + j)) * 2.5, 9 + j * 5, false, Math.sin(t * 2 + j) > 0 ? 1 : -1, 0, true);
+      return;
+    }
+    if (k === 44) {
+      // Greenhouse: glass roof, plants in rows, tomatoes
+      R(2, 7, w - 2, 25, "#c5ecf7");
+      for (let x = 2; x < w; x += 14) {
+        R(x, 7, 1, 25, F);
+        R(x + 4, 9, 2, 8, "#ffffff9c");
+      }
+      R(2, 14, w - 2, 1, F);
+      for (let j = 0; j < Math.floor((w - 6) / 11); j++) {
+        const x = 4 + j * 11, h = 7 + j * 5 % 5 + more, sway = Math.round(Math.sin(t * 1.4 + j));
+        R(x, 28, 10, 5, wood);
+        R(x, 28, 10, 1, "#5b3a26");
+        R(x + 4, 28 - h, 2, h, "#3a9a5c");
+        R(x + 1 + sway, 27 - h, 8, 3, "#3fae62");
+        R(x + 2 + sway, 30 - h, 7, 2, "#63cf7e");
+        if (j % 2) R(x + 2, 31 - h + 1, 2, 2, "#ff4c5a");
+        else R(x + 6, 31 - h, 2, 2, "#ffb02e");
+      }
+      for (let j = 0; j < 5; j++) R(6 + (j * 17 + Math.floor(t * 3) * 5) % (w - 10), 16 + (t * 9 + j * 4) % 9, 1, 2, "#58bdf0");
+      return;
+    }
+    if (k === 45) {
+      // Concierge: desk, bell and a luggage cart
+      R(3, 22, 21, 11, wood);
+      R(2, 21, 23, 2, "#e7b578");
+      R(5, 25, 17, 5, "#a06f49");
+      R(6, 18, 4, 2, "#ffce34");
+      R(7, 17, 2, 1, "#fff0a8");
+      R(4, 9, 17, 8, D);
+      for (let j = 0; j < 8; j++) R(6 + j % 4 * 4, 11 + Math.floor(j / 4) * 3, 1, 2, "#ffce34");
+      actor(16, 30, 31, true, 1, 0, false, "", 2);
+      R(3, 23, 21, 10, wood);
+      R(2, 22, 23, 1, "#e7b578");
+      R(28, 12, 1, 18, "#ffce34");
+      R(44, 12, 1, 18, "#ffce34");
+      R(28, 11, 17, 1, "#ffe48a");
+      R(27, 30, 19, 2, "#e0a526");
+      R(30, 22, 8, 8, "#d23f58");
+      R(32, 21, 4, 1, D);
+      R(38, 24, 6, 6, "#3f8ce0");
+      R(32, 17, 7, 5, "#a06f49");
+      disc(30, 33, 1, D);
+      disc(43, 33, 1, D);
+      return;
+    }
+    if (k === 46) {
+      // Excavation: soil layers, bones, lamp and a digger
+      R(2, 7, w - 2, 27, "#7a5a41");
+      for (const [y, h, col] of [[7, 6, "#937052"], [18, 4, "#684a34"], [27, 7, "#573c2a"]]) R(2, y, w - 2, h, col);
+      for (let j = 0; j < 14; j++) R(4 + j * 23 % (w - 8), 9 + j * 7 % 22, 2, 1, j % 2 ? "#b08a66" : "#4a3222");
+      const bone = "#f5edd6";
+      R(w - 40, 21, 15, 2, bone);
+      for (const x of [w - 41, w - 26]) {
+        R(x, 20, 2, 2, bone);
+        R(x, 22, 2, 2, bone);
+      }
+      disc(w - 14, 15, 4, bone);
+      R(w - 17, 14, 2, 2, D);
+      R(w - 13, 14, 2, 2, D);
+      R(w - 16, 19, 5, 2, bone);
+      if (Math.sin(t * 2.3) > 0.2) R(w - 32, 28, 3, 3, "#45f09c");
+      R(m, 7, 1, 4, D);
+      R(m - 3, 11, 7, 3, "#ffce34");
+      for (let y = 0; y < 18; y += 2) R(m - 2 - y / 3, 14 + y, 5 + y / 1.5, 2, "#fff2a317");
+      R(3, 8, 3, 26, "#a5723f");
+      R(3, 8, 1, 26, "#d09a5c");
+      actor(20, 34, 12, true, 1, 0, true, "fix", 9);
+      R(29, 31, 9, 3, "#a07a58");
+      return;
+    }
+    if (k === 47) {
+      // Geothermal Plant: hot rock, pipes, turbine and steam
+      R(2, 7, w - 2, 25, "#54443f");
+      R(2, 28, w - 2, 6, "#3a2a28");
+      for (let j = 0; j < (w - 6) / 6; j++) R(4 + j * 6, 30 + Math.sin(t * 2 + j) * 1, 4, 2, j % 2 ? "#ff7a2e" : "#ffc43d");
+      for (const x of [8, 32]) {
+        R(x, 13, 6, 16, "#aebccb");
+        R(x, 13, 2, 16, "#e6edf4");
+        R(x - 1, 17, 8, 2, "#7f8fa3");
+        puff(x + 2, 11, x / 40, "255,255,255", 3);
+      }
+      R(8, 21, 50, 4, "#8fa0b4");
+      R(8, 21, 50, 1, "#dfe7ef");
+      disc(60, 21, 9, D);
+      disc(60, 21, 8, "#dfe7ef");
+      spin(60, 21, 5 + l, () => {
+        for (let j = 0; j < 4; j++) {
+          c.rotate(Math.PI / 2);
+          R(-1, -7, 3, 6, "#ff8a3c");
+        }
+      });
+      disc(60, 21, 2, D);
+      if (w > 90) {
+        R(76, 12, 18, 20, "#d7a63c");
+        R(76, 12, 18, 1, "#ffe48a");
+        R(79, 15, 12, 7, D);
+        pulse(79, 19, 12, "#ffce34");
+        for (let j = 0; j < 3; j++) R(79 + j * 4, 25, 2, 2, Math.sin(t * 4 + j) > 0 ? "#6dffb0" : "#8a6a24");
+      }
+      return;
+    }
+    // Water Plant: two tanks, pipes and a control board
+    R(2, 7, w - 2, 25, "#cfe6f1");
+    for (const x of [5, 31]) {
+      R(x, 10, 21, 23, "#7f93a8");
+      R(x + 1, 11, 19, 21, "#eef6fb");
+      const top2 = 16 + Math.round(Math.sin(t * 0.7 + x) * 2);
+      R(x + 3, top2, 15, 31 - top2, "#3da8e8");
+      for (let j = 0; j < 15; j++) R(x + 3 + j, top2 + Math.round(Math.sin(t * 3 + j)), 1, 1, "#c5f0ff");
+      for (let j = 0; j < 4; j++) R(x + 5 + j * 3, 29 - (t * 8 + j * 5) % (28 - top2), 1, 1, "#dff8ff");
+      R(x - 1, 9, 23, 2, "#5f7388");
+    }
+    R(52, 26, 12, 4, "#3f8ce0");
+    R(52, 26, 12, 1, "#9ed0ff");
+    if (w > 84) {
+      R(64, 13, 24, 19, "#b4c6d4");
+      R(64, 13, 24, 1, F);
+      R(67, 16, 11, 6, D);
+      pulse(68, 20, 9, "#54caff");
+      disc(83, 19, 3, F);
+      spin(83, 19, 1.6, () => R(0, -2, 1, 2, red));
+      for (let j = 0; j < 4; j++) R(67 + j * 5, 26, 3, 3, ["#37dd94", "#ffce34", "#54caff", "#ff5f6b"][(j + Math.floor(t * 2)) % 4]);
+    }
+  }
+
   // ---- 6.0: hints, stories, ambulances, ranking, weekly challenge, surgery, decor, roof, backup
   var TOP = 10;
   var wk = (k) => s.week?.ch === k;
   // One small card at a time above the toolbar
   var hints = [
-    ["news", () => s.built > 0, "star", "What's new", "See what changed in version 9.0.", "News"],
+    ["news", () => s.built > 0, "star", "What's new", "See what changed in version 10.0.", "News"],
     ["boss", () => count() >= 5, "star", "Put your Boss to work", "Tap a room, then send the Boss there for more income.", "Rooms"],
     ["team", () => lv() >= 4, 1, "Train your team", "Better doctors and nurses treat patients faster.", "Team"],
     ["cars", () => lv() >= 5 && count(5), 5, "Buy an ambulance", "Answer calls around town and earn extra coins.", "Ambulances"],
@@ -11163,6 +13360,10 @@ main #party:not(:empty) ~ #toast {
     ["cures", () => lv() >= 8 && !!levels(29, 1) && !cured().length, 29, "Look for a cure", "Find medicine for rare illnesses.", "Cures"],
     ["kids", () => lv() >= 7 && !hasLot("kids"), 31, "Build a children's wing", "Young patients love the playground.", "Kids"],
     ["station", () => lv() >= 9 && !stops9() && !s.station, "Floor", "Build a train station", "Bring patients from other towns.", "Station"],
+    ["pet", () => lv() >= 2 && !s.pet, "star", "Adopt a pet", "A dog, a cat or a rabbit keeps patients calm.", "Pet"],
+    ["map", () => lv() >= 4 && !postSum(), "Floor", "Open a small clinic", "Use the town map to earn more.", "Map"],
+    ["shops", () => lv() >= 5 && !shopSum(), 7, "Open a street shop", "A bakery, flowers or food stalls pay you rent.", "Shops"],
+    ["view", () => lv() >= 6 && !s.view, "drop", "Choose a new city view", "Old town, a bay, a volcano and more.", "Views"],
     ["city", () => lv() >= 12, "Floor", "A new city is waiting", "Open a branch in Cebu.", "Cities"]
   ];
   var hintNow = () => sim.clock < 20 ? null : hints.find(([k, due]) => !s.hints?.includes(k) && due());
@@ -11183,25 +13384,29 @@ main #party:not(:empty) ~ #toast {
     const q = sim.call, story = storyDue(), hint = !q && !story && hintNow();
     if (q) return card(5, "Ambulance call", callPlaces[q.k] + " \xB7 " + Math.max(0, Math.ceil(q.end - sim.clock)) + "s left", btn("sendCar", freeCars() ? "Send" : "Busy", "", !freeCars()) + (freeCars() ? btn("drive", "Drive") : ""));
     if (story) return card(2, stories[s.story.k].name, "is here to see you, Boss!", btn("Story", "Open"));
+    if (sim.born) return card("baby" + sim.born.c, "A baby is born!", "Choose a name, Boss.", btn("Babies", "Name"));
     if (talker()) return card(1, talker().name, "wants to talk to you, Boss!", btn("Talk", "Talk"));
     if (s.cure?.step === 1) return card(29, cures[s.cure.k][0], "The formula is ready to mix", btn("Cures", "Open"));
-    if (hint) return card(hint[2], hint[3], hint[4], btn("hintGo", "Show me") + btn("hintNo", "\u2715"));
+    if (hint && noteLevel() < 2) return card(hint[2], hint[3], hint[4], btn("hintGo", "Show me") + btn("hintNo", "\u2715"));
     if (copyDue()) return card("Floor", "Save a backup", "Clearing your browser deletes this hospital.", btn("Backup", "Back up") + btn("copyLater", "\u2715"));
     return "";
   }
   function newsPanel() {
     return [
-      ["Goals", "Simpler menus", "Goals and Floor now have clear sections. A red dot marks new things."],
-      ["Boost", "Games page", "Every small game in one place, with five levels."],
-      ["star", "Helicopter rescue", "Fly through the storm and lift the patient to safety."],
-      ["bolt", "Night power cuts", "Choose which rooms get power first."],
-      [1, "Staff talks", "Help your doctors and nurses. Hearts make them faster."],
-      [festNow().pic, "Monthly festivals", "Three goals and one keepsake every month."],
-      [31, "Children's wing", "A clinic, a playroom, an art room and a playground."],
-      ["Build", "Left or right", "Choose the side for parking, the dormitory and the children's wing."],
-      ["Floor", "Train station", "Trains under the street bring patients from other towns."],
-      [29, "Cures", "Mix a formula and treat rare patients."],
-      ["eye", "Photo mode", "Choose day or night and save a picture of your hospital."]
+      ["drop", "City views", "Unlock six new cities behind your hospital, from the old town to the future."],
+      [42, "New rooms", "Thirteen new rooms, from a Quiet Room to a Night Club and a City Museum."],
+      ["Upgrade", "Quick upgrade card", "Tap a room to see its stars, income and bonuses right beside it."],
+      ["Rooms", "Good neighbors", "Rooms of the same kind help each other, and decor helps the rooms it touches."],
+      ["Floor", "Town map", "Tap places to send ambulances and open small clinics."],
+      [7, "Street shops", "A bakery, a flower shop and food stalls pay you rent."],
+      ["baby1", "Baby album", "Choose a name for every baby born in your hospital."],
+      ["star", "Hospital pet", "Adopt a dog, a cat or a rabbit."],
+      [23, "Boss office", "Decorate your own room and show your trophies."],
+      [4, "Lab game", "Find the germs under the microscope."],
+      ["Upgrade", "Better rooms", "Rooms get new lights and gold details at levels 3, 5 and 10."],
+      ["people", "Families and sounds", "Families visit, happy patients wave, and every room has its own sound."],
+      ["coin", "Fairer game", "High levels take longer and late upgrades cost more. You keep everything you have."],
+      ["Goals", "Inbox", "Choose which messages pop up. The rest wait in your inbox."]
     ].map(([pic, title, text]) => row(icon(pic, 30) + " <b>" + title + "</b><br>" + text)).join("") + btn("close", "Continue", "buy");
   }
   // Ambulances
@@ -11232,7 +13437,7 @@ main #party:not(:empty) ~ #toast {
   }
   function sendCar() {
     if (!sim.call || !freeCars()) return;
-    const long = (16 + 5 * sim.call.k % 9) / (1 + 0.15 * fleet().v) * (lotSize("garage") ? 0.75 : 1), used = (sim.trips || []).map((q) => q.car);
+    const long = (16 + 5 * sim.call.k % 9) / (1 + 0.15 * fleet().v) * (lotSize("garage") ? 0.75 : 1) * (1 - 0.1 * postAt(sim.call.k)), used = (sim.trips || []).map((q) => q.car);
     const car = [1, 2, 3, 4].find((j) => !used.includes(j));
     (sim.trips ?? (sim.trips = [])).push({ k: sim.call.k, car, start: sim.clock, end: sim.clock + long, pay: Math.round(1.2 * eventUnit()) });
     sim.call = null;
@@ -11718,7 +13923,7 @@ main #party:not(:empty) ~ #toast {
   }
   // Buttons added in 6.0
   function action6(a, i) {
-    if (action8(a, i) || action9(a, i)) return true;
+    if (action8(a, i) || action9(a, i) || action10(a, i)) return true;
     const pay2 = (n) => !free() && s.cash < n ? (notify("Need more coins"), false) : (book("Projects", n), true);
     const seen = (k) => s.hints = [...new Set([...s.hints || [], k])];
     if (a === "hintGo" || a === "hintNo") {
@@ -11990,6 +14195,11 @@ main #party:not(:empty) ~ #toast {
     ["Good boss", "Talk with your staff # times", 10, () => s.talked || 0, 1],
     ["Cure finder", "Find # cures", 4, () => cured().length, 29],
     ["Collector", "Collect # festival keepsakes", 3, () => (s.keeps || []).length, "Goals"],
+    ["Landlord", "Open # street shops", 3, () => shopLots.filter((k) => lotSize(k)).length, 7],
+    ["Baby friend", "Name # babies", 10, () => s.births || 0, "baby1"],
+    ["Germ hunter", "Find # germs", 50, () => s.germs || 0, 4],
+    ["Town helper", "Open small clinics in # places", 6, () => callPlaces.filter((v, k) => postAt(k)).length, 1],
+    ["Traveler", "Own # city views", 4, () => cityViews.filter((v, k) => ownView(k)).length, "Floor"],
     ["Storm ready", "Get # stars in a disaster", 3, () => s.storms?.top ? 3 : s.storms?.best >= 55 ? 2 : s.storms?.best >= 25 ? 1 : 0, "drop"]
   ];
   var badgeAt = (v) => Math.floor(v[3]() || 0);
@@ -12108,6 +14318,8 @@ main #party:not(:empty) ~ #toast {
     main.style.setProperty("--notice", (box.height ? box.top - home.top : 10) + "px");
   }
   function party(title, text) {
+    remember(title, text);
+    if (ticking && noteLevel() > 1) return;
     if (parties.some((v) => v[0] === title && v[1] === text)) return;
     parties.push([title, text]);
     if (parties.length > 6) parties.splice(1, 1);
@@ -12149,12 +14361,13 @@ main #party:not(:empty) ~ #toast {
     if (audio.state !== "running") return;
     if (beatAt < audio.currentTime) beatAt = audio.currentTime + 0.05;
     while (beatAt < audio.currentTime + 0.5) {
-      const chord = chords[Math.floor(beat / 8) % 4], n = beat % 8;
+      const calm = isNight(), chord = (calm ? nightChords : chords)[Math.floor(beat / 8) % 4], n = beat % 8;
       if (n % 4 === 0) playNote(chord[0] / 2, beatAt, 0.9, 0.03, "triangle");
       if (n % 2 === 0) playNote(chord[n / 2 % 3], beatAt, 0.4, 0.012, "triangle");
-      if ([1, 0, 1, 1, 0, 1, 0, 0][n] && Math.floor(beat / 32) % 4 !== 3) playNote(2 * chord[(beat * 5 + Math.floor(beat / 8)) % 3], beatAt, 0.3, 0.009, "square");
+      if (calm && n === 6) playNote(chord[beat % 3] * 2, beatAt, 1.4, 0.01, "sine");
+      if (!calm && [1, 0, 1, 1, 0, 1, 0, 0][n] && Math.floor(beat / 32) % 4 !== 3) playNote(2 * chord[(beat * 5 + Math.floor(beat / 8)) % 3], beatAt, 0.3, 0.009, "square");
       beat++;
-      beatAt += 0.28;
+      beatAt += calm ? 0.4 : 0.28;
     }
   }
   setInterval(musicStep, 200);
@@ -12313,7 +14526,11 @@ main #party:not(:empty) ~ #toast {
       return show("");
     }
     if (a === "detail") {
-      focus = i;
+      seeRoom(i);
+      return openCard(i);
+    }
+    if (a === "more10") {
+      pop10 = false;
       return show("Room");
     }
     if (a === "manual") {
@@ -12369,6 +14586,7 @@ main #party:not(:empty) ~ #toast {
       if (!free() && lv() < data[i][6]) return notify("Level too low");
       if (!free() && rank() < stars(i))
         return notify("Requires " + stars(i) + " stars");
+      if (lockOf(i)) return notify(i === 42 && s.treated >= treatNeed[i] ? "Upgrade a Security Office to level 2 first" : "Treat " + treatNeed[i] + " patients first");
       let d = data[i], [p, w, b] = supply();
       if (!s.rooms.includes(null)) {
         show("Floor");
@@ -12521,6 +14739,13 @@ main #party:not(:empty) ~ #toast {
       "Achievements",
       "Ambulances",
       "Games",
+      "Map",
+      "Babies",
+      "Pet",
+      "Office",
+      "Views",
+      "Inbox",
+      "Shops",
       "Cures",
       "Station",
       "Festival",
@@ -13191,7 +15416,10 @@ main #party:not(:empty) ~ #toast {
     c.save();
     c.translate(x, y);
     if (r?.span > 1) {
-      if (open(r)) suite(i, r);
+      if (open(r)) {
+        suite(i, r);
+        levelArt(r.l, pitch * r.span - 2);
+      }
       else site(i, r, pitch * r.span - 2);
       c.restore();
       return;
@@ -13246,7 +15474,7 @@ main #party:not(:empty) ~ #toast {
         "#d9b36a",
         "#e58a98"
       ][k];
-      R(0, 0, 63, 42, decorParts.w[r.look?.w || 0] || sim.style.wall || col);
+      R(0, 0, 63, 42, decorParts.w[r.look?.w || 0] || sim.style.wall || col || plusTone[k]);
       R(0, 0, 63, 25, "#ffffff96");
       R(0, 0, 63, 3, "#334d6a24");
       R(19, 1, 24, 2, F);
@@ -13294,6 +15522,8 @@ main #party:not(:empty) ~ #toast {
         serverArt(r.l);
       } else if (k === 35) {
         bloodArt(r.l);
+      } else if (k >= 36) {
+        plusArt(k, r.l, 48);
       } else if (k >= 24 && k !== 25) {
         office(k, r.l, open(r) && !r.preview);
       } else {
@@ -13312,7 +15542,7 @@ main #party:not(:empty) ~ #toast {
           4,
           r.t === 13 ? "#54caff" : r.t === 14 ? "#ff9b43" : { 24: "#ff7eb0", 25: "#54caff", 26: "#9db7ff", 27: "#37dd94", 29: "#c79bff" }[r.t] || "#ffce34"
         );
-        label((v === "LAB" ? "" : "+") + v, 17, 6, 6, F);
+        label((v === "LAB" || v === "GEM" ? "" : "+") + v, 17, 6, 6, F);
         if (r.l < TOP && s.cash >= cost(i)) {
           R(39, 0, 10, 10, "#087b59");
           R(40, 0, 8, 8, "#22c777");
@@ -13409,7 +15639,7 @@ main #party:not(:empty) ~ #toast {
       R(3, 27, 4, 7, "#368d89");
       R(3, 33 - sim.garbage * 0.06, 4, 1 + sim.garbage * 0.06, "#ffd463");
     }
-    if (![3, 6, 7, 10, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35].includes(k)) for (let j of [41, 52]) {
+    if (k < 36 && ![3, 6, 7, 10, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35].includes(k)) for (let j of [41, 52]) {
       R(j, 30, 8, 6, "#5484ac");
       R(j, 36, 1, 4, D);
       R(j + 6, 36, 1, 4, D);
@@ -13418,6 +15648,7 @@ main #party:not(:empty) ~ #toast {
       (p) => p.goal === i && Math.abs(p.x - (origin(i) + 39)) < 10 && Math.abs(p.z - fl(i)) < 0.05
     );
     r.door = clamp((r.door || 0) + (entering ? 0.12 : -0.07) * doorStep, 0, 1);
+    levelArt(r.l, 63);
     if (r.door) R(49, 8, 11 * r.door, 24, "#4d7288");
     if (hour() >= 19 || hour() < 7) {
       R(0, 0, 63, 33, "#fff2a32a");
@@ -13579,6 +15810,7 @@ main #party:not(:empty) ~ #toast {
         );
       }
       if (!sleeping) actorDetail(p, x, y, staff, pose);
+      if (!staff) visitorExtra(p, x, y, sleeping);
       if (p.type === "VIP") label("VIP", x, y - 19, 7, "#ffd733");
       if (p.rare != null) label("RARE", x, y - 19, 7, "#e0b3ff");
       if (asking.includes(p)) {
@@ -13593,6 +15825,7 @@ main #party:not(:empty) ~ #toast {
         R(x - 1, y - 24, 2, 2, "#ffdd4d");
       }
     }
+    drawPet();
     drawBoss();
     drawInspector();
     drawPops();
@@ -13674,6 +15907,7 @@ main #party:not(:empty) ~ #toast {
       follow = null;
       notify("Visit complete");
       toolsHud();
+    viewsHud();
     }
     if (!drag && target2?.screen) {
       let [x, y] = target2.screen, ratio = 1 - Math.exp(-dt * 6);
@@ -13712,11 +15946,18 @@ main #party:not(:empty) ~ #toast {
       if (!mode && !drag) {
         focus = i;
         slot = s.rooms[i] ? -1 : i;
-        show(s.rooms[i] ? "Room" : "Build");
+        if (s.rooms[i]) openCard(i);
+        else show("Build");
       }
     }, 235);
   }
   function tapPerson(x, y) {
+    const near = s.pet && sim.petAt?.screen;
+    if (near && Math.abs(x - near[0]) < Math.max(7, 9 / scale) && y < near[1] + 2 && y > near[1] - 18) {
+      sound(880);
+      show("Pet");
+      return true;
+    }
     if (boss.screen && Math.abs(x - boss.screen[0]) < Math.max(6, 9 / scale) && y < boss.screen[1] + 1 && y > boss.screen[1] - 25) {
       clearTimeout(tapping);
       tapping = 0;
@@ -13911,6 +16152,7 @@ main #party:not(:empty) ~ #toast {
     parkExtras();
     drawDorm();
     drawKids();
+    drawShops();
     if (sim.land && !sim.east) {
       R(630, ground - 38, 80, 38, "#52755f");
       label("EAST SITE", 670, ground - 16, 10);
@@ -14121,20 +16363,29 @@ main #party:not(:empty) ~ #toast {
   var skyCache;
   function skyline() {
     const dark = hour() < 6 || hour() >= 18;
-    const key2 = [Math.ceil(H), world(), dark, s.city].join();
+    const key2 = [Math.ceil(H), world(), dark, s.city, viewNow()].join();
     if (skyCache?.key !== key2) {
       const pic = document.createElement("canvas");
       pic.width = world();
       pic.height = Math.ceil(H * 0.71) + 150;
       let screen = c;
+      const glow = dark ? document.createElement("canvas") : null;
+      if (glow) {
+        glow.width = pic.width;
+        glow.height = pic.height;
+        glowOn = glow.getContext("2d");
+      }
       c = pic.getContext("2d");
-      paintCity();
-      paintLand(dark);
+      if (s.city && !viewNow()) {
+        paintCity();
+        paintLand(dark);
+      } else paintView(viewNow(), world(), Math.round(H * 0.71), viewTall(), 150, dark);
       c = screen;
-      skyCache = { key: key2, pic };
+      glowOn = null;
+      skyCache = { key: key2, pic, glow };
     }
     for (let j = zoom < 1 ? -1 : 0; j <= (zoom < 1 ? 1 : 0); j++)
-      c.drawImage(skyCache.pic, j * world() - west(), Math.floor(cam * 0.13));
+      c.drawImage(skyCache.pic, j * world() - west(), skyShift());
   }
   function paintCity() {
     const night = hour() < 6 || hour() >= 18;
@@ -14194,7 +16445,7 @@ main #party:not(:empty) ~ #toast {
       11: "#ef99be",
       7: "#e2a258",
       19: "#588ab4"
-    }[k] || "#6c9cbd";
+    }[k] || plusTone[k] || "#6c9cbd";
     R(0, 0, w, 41, tone);
     R(0, 0, w, 23, "#ffffff9c");
     R(0, 0, w, 2, "#2a507433");
@@ -14229,7 +16480,7 @@ main #party:not(:empty) ~ #toast {
         10: "MRI",
         6: "X-RAY",
         34: "SCHOOL"
-      }[k] || data[k][0].toUpperCase().slice(0, 11),
+      }[k] || plusSign[k] || data[k][0].toUpperCase().slice(0, 11),
       w / 2,
       7,
       6,
@@ -14312,6 +16563,7 @@ main #party:not(:empty) ~ #toast {
       // The machine gets the right side, a control desk the left
       if (k === 30) shopArt(k, r.l, w - 15);
       else if (k === 34) schoolArt(r.l, w - 15);
+      else if (k >= 36) plusArt(k, r.l, w - 15);
       else {
       R(3, 25, 23, 8, "#9db4c4");
       R(2, 23, 25, 2, F);
@@ -14377,9 +16629,9 @@ main #party:not(:empty) ~ #toast {
     ground = H * 0.71 + cam;
     roof = ground - 45 * s.floors;
     let sky = c.createLinearGradient(0, 0, 0, H * 0.76);
-    sky.addColorStop(0, "#6bbbf2");
-    sky.addColorStop(0.64, "#b9e8fb");
-    sky.addColorStop(1, "#ffedcb");
+    sky.addColorStop(0, skyTone(0));
+    sky.addColorStop(0.64, skyTone(1));
+    sky.addColorStop(1, skyTone(2));
     R(-world(), 0, world() * 3, H, sky);
     let sy = H * 0.31;
     R(183, sy, 21, 14, "#fff6c4");
@@ -14391,6 +16643,7 @@ main #party:not(:empty) ~ #toast {
       R(x2 + 11, y2 - 8, 14, 4, "#f2fbff");
     }
     skyline();
+    viewLive();
     R(-world(), ground - 5, world() * 3, 8, "#71b87c");
     c.save();
     R(-world(), ground, world() * 3, 14, "#c6d5de");
@@ -14415,6 +16668,7 @@ main #party:not(:empty) ~ #toast {
     tree(5, ground + 1);
     if (!eastLots.some(hasLot)) tree(eastEnd() - 4, ground + 1);
     atmosphere();
+    cityGlow();
     cityFire();
     fireworks();
     underground();
@@ -14509,21 +16763,28 @@ main #party:not(:empty) ~ #toast {
     let dt = wall * pace;
     nowGame += dt * 1e3;
     t += dt;
-    while (dt > 0.04) {
-      simulate(0.04);
-      dt -= 0.04;
+    ticking = true;
+    try {
+      while (dt > 0.04) {
+        simulate(0.04);
+        dt -= 0.04;
+      }
+      if (dt > 0) simulate(dt);
+    } finally {
+      ticking = false;
     }
-    if (dt > 0) simulate(dt);
     camera(wall);
     scene();
     overlays();
     previewRoom();
+    cardGlow();
     if (mode === "Person") portrait();
     if (mode === "Boss") bossPortrait();
     if (mode === "Medicine") medTick();
     if (mode === "Repair") repairTick(wall);
     if (mode === "Drive") driveTick(wall);
     if (mode === "Rescue") rescueTick(wall);
+    tick10(wall);
     gainWatch();
     if (mode === "Surgery" && surg && $("#needle")) $("#needle").style.left = surgPos() * 100 + "%";
     if (ghost) {
@@ -14564,7 +16825,10 @@ main #party:not(:empty) ~ #toast {
     pan = horizontal(pan);
     resize();
   }
+  var cardShut = false;
   canvas.onpointerdown = (e) => {
+    cardShut = pop10;
+    if (pop10) show("");
     if (mode || hiddenUI && !photo) return;
     clearTimeout(holdTimer);
     ghost = null;
@@ -14665,8 +16929,9 @@ main #party:not(:empty) ~ #toast {
       return show("Basement");
     if (move < 0 && pick < 0 && tapPerson(x, y)) return;
     for (const k in lots)
-      if (move < 0 && pick < 0 && hasLot(k) && x >= lotX(k) - 4 && x < lotX(k) + lots[k].w + 6 && y <= ground + 4 && y >= ground - lots[k].high * Math.max(1, k === "garage" && fleet().n > 2 ? 2 : lotSize(k)) - 24) {
+      if (move < 0 && pick < 0 && hasLot(k) && x >= lotX(k) - 4 && x < lotX(k) + lots[k].w + 6 && y <= ground + 4 && y >= ground - lots[k].high * Math.max(1, k === "garage" && fleet().n > 2 ? 2 : lots[k].flat ? 1 : lotSize(k)) - 24) {
         sound();
+        if (lots[k].flat && rentNow() > rentMax() * 0.35) return takeRent();
         return show(lots[k].panel);
       }
     if (move < 0 && pick < 0 && y > ground + 54 && y < ground + 84 && x > 8 && x < towerWidth && !locked9("Beside")) {
@@ -14700,6 +16965,8 @@ main #party:not(:empty) ~ #toast {
       focus = i;
       return delayTap(i);
     }
+    // A tap on an empty place only closes the card
+    if (cardShut && pick < 0) return;
     slot = i;
     cat = 0;
     if (pick >= 0) {
@@ -14721,7 +16988,7 @@ main #party:not(:empty) ~ #toast {
   };
   zoom = initialZoom();
   resize();
-  overview();
+  lookAt10(1);
   tick();
   save();
   if (tourStep() < 0 && !free() && (away || !s.daily.got)) show("Welcome");

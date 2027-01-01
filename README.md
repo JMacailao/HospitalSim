@@ -1,4 +1,4 @@
-# Pixel Hospital Tycoon 9.0
+# Pixel Hospital Tycoon 10.0
 
 Open index.html in a browser. The game is self-contained and stores each mode in local browser storage. Use the same browser and address to resume a save.
 
@@ -10,7 +10,7 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 - Under Supply, build a Generator, Water Station or Crew Office. When builders are busy, new projects wait in order. Tap the stairs to add a lift. Choose Floor → View stairs & elevator for a close-up.
 - Build a Marketing Office under Service to attract more patients. Each level adds 20% more arrivals. Add clinics and beds to keep up.
 - Customize your own character under Settings, or tap the Boss walking around the hospital. Staff and patients call you Boss.
-- Claim a daily bonus and three missions under Goals. There are 42 goals, 39 achievements and 50 levels.
+- Claim a daily bonus and three missions under Goals. There are 42 goals, 44 achievements and 50 levels.
 - Patients have illnesses. Treating them in the right rooms pays more. Build shows which rooms they ask for.
 - Run ad campaigns from a Marketing Office. Upgrade elevator speed and capacity under Floor.
 - Switch the menus between English and Tagalog, or turn music off, under Settings. The game can be installed and played offline.
@@ -38,6 +38,14 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 - Under Floor, Beside, build a children's wing and a train station. Parking, the dormitory and the children's wing can stand left or right, and can move for free.
 - A Research Center can find cures. Mix the formula, then treat rare patients.
 - Photo mode (under Goals) hides the buttons and saves a picture.
+- Tap a room for a small card with its stars, income, bonuses and upgrade button. The list button opens all details.
+- Thirteen newer rooms include a Fitness Center, Spa, Cinema, Night Club, City Museum and Greenhouse.
+- Rooms of the same kind help each other, and decor rooms help every room they touch.
+- City view (under Goals) has seven backgrounds. Six are unlocked with coins and levels.
+- The town map shows ambulance calls. Tap a place to send help or open a small clinic.
+- Under Floor, Beside, open a bakery, a flower shop and food stalls. They pay rent.
+- The Maternity Ward brings babies to name, and the Laboratory has a germ game.
+- Adopt a pet, decorate the Boss office, and choose which messages pop up in the Inbox.
 - Disaster days (under Goals) bring a typhoon, fire or dengue season. Prepare three things, then treat patients for a score.
 - Food Court, Gift Shop and Mini Mart earn more when the hospital is busy and on floor 1.
 - Smart upgrade under Rooms upgrades the cheapest rooms first, up to a share of your coins.
