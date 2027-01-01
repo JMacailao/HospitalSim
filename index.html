@@ -159,6 +159,7 @@ nav button{position:relative}
 nav .badge{position:absolute;top:1px;left:calc(50% + 9px);min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#ffdc72;color:#1b2c46;font:bold 12px/19px N;border:0}
 nav .badge.alert{background:#e0495f;color:#fff}
 canvas{display:block}
+.card .art{position:relative}.size{position:absolute;right:4px;top:4px;padding:1px 6px;border-radius:5px;background:#142944;color:#ffdc72;font:bold 11px/16px N}
 .room .acts{grid-template-columns:repeat(4,1fr)}.acts button:only-child{grid-column:1/-1}
 .minis .meter,.minis .meter span{display:block}.minis .meter span{height:100%;background:#5ce7b6}.minis .meter.low span{background:#ff9d6b}
 .rooms>.row{margin:10px 0 0}
@@ -1762,6 +1763,35 @@ canvas{display:block}
     Interest: 0,
     Loans: 0
   });
+  var cols = () => s.cols;
+  var fl = (i) => Math.floor(i / cols());
+  var bay = (i) => i % cols();
+  // Wide rooms live at their leftmost bay; `w` is how many bays they cover.
+  var sizes = { 2: 3, 4: 2, 5: 2, 6: 2, 7: 2, 8: 2, 9: 3, 10: 2, 11: 3, 17: 2 };
+  var wide = (k) => sizes[k] || 1;
+  var span = (r) => r?.w || 1;
+  var middle = (i) => (span(s.rooms[i]) - 1) * 32.5;
+  var bays = (i) => "Bay " + (bay(i) + 1) + (span(s.rooms[i]) > 1 ? "\u2013" + (bay(i) + span(s.rooms[i])) : "");
+  function owner(i) {
+    for (let j = i; j >= i - bay(i); j--)
+      if (s.rooms[j]) return span(s.rooms[j]) > i - j ? j : -1;
+    return -1;
+  }
+  function free(i, w, skip = -1) {
+    if (bay(i) + w > cols()) return false;
+    for (let j = i; j < i + w; j++) {
+      let o = owner(j);
+      if (o >= 0 && o !== skip) return false;
+    }
+    return true;
+  }
+  // First bay of a free run of `w` that includes bay `i`, or -1.
+  function fit(i, w, skip = -1) {
+    for (let d = 0; d < w && d <= bay(i); d++) if (free(i - d, w, skip)) return i - d;
+    return -1;
+  }
+  var hasSpace = (w) => s.rooms.some((r, i) => free(i, w));
+  var tooNarrow = (w) => w > 1 ? "Needs " + w + " free bays side by side" : "Choose an empty bay";
   function init() {
     s.treated = Math.floor(s.treated);
     s.cols ?? (s.cols = 3);
@@ -1801,6 +1831,9 @@ canvas{display:block}
       s.rooms = rooms;
       s.cols = 7;
     }
+    s.rooms.forEach((r, i) => {
+      if (r && !r.w) r.w = free(i, wide(r.t), i) ? wide(r.t) : 1;
+    });
     sim.style ?? (sim.style = {
       name: "PIXEL HOSPITAL",
       frame: "#294766",
@@ -1822,9 +1855,6 @@ canvas{display:block}
   var speech;
   var shift = 0;
   init();
-  var cols = () => s.cols;
-  var fl = (i) => Math.floor(i / cols());
-  var bay = (i) => i % cols();
   var clamp = (x, m = 0, M = 100) => Math.min(M, Math.max(m, x));
   var rank = () => Math.min(
     5,
@@ -1928,7 +1958,7 @@ canvas{display:block}
   var crowd = (i) => sim.visitors.filter((p) => p.goal === i && p.stage !== "Exit").length;
   function selectRoom(fn) {
     let list = roomsFor(fn);
-    return (list.some((i) => !closed(i)) ? list.filter((i) => !closed(i)) : list).sort((a, b) => crowd(a) - crowd(b))[0];
+    return (list.some((i) => !closed(i)) ? list.filter((i) => !closed(i)) : list).sort((a, b) => crowd(a) / span(s.rooms[a]) - crowd(b) / span(s.rooms[b]))[0];
   }
   var stages = ["Registration", "Treatment", "Pharmacy", "Cashier", "Exit"];
   function target(p, n) {
@@ -1950,6 +1980,7 @@ canvas{display:block}
     p.wait = 0;
     p.work = 0;
     p.join = 0;
+    p.bed = null;
   }
   function arrive(type = "Regular") {
     if (sim.visitors.length >= 22) return;
@@ -2039,8 +2070,13 @@ canvas{display:block}
     if (!p.join) return;
     let pos = queue.indexOf(p);
     if (pos < 0) return;
-    p.patience -= dt * (pos ? 2.2 : 0.7) * p.temper;
-    p.atSeat = pos > 0;
+    let line = queue.filter((q) => q.bed == null).indexOf(p);
+    if (line === 0)
+      for (let b = 0; b < span(r) && p.bed == null; b++)
+        if (!queue.some((q) => q.bed === b)) p.bed = b;
+    let waiting2 = p.bed == null;
+    p.patience -= dt * (waiting2 ? 2.2 : 0.7) * p.temper;
+    p.atSeat = waiting2;
     if (p.patience < 65 && !p.mad) {
       p.mad = true;
       p.happy -= 14;
@@ -2052,7 +2088,7 @@ canvas{display:block}
       target(p, 4);
       return;
     }
-    if (!walk(p, x + 32 + Math.min(2, pos) * 12, dt) || pos) return;
+    if (!walk(p, waiting2 ? x + 44 + Math.min(1, line) * 12 : x + p.bed * 65 + 32, dt) || waiting2) return;
     let role = required(k), staff = sim.staff.find(
       (a) => a.workAt === p.goal && on(a) && a.role === role
     ), digital = p.step !== 1 || data[k][1] === 2;
@@ -2302,7 +2338,7 @@ canvas{display:block}
       );
     }
     if (m === "Room" && open(s.rooms[focus]))
-      h += (s.rooms[focus].reno ? "" : offer("reno", "\u2728", "Renovate", "+20% income", 400, 3)) + link("move", "\u2194\uFE0F", "Move to another bay", "Pick a free bay on the map") + (s.rooms[focus].t === 19 ? link("IT", "\u{1F4BB}", "IT help desk") : "");
+      h += (s.rooms[focus].reno ? "" : offer("reno", "\u2728", "Renovate", "+20% income", 400, 3)) + (span(s.rooms[focus]) < wide(s.rooms[focus].t) ? link("widen", "\u{1F4D0}", "Expand to " + wide(s.rooms[focus].t) + " bays", fit(focus, wide(s.rooms[focus].t), focus) < 0 ? "Clear the bays next to it first" : "Free \xB7 Treats more patients at once") : "") + link("move", "\u2194\uFE0F", "Move room", span(s.rooms[focus]) > 1 ? "Pick " + span(s.rooms[focus]) + " free bays on the map" : "Pick a free bay on the map") + (s.rooms[focus].t === 19 ? link("IT", "\u{1F4BB}", "IT help desk") : "");
     return h;
   }
   function handle(a, i) {
@@ -2367,13 +2403,21 @@ canvas{display:block}
     }
     if (a === "reno") s.rooms[focus].reno = true;
     if (["parking", "utility", "pad"].includes(a)) m[a] = true;
+    if (a === "widen") {
+      let w = wide(s.rooms[focus].t), to = fit(focus, w, focus);
+      if (to < 0) return notify(tooNarrow(w));
+      relocate(focus, to);
+      focus = to;
+      s.rooms[to].w = w;
+      notify("Room expanded");
+    }
     if (a === "move") {
       move = focus;
       pick = -1;
       return show("");
     }
     if (a === "design") {
-      if (!s.rooms.includes(null)) return notify("Add another floor first");
+      if (!hasSpace(wide(i))) return notify("Add another floor first");
       slot = -1;
       pick = i;
       return show("");
@@ -2566,7 +2610,11 @@ canvas{display:block}
       if (job === "Off shift") continue;
       if (job === "Repair" && !open(s.rooms[i])) continue;
       let x = i < 0 ? n === 6 ? 140 + Math.sin(sim.clock * 0.5) * 22 : 162 + a.id % 6 * 16 : origin(i) + (job === "Repair" ? 9 : job === "Cleaning" ? 50 : 19);
-      if (!floorTravel(a, i < 0 ? 0 : fl(i), dt) || !walk(a, x, dt)) {
+      if (job === "On duty" && i >= 0 && span(s.rooms[i]) > 1) {
+        let beds = sim.visitors.filter((p) => p.goal === i && p.bed != null).map((p) => p.bed).sort();
+        if (beds.length) x += 65 * beds[Math.floor(sim.clock / 4) % beds.length];
+      }
+      if (!floorTravel(a, i < 0 ? 0 : fl(i), dt) || !walk(a, x, dt) && (i < 0 || a.workAt !== i)) {
         a.workAt = -1;
         continue;
       }
@@ -2679,7 +2727,7 @@ canvas{display:block}
         )
       ).join("")
     );
-    $("#tip").textContent = move >= 0 ? "Tap a free bay to relocate \u2022 Menu cancels" : sim.incident && pick < 0 ? incidentTypes[sim.incident.k] + " \xB7 Tap Manage" : pick < 0 ? "Tap + to build \u2022 Hold and drag a room" : "Tap + for " + data[pick][0] + " \u2022 Build to cancel";
+    $("#tip").textContent = move >= 0 ? "Tap " + (span(s.rooms[move]) > 1 ? span(s.rooms[move]) + " free bays" : "a free bay") + " to relocate \u2022 Menu cancels" : sim.incident && pick < 0 ? incidentTypes[sim.incident.k] + " \xB7 Tap Manage" : pick < 0 ? "Tap + to build \u2022 Hold and drag a room" : "Tap + for " + data[pick][0] + (wide(pick) > 1 ? " (" + wide(pick) + " bays)" : "") + " \u2022 Build to cancel";
   }
   var benefit = (i, l) => {
     let k = s.rooms[i].t;
@@ -2707,7 +2755,7 @@ canvas{display:block}
       h += tiles(tile("Builders free", supply()[2]), tile("Building", active().length), tile("Waiting", waiting().length)) + hint("Foreman Luis starts the first project in line when a builder is free. Add a Crew Office under Supply for more builders.");
       for (let r of jobs) {
         let i = s.rooms.indexOf(r);
-        h += '<div class="row">' + data[r.t][0] + (i === -1 ? " \xB7 All floors" : " \xB7 F" + (1 + fl(i)) + " \xB7 Bay " + (bay(i) + 1)) + "<br>" + status(r, i) + "</div>";
+        h += '<div class="row">' + data[r.t][0] + (i === -1 ? " \xB7 All floors" : " \xB7 F" + (1 + fl(i)) + " \xB7 " + bays(i)) + "<br>" + status(r, i) + "</div>";
       }
       h += link("Build", "\u{1F528}", "Choose a project", "Open the build menu");
     }
@@ -2716,7 +2764,7 @@ canvas{display:block}
     if (m === "Build") buildState = buildKey();
     if (m === "Build")
       h += '<div class="grid">' + data.map(
-        ([name, k, v, e, p, w, l, sec, ic], i) => i === 18 || cat && k !== cat ? "" : '<div class="card' + (lv() < l || rank() < stars(i) ? " locked" : "") + '"><div class="art" style="background:' + tints[k] + '">' + ic + "</div>" + name + "<br><em>" + (e ? "+" + fmt(e) + "/min" : [
+        ([name, k, v, e, p, w, l, sec, ic], i) => i === 18 || cat && k !== cat ? "" : '<div class="card' + (lv() < l || rank() < stars(i) ? " locked" : "") + '"><div class="art" style="background:' + tints[k] + '">' + ic + (wide(i) > 1 ? '<i class="size">' + wide(i) + " bays</i>" : "") + "</div>" + name + "<br><em>" + (e ? "+" + fmt(e) + "/min" : [
           "+16 power",
           "+16 water",
           "+1 crew",
@@ -2739,7 +2787,7 @@ canvas{display:block}
         );
       h += (m === "Rooms" ? '<div class="rooms">' : "<div>") + ((m === "Rooms" ? ids() : [focus]).map((i) => {
         let r = s.rooms[i], d = data[r.t];
-        return '<div class="row room"><div class="art" style="background:' + tints[d[1]] + '">' + d[8] + '</div><div class="info"><b>' + d[0] + "</b><small>F" + (fl(i) + 1) + " \xB7 Bay " + (bay(i) + 1) + ' \xB7 <span class="pips" role="img" aria-label="Level ' + r.l + ' of 5">' + "\u25A0".repeat(r.l) + "\u25A1".repeat(5 - r.l) + "</span></small>" + (!open(r) ? status(r, i) : "<em>" + benefit(i, r.l) + "</em>" + (r.l < 5 ? " \u2192 " + benefit(i, r.l + 1) : " \xB7 MAX")) + "</div>" + (open(r) && r.l < 5 ? btn("up " + i, "Upgrade<br>\u{1FA99} " + fmt(cost(i)), "buy") : "") + (open(r) && m === "Room" ? btn("remove " + i, "Remove room", "buy red") : "") + "</div>";
+        return '<div class="row room"><div class="art" style="background:' + tints[d[1]] + '">' + d[8] + '</div><div class="info"><b>' + d[0] + "</b><small>F" + (fl(i) + 1) + " \xB7 " + bays(i) + ' \xB7 <span class="pips" role="img" aria-label="Level ' + r.l + ' of 5">' + "\u25A0".repeat(r.l) + "\u25A1".repeat(5 - r.l) + "</span></small>" + (!open(r) ? status(r, i) : "<em>" + benefit(i, r.l) + "</em>" + (r.l < 5 ? " \u2192 " + benefit(i, r.l + 1) : " \xB7 MAX")) + "</div>" + (open(r) && r.l < 5 ? btn("up " + i, "Upgrade<br>\u{1FA99} " + fmt(cost(i)), "buy") : "") + (open(r) && m === "Room" ? btn("remove " + i, "Remove room", "buy red") : "") + "</div>";
       }).join("") || hint("No rooms here yet.")) + "</div>";
     }
     if (m === "Goals")
@@ -2754,7 +2802,7 @@ canvas{display:block}
         toggle("chat", "\u{1F4AC}", "NPC chats", "Speech bubbles", s.chat !== false),
         toggle("camera", "\u{1F3A5}", "Emergency camera", "Follow ambulance arrivals", sim.cinematic !== false),
         link("Style", "\u{1F3A8}", "Customize hospital", "Sign, colors and uniforms")
-      ) + "<h3>How to play</h3>" + row('<ul class="log"><li>Build rooms to earn coins. Add power and water under Supply.</li><li>Tap a room to upgrade or renovate it. Hold and drag to move it.</li><li>Tap a person to inspect and follow them.</li><li>Double-tap a room or pinch to zoom.</li><li>Use Manage for staff, finance and campus upgrades.</li><li>Outages slow the hospital down. Hire IT or call a vendor.</li></ul>') + link("Reset", "\u{1F5D1}\uFE0F", "New hospital", "Erase this one and start again", void 0, "danger") + hint("Pixel Hospital Tycoon 2.5 \xB7 " + (storage ? "Autosave is on" : "Saving is unavailable in this browser"));
+      ) + "<h3>How to play</h3>" + row('<ul class="log"><li>Build rooms to earn coins. Add power and water under Supply.</li><li>Tap a room to upgrade or renovate it. Hold and drag to move it.</li><li>Tap a person to inspect and follow them.</li><li>Double-tap a room or pinch to zoom.</li><li>Use Manage for staff, finance and campus upgrades.</li><li>Outages slow the hospital down. Hire IT or call a vendor.</li></ul>') + link("Reset", "\u{1F5D1}\uFE0F", "New hospital", "Erase this one and start again", void 0, "danger") + hint("Pixel Hospital Tycoon 2.6 \xB7 " + (storage ? "Autosave is on" : "Saving is unavailable in this browser"));
     if (m === "Reset") h += hint("This erases all rooms, coins and progress. It can't be undone.") + btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
@@ -2826,7 +2874,7 @@ canvas{display:block}
       if (lv() < data[i][6]) return notify("Level too low");
       if (rank() < stars(i)) return notify("Requires " + stars(i) + " stars");
       let d = data[i], [p, w, b] = supply();
-      if (!s.rooms.includes(null)) return notify("Add a floor first");
+      if (!hasSpace(wide(i))) return notify(wide(i) > 1 ? tooNarrow(wide(i)) + ". Add a floor." : "Add a floor first");
       if (s.cash < d[2]) return notify("Need more coins");
       if (p < d[4] || w < d[5])
         return notify("Supply \u2192 " + (p < d[4] ? "Generator" : "Water Station"));
@@ -2834,12 +2882,20 @@ canvas{display:block}
         pick = i;
         return show("");
       }
-      if (s.rooms[slot]) return;
+      if (owner(slot) >= 0) return;
+      let at = fit(slot, wide(i));
+      if (at < 0) {
+        slot = -1;
+        pick = i;
+        notify(tooNarrow(wide(i)));
+        return show("");
+      }
+      slot = at;
       let now2 = gameTime();
       finish(now2);
       book("Projects", d[2]);
       s.serial = (s.serial || 0) + 1;
-      let job = s.rooms[slot] = { t: i, l: 1, ticket: s.serial, ordered: now2 };
+      let job = s.rooms[slot] = { t: i, l: 1, w: wide(i), ticket: s.serial, ordered: now2 };
       assign(now2);
       notify(
         job.ticket ? "Queued #" + number(job) + " \xB7 " + d[0] : crewName(job.worker) + " started " + d[0]
@@ -3403,66 +3459,7 @@ canvas{display:block}
       R(3, 36, 57 * fraction, 4, "#71f9a0");
     }
   }
-  function room(i, x, y) {
-    let r = s.rooms[i];
-    c.save();
-    c.translate(x, y);
-    if (!r) {
-      R(0, 0, 63, 42, "#486988");
-      R(1, 1, 61, 37, pick >= 0 ? "#4caa99" : "#6286a5");
-      for (let a = 0; a < 6; a++) R(a * 11, 1, 1, 37, "#ffffff18");
-      R(0, 37, 63, 5, "#3b5677");
-      let y0 = 9 + Math.sin(t * 2 + i) * 0.7;
-      R(21, y0, 21, 21, "#264467");
-      R(22, y0 + 1, 19, 17, pick >= 0 ? "#29ca83" : "#7ba6c8");
-      R(23, y0 + 1, 17, 1, "#b6e8ff");
-      cross(27, y0 + 5, F);
-      label("0" + (bay(i) + 1), 55, 10, 7, "#d0e6ff");
-    } else if (!open(r)) {
-      site(r);
-    } else {
-      let k = r.t, col = [
-        "#69bfb6",
-        "#689fda",
-        "#73b1dc",
-        "#51b498",
-        "#9983d9",
-        "#df7477",
-        "#6997cb",
-        "#de985d",
-        "#6bbaba",
-        "#a884cd",
-        "#79a3db",
-        "#ef95b3",
-        "#e2ae52",
-        "#65aadd",
-        "#bb8756",
-        "#67b576",
-        "#a56bcc",
-        "#e67686",
-        null,
-        "#47799c",
-        "#73b48c",
-        "#94bce5",
-        "#9da5ec"
-      ][k];
-      R(0, 0, 63, 42, sim.style.wall || col);
-      R(0, 0, 63, 25, "#ffffff96");
-      R(0, 0, 63, 3, "#334d6a24");
-      R(19, 1, 24, 2, F);
-      R(0, 32, 63, 10, sim.style.tile || "#afc3d3");
-      R(0, 32, 63, 1, F);
-      for (let j = 0; j < 6; j++) R(11 * j, 33, 1, 9, "#819ab455");
-      R(4, 6, 16, 15, "#6796af");
-      R(5, 7, 14, 13, "#96d9fc");
-      R(11, 7, 1, 13, F);
-      R(5, 13, 14, 1, F);
-      R(6, 8, 2, 4, "#fff9");
-      R(3, 20, 18, 2, F);
-      R(49, 8, 11, 24, "#708fa9");
-      R(50, 9, 9, 23, "#eef5f5");
-      R(51, 11, 7, 7, "#92cddf");
-      R(51, 23, 2, 1, D);
+  function kit(k, col) {
       if ([2, 5, 8, 9, 11].includes(k)) {
         R(3, 23, 27, 7, F);
         R(4, 21, 9, 3, F);
@@ -3509,6 +3506,113 @@ canvas{display:block}
         R(8, 18, 9, 4, "#79cafa");
         R(9, 19, 4, 1, F);
       }
+  }
+  // What fills the second and third bays of a wide room.
+  function annex(k, b, col) {
+    if (k === 7) {
+      for (let j of [6, 34]) {
+        R(j, 24, 20, 2, "#fbd491");
+        R(j + 9, 26, 2, 8, "#aa6b47");
+        R(j + 4, 21, 4, 3, F);
+        R(j + 12, 21, 3, 3, red);
+        R(j - 2, 28, 5, 2, col);
+        R(j - 1, 30, 1, 4, D);
+        R(j + 17, 28, 5, 2, col);
+        R(j + 20, 30, 1, 4, D);
+      }
+      return;
+    }
+    kit(k === 10 ? 6 : k === 6 ? 10 : k, col);
+    if ([2, 5, 8, 9, 11].includes(k)) {
+      // Privacy curtain on the left, bedside cabinet and plant on the right.
+      R(-4, 3, 6, 1, D);
+      for (let j = 0; j < 3; j++) R(-4 + j * 2, 4, 2, 27, j % 2 ? "#ffffffcc" : col);
+    }
+    R(50, 23, 10, 9, "#aa6b47");
+    R(51, 24, 8, 3, "#e6a665");
+    R(51, 28, 8, 3, "#e6a665");
+    R(53, 19, 4, 4, F);
+    R(52, 14, 6, 5, "#36a06b");
+    R(54, 12, 2, 3, "#5fce8f");
+  }
+  function room(i, x, y) {
+    let r = s.rooms[i], W = 65 * span(r) - 2, want = pick >= 0 ? wide(pick) : move >= 0 ? span(s.rooms[move]) : 0;
+    if (!r && owner(i) >= 0) return;
+    let ok = want && fit(i, want, move) >= 0;
+    c.save();
+    c.translate(x, y);
+    if (!r) {
+      R(0, 0, 63, 42, "#486988");
+      R(1, 1, 61, 37, ok ? "#4caa99" : want ? "#56708a" : "#6286a5");
+      for (let a = 0; a < 6; a++) R(a * 11, 1, 1, 37, "#ffffff18");
+      R(0, 37, 63, 5, "#3b5677");
+      let y0 = 9 + Math.sin(t * 2 + i) * 0.7;
+      R(21, y0, 21, 21, "#264467");
+      R(22, y0 + 1, 19, 17, ok ? "#29ca83" : want ? "#64809b" : "#7ba6c8");
+      R(23, y0 + 1, 17, 1, "#b6e8ff");
+      cross(27, y0 + 5, F);
+      label("0" + (bay(i) + 1), 55, 10, 7, "#d0e6ff");
+    } else if (!open(r)) {
+      if (W > 63) {
+        R(0, 0, W, 42, "#425773");
+        for (let j = 0; j < W / 14; j++) R(2 + j * 14, 0, 2, 36, "#946848");
+        for (let j = 0; j < 3; j++) R(0, 3 + j * 14, W, 2, "#c88c59");
+        R(0, 34, W, 8, D);
+        c.translate(middle(i), 0);
+      }
+      site(r);
+    } else {
+      let k = r.t, col = [
+        "#69bfb6",
+        "#689fda",
+        "#73b1dc",
+        "#51b498",
+        "#9983d9",
+        "#df7477",
+        "#6997cb",
+        "#de985d",
+        "#6bbaba",
+        "#a884cd",
+        "#79a3db",
+        "#ef95b3",
+        "#e2ae52",
+        "#65aadd",
+        "#bb8756",
+        "#67b576",
+        "#a56bcc",
+        "#e67686",
+        null,
+        "#47799c",
+        "#73b48c",
+        "#94bce5",
+        "#9da5ec"
+      ][k];
+      R(0, 0, W, 42, sim.style.wall || col);
+      R(0, 0, W, 25, "#ffffff96");
+      R(0, 0, W, 3, "#334d6a24");
+      R(0, 32, W, 10, sim.style.tile || "#afc3d3");
+      R(0, 32, W, 1, F);
+      for (let j = 0; j < W / 11; j++) R(11 * j, 33, 1, 9, "#819ab455");
+      for (let b = 0; b < span(r); b++) {
+        c.save();
+        c.translate(65 * b, 0);
+        R(19, 1, 24, 2, F);
+        R(4, 6, 16, 15, "#6796af");
+        R(5, 7, 14, 13, "#96d9fc");
+        R(11, 7, 1, 13, F);
+        R(5, 13, 14, 1, F);
+        R(6, 8, 2, 4, "#fff9");
+        R(3, 20, 18, 2, F);
+        if (b) annex(k, b, col);
+        else {
+          R(49, 8, 11, 24, "#708fa9");
+          R(50, 9, 9, 23, "#eef5f5");
+          R(51, 11, 7, 7, "#92cddf");
+          R(51, 23, 2, 1, D);
+          kit(k, col);
+        }
+        c.restore();
+      }
       R(50, 0, 13, 7, "#294661");
       label("L" + r.l, 56, 6, 6);
       roomLife(i, r);
@@ -3526,6 +3630,7 @@ canvas{display:block}
       sim.staff.splice(sim.staff.map((a) => a.role).lastIndexOf(9), 1);
   }
   function relocate(i, j) {
+    if (i === j) return;
     if (sim.incident?.site === i) sim.incident.site = j;
     sim.dirt[j] = sim.dirt[i] || 0;
     delete sim.dirt[i];
@@ -3535,13 +3640,14 @@ canvas{display:block}
       if (p.goal === i) {
         p.goal = j;
         p.join = 0;
+        p.bed = null;
       }
   }
   function roomLife(i, r) {
     let k = r.t;
     if (r.reno) {
       R(0, 0, 48, 2, "#f5c24c");
-      R(0, 31, 62, 2, "#ffd678");
+      R(0, 31, 65 * span(r) - 3, 2, "#ffd678");
       R(44, 25, 4, 6, "#be784a");
       R(42, 21, 8, 5, "#309e73");
       R(44, 19, 4, 4, "#8cdd82");
@@ -3601,8 +3707,8 @@ canvas{display:block}
     r.door = clamp((r.door || 0) + (entering ? 0.12 : -0.07), 0, 1);
     if (r.door) R(49, 8, 11 * r.door, 24, "#4d7288");
     if (hour() >= 19 || hour() < 7) {
-      R(0, 0, 63, 33, "#fff2a32a");
-      R(18, 1, 26, 2, "#fff9ba");
+      R(0, 0, 65 * span(r) - 2, 33, "#fff2a32a");
+      for (let b = 0; b < span(r); b++) R(18 + 65 * b, 1, 26, 2, "#fff9ba");
     }
     if (sim.clean < 55) {
       R(4, 35, 6, 2, "#735845");
@@ -3658,7 +3764,7 @@ canvas{display:block}
         let idx = s.rooms.indexOf(r);
         if (idx >= 0)
           p.screen = [
-            origin(idx) + (p.role === 8 ? 51 : 14),
+            origin(idx) + middle(idx) + (p.role === 8 ? 51 : 14),
             ground - fl(idx) * 45 - 9
           ];
         else {
@@ -3707,12 +3813,17 @@ canvas{display:block}
         if (p.type === "ER" && !p.riding && p.step <= 1 && !(p.z % 1))
           pose = "carry";
       }
+      if (pose === "sleep") {
+        x -= 15;
+        y -= 9;
+        p.screen = [x, y];
+      }
       actor(
         x,
         y,
         p.id,
         staff,
-        p.moving ? p.dir || 1 : staff ? 1 : -1,
+        p.moving ? p.dir || 1 : staff || pose === "sleep" ? 1 : -1,
         p.moving ? 1 : 0,
         speech?.p === p && speech.end > sim.clock,
         pose,
@@ -3884,9 +3995,9 @@ canvas{display:block}
       slot = -1;
       cinema = follow = null;
       focusAt(
-        origin(i) + 32,
+        origin(i) + 32 + middle(i),
         -fl(i) * 45 - 22,
-        3.7 * world() / main.clientWidth
+        3.7 / (1 + middle(i) / 65) * world() / main.clientWidth
       );
       return;
     }
@@ -3968,7 +4079,7 @@ canvas{display:block}
     }
     if (m === "Room")
       return row(
-        "Bay " + (1 + bay(focus)) + " of 7 \xB7 " + (closed(focus) ? "Closed \xB7 Hire a " + roles[required(s.rooms[focus].t)] : open(s.rooms[focus]) ? "Open" : "Construction") + "<br>Dirt " + pct(sim.dirt[focus] || 0) + " \xB7 Equipment wear " + pct(sim.wear)
+        bays(focus) + " of 7 \xB7 " + (data[s.rooms[focus].t][1] <= 2 ? "Treats " + span(s.rooms[focus]) + " at once \xB7 " : "") + (closed(focus) ? "Closed \xB7 Hire a " + roles[required(s.rooms[focus].t)] : open(s.rooms[focus]) ? "Open" : "Construction") + "<br>Dirt " + pct(sim.dirt[focus] || 0) + " \xB7 Equipment wear " + pct(sim.wear)
       );
     return "";
   }
@@ -4194,8 +4305,9 @@ canvas{display:block}
     if (mode === "Person") portrait();
     if (ghost) {
       let gx = ghost.x / scale + pan, gy = ghost.y / scale;
-      R(gx - 32, gy - 22, 65, 45, G);
-      room(ghost.i, gx - 31, gy - 21);
+      let left = gx - 32 - ghost.n * 65;
+      R(left, gy - 22, 65 * span(s.rooms[ghost.i]), 45, G);
+      room(ghost.i, left + 1, gy - 21);
     }
     requestAnimationFrame(draw);
   }
@@ -4208,17 +4320,18 @@ canvas{display:block}
     return f < 0 || f >= s.floors || n < 0 || n >= cols() ? -1 : f * cols() + n;
   }
   function dragRoom(e) {
-    let idx = address(e);
+    let spot = address(e), idx = spot < 0 ? -1 : owner(spot);
     if (idx < 0 || !open(s.rooms[idx]) || pick >= 0 || move >= 0) return;
     holdTimer = setTimeout(() => {
       if (drag) {
         ghost = {
           i: idx,
+          n: spot - idx,
           x: e.clientX - main.getBoundingClientRect().left,
           y: e.clientY
         };
         sound(780);
-        notify("Drop on an empty bay");
+        notify(span(s.rooms[idx]) > 1 ? "Drop on " + span(s.rooms[idx]) + " empty bays" : "Drop on an empty bay");
       }
     }, 420);
   }
@@ -4297,8 +4410,11 @@ canvas{display:block}
     drag = null;
     if (ghost) {
       let j = address(e);
-      if (j >= 0 && !s.rooms[j]) {
-        relocate(ghost.i, j);
+      let w = span(s.rooms[ghost.i]), o = j < 0 ? -1 : owner(j);
+      // Prefer the spot under the held part of the room, then any run touching the finger.
+      let to = j < 0 || o >= 0 && o !== ghost.i ? -1 : bay(j) >= ghost.n && free(j - ghost.n, w, ghost.i) ? j - ghost.n : fit(j, w, ghost.i);
+      if (to >= 0 && to !== ghost.i) {
+        relocate(ghost.i, to);
         save();
         notify("Room relocated");
       } else notify("Move canceled");
@@ -4314,18 +4430,20 @@ canvas{display:block}
       return show("Floor");
     }
     if (f < 0 || f >= s.floors || n < 0 || n >= cols()) return;
-    let i = f * cols() + n;
+    let i = f * cols() + n, own = owner(i);
+    if (own >= 0) i = own;
     sound();
     if (move >= 0) {
-      if (s.rooms[i]) return notify("Choose an empty bay");
-      relocate(move, i);
+      let w = span(s.rooms[move]), to = own >= 0 && own !== move ? -1 : fit(f * cols() + n, w, move);
+      if (to < 0) return notify(tooNarrow(w));
+      relocate(move, to);
       move = -1;
       save();
       hud();
       return;
     }
     if (s.rooms[i]) {
-      if (pick >= 0) return notify("Choose an empty bay");
+      if (pick >= 0) return notify(tooNarrow(wide(pick)));
       focus = i;
       return delayTap(i);
     }
