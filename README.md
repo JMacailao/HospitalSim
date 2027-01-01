@@ -1,4 +1,4 @@
-# Pixel Hospital Tycoon 3.8
+# Pixel Hospital Tycoon 3.9
 
 Open index.html in a browser. The game is self-contained and stores each mode in local browser storage. Use the same browser and address to resume a save.
 
@@ -9,6 +9,11 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 - Tap an empty blue-gray slot to build. Green boxes preview the footprint. Each floor has seven compact slots. A patient ward occupies three adjacent slots with a shared entrance and three beds. Two-slot departments earn 1.5× and three-slot departments earn 2× their base income. Smaller matching rooms can also be merged.
 - Under Supply, build a Generator, Water Station or Crew Office. When builders are busy, new projects wait in order. Tap the stairs to add a lift. Choose Floor → View stairs & elevator for a close-up.
 - Build a Marketing Office under Service to attract more patients. Each level adds 20% more arrivals. Add clinics and beds to keep up.
+- Customize your own character under Settings, or tap the Boss walking around the hospital. Staff and patients call you Boss.
+- Claim a daily bonus and three missions under Goals. There are 36 goals and 50 levels.
+- Patients have illnesses. Treating them in the right rooms pays more. Build shows which rooms they ask for.
+- Run ad campaigns from a Marketing Office. Upgrade elevator speed and capacity under Floor.
+- Switch the menus between English and Tagalog, or turn music off, under Settings. The game can be installed and played offline.
 - Growth mode automatically staffs new rooms, services equipment, restocks medicine, collects insurance and resolves IT issues. Turn off auto management in Settings for manual control.
 - Each IT Department seats two specialists. Add a Shared Office under Service for two additional desks. Assign specialists to tickets under IT.
 - Tap a character to inspect or follow them. Drag to pan, pinch to zoom, or use Fit all.
