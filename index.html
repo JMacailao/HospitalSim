@@ -1770,6 +1770,8 @@ canvas{display:block}
   var sizes = { 2: 3, 4: 2, 5: 2, 6: 2, 7: 2, 8: 2, 9: 3, 10: 2, 11: 3, 17: 2 };
   var wide = (k) => sizes[k] || 1;
   var span = (r) => r?.w || 1;
+  // Income multiplier by width: 1 bay x1, 2 bays x1.5, 3 bays x2.
+  var bonus = (w) => (w + 1) / 2;
   var middle = (i) => (span(s.rooms[i]) - 1) * 32.5;
   var bays = (i) => "Bay " + (bay(i) + 1) + (span(s.rooms[i]) > 1 ? "\u2013" + (bay(i) + span(s.rooms[i])) : "");
   function owner(i) {
@@ -2338,7 +2340,7 @@ canvas{display:block}
       );
     }
     if (m === "Room" && open(s.rooms[focus]))
-      h += (s.rooms[focus].reno ? "" : offer("reno", "\u2728", "Renovate", "+20% income", 400, 3)) + (span(s.rooms[focus]) < wide(s.rooms[focus].t) ? link("widen", "\u{1F4D0}", "Expand to " + wide(s.rooms[focus].t) + " bays", fit(focus, wide(s.rooms[focus].t), focus) < 0 ? "Clear the bays next to it first" : "Free \xB7 Treats more patients at once") : "") + link("move", "\u2194\uFE0F", "Move room", span(s.rooms[focus]) > 1 ? "Pick " + span(s.rooms[focus]) + " free bays on the map" : "Pick a free bay on the map") + (s.rooms[focus].t === 19 ? link("IT", "\u{1F4BB}", "IT help desk") : "");
+      h += (s.rooms[focus].reno ? "" : offer("reno", "\u2728", "Renovate", "+20% income", 400, 3)) + (span(s.rooms[focus]) < wide(s.rooms[focus].t) ? link("widen", "\u{1F4D0}", "Expand to " + wide(s.rooms[focus].t) + " bays", fit(focus, wide(s.rooms[focus].t), focus) < 0 ? "Clear the bays next to it first" : "Free \xB7 More income and patients at once") : "") + link("move", "\u2194\uFE0F", "Move room", span(s.rooms[focus]) > 1 ? "Pick " + span(s.rooms[focus]) + " free bays on the map" : "Pick a free bay on the map") + (s.rooms[focus].t === 19 ? link("IT", "\u{1F4BB}", "IT help desk") : "");
     return h;
   }
   function handle(a, i) {
@@ -2642,7 +2644,7 @@ canvas{display:block}
     let j = i - bay(i), m = r.reno ? 1.2 : 1;
     for (let a of s.rooms.slice(j, j + cols()))
       if (open(a)) m += a.l * (a.t === 15 ? 0.15 : a.t === 16 ? 0.25 : 0);
-    return Math.round(data[r.t][3] * 1.42 ** ((l || r.l) - 1) * m);
+    return Math.round(data[r.t][3] * bonus(span(r)) * 1.42 ** ((l || r.l) - 1) * m);
   }
   var rate = () => speedFactor() * (issue(1) && !sim.incident.paper ? 0.45 : issue(0) ? 0.75 : 1) * s.rooms.reduce((a, r, i) => a + earn(i), 0);
   var cost = (i) => Math.round(data[s.rooms[i].t][2] * 0.35 * 1.65 ** (s.rooms[i].l - 1));
@@ -2764,7 +2766,7 @@ canvas{display:block}
     if (m === "Build") buildState = buildKey();
     if (m === "Build")
       h += '<div class="grid">' + data.map(
-        ([name, k, v, e, p, w, l, sec, ic], i) => i === 18 || cat && k !== cat ? "" : '<div class="card' + (lv() < l || rank() < stars(i) ? " locked" : "") + '"><div class="art" style="background:' + tints[k] + '">' + ic + (wide(i) > 1 ? '<i class="size">' + wide(i) + " bays</i>" : "") + "</div>" + name + "<br><em>" + (e ? "+" + fmt(e) + "/min" : [
+        ([name, k, v, e, p, w, l, sec, ic], i) => i === 18 || cat && k !== cat ? "" : '<div class="card' + (lv() < l || rank() < stars(i) ? " locked" : "") + '"><div class="art" style="background:' + tints[k] + '">' + ic + (wide(i) > 1 ? '<i class="size">' + wide(i) + " bays</i>" : "") + "</div>" + name + "<br><em>" + (e ? "+" + fmt(e * bonus(wide(i))) + "/min" : [
           "+16 power",
           "+16 water",
           "+1 crew",
@@ -2802,7 +2804,7 @@ canvas{display:block}
         toggle("chat", "\u{1F4AC}", "NPC chats", "Speech bubbles", s.chat !== false),
         toggle("camera", "\u{1F3A5}", "Emergency camera", "Follow ambulance arrivals", sim.cinematic !== false),
         link("Style", "\u{1F3A8}", "Customize hospital", "Sign, colors and uniforms")
-      ) + "<h3>How to play</h3>" + row('<ul class="log"><li>Build rooms to earn coins. Add power and water under Supply.</li><li>Tap a room to upgrade or renovate it. Hold and drag to move it.</li><li>Tap a person to inspect and follow them.</li><li>Double-tap a room or pinch to zoom.</li><li>Use Manage for staff, finance and campus upgrades.</li><li>Outages slow the hospital down. Hire IT or call a vendor.</li></ul>') + link("Reset", "\u{1F5D1}\uFE0F", "New hospital", "Erase this one and start again", void 0, "danger") + hint("Pixel Hospital Tycoon 2.6 \xB7 " + (storage ? "Autosave is on" : "Saving is unavailable in this browser"));
+      ) + "<h3>How to play</h3>" + row('<ul class="log"><li>Build rooms to earn coins. Add power and water under Supply.</li><li>Tap a room to upgrade or renovate it. Hold and drag to move it.</li><li>Tap a person to inspect and follow them.</li><li>Double-tap a room or pinch to zoom.</li><li>Use Manage for staff, finance and campus upgrades.</li><li>Outages slow the hospital down. Hire IT or call a vendor.</li></ul>') + link("Reset", "\u{1F5D1}\uFE0F", "New hospital", "Erase this one and start again", void 0, "danger") + hint("Pixel Hospital Tycoon 2.7 \xB7 " + (storage ? "Autosave is on" : "Saving is unavailable in this browser"));
     if (m === "Reset") h += hint("This erases all rooms, coins and progress. It can't be undone.") + btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
