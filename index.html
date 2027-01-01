@@ -2971,7 +2971,7 @@ button.blue,
   function journey(p, dt) {
     needs(p, dt);
     if (!p.inside) {
-      if (walk(p, p.type === "ER" ? 110 : 69, dt)) p.inside = true;
+      if (walk(p, p.type === "ER" ? 170 : 129, dt)) p.inside = true;
       return;
     }
     if (p.leaving) {
@@ -2989,7 +2989,7 @@ button.blue,
     let f = p.goal < 0 ? 0 : fl(p.goal);
     if (!travelCampus(p, p.goal, dt)) return;
     if (p.step === 4) {
-      if (walk(p, 69, dt)) p.leaving = true;
+      if (walk(p, 129, dt)) p.leaving = true;
       return;
     }
     let r = s.rooms[p.goal], k = r.t, queue = sim.visitors.filter((q) => q.goal === p.goal && q.join).sort((a, b) => a.join - b.join || a.id - b.id);
@@ -3335,7 +3335,7 @@ button.blue,
     }
     show(mode, true);
   }
-  var base = 64;
+  var base = 124;
   var isIT = (k) => k === 0 || k === 1 || k >= 10;
   var origin = (i) => levelOf(i).x + base + bay(i) * 65;
   var locationOf = (i) => i < 0 || !s.rooms[i] ? "Entrance" : data[s.rooms[i].t][0] + " \xB7 " + levelLabel(i) + " / " + (bay(i) + 1);
@@ -3401,9 +3401,13 @@ button.blue,
       }
       return false;
     }
-    if (!walk(p, (p.wing || 0) + 22, dt)) return false;
+    if (Number.isInteger(p.z) && !walk(p, (p.wing || 0) + stairX(p.z), dt))
+      return false;
+    const startX = stairX(p.z);
     let d = f - p.z;
     p.z += Math.sign(d) * Math.min(Math.abs(d), dt * 0.46);
+    p.x = (p.wing || 0) + stairX(p.z);
+    p.dir = Math.sign(stairX(p.z) - startX) || p.dir;
     p.moving = true;
     if (d > 0) {
       p.energy = clamp(p.energy - dt * 11);
@@ -3459,7 +3463,7 @@ button.blue,
   function staffStep(dt) {
     let used = /* @__PURE__ */ new Set(), allocation = planDesks().assigned;
     for (let a of sim.staff) {
-      a.x ?? (a.x = 69);
+      a.x ?? (a.x = 129);
       a.z ?? (a.z = 0);
       a.happy ?? (a.happy = 92);
       a.patience ?? (a.patience = 100);
@@ -3531,7 +3535,7 @@ button.blue,
       a.leavingShift = false;
       if (job === "Repair" && !open(s.rooms[i])) continue;
       let home = allocation.get(a);
-      let x = job === "Restore power" ? 48 : job === "On duty" && i >= 0 && home?.i === i ? origin(i) + home.x : i < 0 ? n === 6 ? job === "Guide arrivals" ? 81 : 140 + Math.sin(sim.clock * 0.5) * 22 : 162 + a.id % 6 * 16 : origin(i) + (job === "Repair" ? 9 : job === "Cleaning" ? 18 : 19);
+      let x = job === "Restore power" ? 104 : job === "On duty" && i >= 0 && home?.i === i ? origin(i) + home.x : i < 0 ? n === 6 ? job === "Guide arrivals" ? 141 : 140 + Math.sin(sim.clock * 0.5) * 22 : 162 + a.id % 6 * 16 : origin(i) + (job === "Repair" ? 9 : job === "Cleaning" ? 18 : 19);
       if (!travelCampus(a, i, dt) || !walk(a, x, dt)) {
         a.workAt = -1;
         continue;
@@ -3970,7 +3974,7 @@ button.blue,
   function visitSite(i) {
     let z = sim.layout[i].z, x = sim.layout[i].x;
     follow = cinema = null;
-    zoom = clamp(world() / 528, 1, 3);
+    zoom = clamp(world() / 588, 1, 3);
     pan = x;
     resize();
     aim = cam = clamp(-0.15 * H + 45 * z + 22, bottom(), maxCam());
@@ -4290,7 +4294,7 @@ button.blue,
     p.wing ?? (p.wing = 0);
     if (target2 !== p.wing) {
       if (!floorTravel(p, 1, dt)) return false;
-      if (!walk(p, target2 ? wingX + 24 : 500, dt)) return false;
+      if (!walk(p, target2 ? wingX + 24 : 560, dt)) return false;
       p.wing = target2;
     }
     return floorTravel(p, i < 0 ? 0 : fl(i), dt);
@@ -4445,9 +4449,10 @@ button.blue,
         "Install elevator \xB7 " + icon("coin", 20) + " 2.50K \xB7 10s",
         "buy"
       )) + "</div>";
-    if (m === "Floor") h += hub(m);
+    if (m === "Floor")
+      h += btn("shaftView", "View stairs & elevator", "buy blue") + hub(m);
     if (m === "Settings")
-      h += '<div class="row">Pixel Hospital Tycoon \xB7 3.1<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 10 ? "MAX" : s.xp % 30 + "/30 XP") + "<br>" + (storage ? "Autosave enabled" : "Storage unavailable") + "</div><p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Double-tap a room to zoom. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
+      h += '<div class="row">Pixel Hospital Tycoon \xB7 3.2<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 10 ? "MAX" : s.xp % 30 + "/30 XP") + "<br>" + (storage ? "Autosave enabled" : "Storage unavailable") + "</div><p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Double-tap a room to zoom. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
     if (m === "Reset") h += btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
@@ -4470,6 +4475,21 @@ button.blue,
     panel.scrollTop = keep ? scroll : 0;
   }
   function act(a, i) {
+    if (a === "shaftView") {
+      follow = cinema = null;
+      pan = 0;
+      zoom = clamp(
+        Math.min(
+          world() / 155,
+          world() * main.clientHeight / (main.clientWidth * 275)
+        ),
+        1,
+        10
+      );
+      resize();
+      aim = cam = Math.max(bottom(), -H * 0.14);
+      return show("");
+    }
     if (a === "detail") {
       focus = i;
       return show("Room");
@@ -4999,40 +5019,136 @@ button.blue,
     }
     c.restore();
   }
-  function shaft(f, y) {
-    R(10, y + 1, 24, 43, "#395471");
-    for (let j = 0; j < 14; j++) {
-      let x = j < 7 ? 12 + j * 2.5 : 27 - (j - 7) * 2.5, sy = y + 42 - j * 3.2;
-      R(x, sy, 6, 3, "#7d99b0");
-      R(x, sy, 6, 1.4, "#edf7ff");
+  function stairX(z) {
+    const f = Math.floor(z), part = z - f;
+    return f % 2 ? 18 + 60 * part : 78 - 60 * part;
+  }
+  function shaft(f, y, east) {
+    const below = f < 0, top = f === (east ? sim.east : s.floors) - 1;
+    const rail = below ? "#ecf6ff" : "#f9ecd2", edge = below ? "#adc0da" : "#c4b99f", shade = below ? "#71839e" : "#897f74";
+    R(9, y, 76, 45, below ? "#53647e" : "#525c65");
+    for (let n = 0; n < 6; n++) {
+      R(10, y + 4 + n * 7, 74, 1, "#10233c32");
+      R(10, y + 5 + n * 7, 74, 1, "#ffffff0a");
     }
-    R(10, y + 1, 14, 8, D);
-    label("F" + (f + 1), 17, y + 7, 6, "#bfffee");
-    R(36, y + 1, 26, 44, D);
-    if (!s.lift) {
-      R(38, y + 4, 22, 37, "#53758e");
-      for (let j = 0; j < 4; j++) R(40, y + 7 + j * 8, 18, 1, "#88a7be");
-      R(39, y + 13, 20, 17, D);
-      label(s.liftJob ? "..." : "\u2195", 49, y + 23, 11, "#ffce5b");
-      label("LIFT", 49, y + 36, 6);
+    R(9, y, 76, 4, "#14223744");
+    if (top) {
+      const x = stairX(f) === 18 ? 18 : 58;
+      for (let n = 0; n < 8; n++) R(x + 1, y + 3 + n * 3, 8, 1, edge);
+      for (let a of [x, x + 8]) {
+        R(a, y + 1, 2, 27, shade);
+        R(a, y + 1, 1, 26, rail);
+      }
+      for (let a = 0; a < 4; a++) R(x + 1 + a * 7, y + 27, 2, 15, edge);
+      R(x - 2, y + 27, 28, 2, rail);
+      R(x - 2, y + 29, 28, 1, shade);
     } else {
-      R(38, y, 1, 45, "#8daaba");
-      R(59, y, 1, 45, "#8daaba");
-      R(39, y + 2, 19, 2, sim.car?.goal > f ? "#5efca2" : "#ffbb73");
+      const direction = f % 2 ? 1 : -1, at = stairX(f);
+      for (let n = 0; n < 15; n++) {
+        let x = at + 4 * n * direction - (direction < 0 ? 4 : 0), v = y + 40 - n * 3;
+        R(x, v - 1, 4, 7, "#27334670");
+        R(x, v, 4, 5, shade);
+        R(x, v, 4, 2, edge);
+        R(x, v, 4, 1, rail);
+        if (n % 3 === 0) R(x + 1, v - 11, 1.7, 11, edge);
+        if (v >= y + 12) {
+          R(x, v - 11, 4, 2, edge);
+          R(x + (direction < 0 ? 3 : 0), v - 10, 1, 3, edge);
+          R(x, v - 11, 4, 1, rail);
+        }
+      }
+      let end = at + (direction < 0 ? 1 : -7);
+      R(end, y + 40, 7, 2, rail);
+      R(end, y + 29, 7, 2, rail);
+      R(end + (direction < 0 ? 5 : 0), y + 27, 2, 14, edge);
+    }
+    R(8, y + 2, 13, 10, "#263046");
+    R(8, y + 1, 12, 10, below ? "#dddfea" : "#edd5a5");
+    R(9, y + 1, 10, 1, rail);
+    label(below ? "B" + -f : String(f + 1), 14, y + 9, 7, "#192639");
+    R(6, y + 41, 118, 4, below ? "#778399" : "#827d80");
+    R(6, y + 41, 118, 1, "#c0bdbe");
+    drawRails(104, y, f, east);
+  }
+  function drawRails(x, y, f, east) {
+    R(x - 19, y, 38, 45, "#253045");
+    R(x - 17, y, 34, 45, "#303746");
+    for (let offset of [-13, 12]) {
+      R(x + offset, y, 2, 45, "#505c6c");
+      for (let v of [9, 30]) R(x + offset - 2, y + v, 6, 1, "#687486");
+    }
+    for (let dx of [-4, -2, 1, 3]) R(x + dx, y, 1, 45, "#535b6a");
+    R(x - 6, y + 4, 12, 5, "#222a39");
+    for (let dx of [-4, 2]) {
+      let up = dx < 0, col = up ? "#85dd88" : "#ffbb56";
+      R(x + dx, y + (up ? 6 : 5), 3, 1, col);
+      R(x + dx + 1, y + 5, 1, 2, col);
+    }
+    if (!s.lift) {
+      if (f === (east ? 0 : -sim.deep)) {
+        R(x - 7, y + 21, 14, 5, "#43d857");
+        R(x - 2, y + 16, 5, 15, "#43d857");
+      }
+      if (f === 0) {
+        R(x - 11, y + 33, 22, 8, "#19253c");
+        label(s.liftJob ? "..." : "LIFT", x, y + 39, 6, "#ffdd87");
+      }
+    }
+    R(x - 19, y + 41, 38, 4, "#777e8b");
+    R(x - 19, y + 41, 38, 1, "#b7bdcd");
+  }
+  function elevatorCars(front) {
+    if (!s.lift) return;
+    for (let [car, x] of [
+      [sim.car, 104],
+      [sim.second, 603],
+      [sim.eastCar, wingX + 104]
+    ]) {
+      if (!car) continue;
+      let y = ground - 4 - 45 * car.z;
+      if (y < 0 || y > H + 41) continue;
+      if (!front) {
+        R(x - 4, y - 36, 8, 5, "#8a9092");
+        R(x - 18, y - 32, 36, 33, "#666e76");
+        R(x - 17, y - 31, 34, 30, "#c6bfad");
+        R(x - 15, y - 29, 30, 28, "#5d7787");
+        R(x - 14, y - 28, 28, 26, "#93b2bb");
+        R(x - 13, y - 28, 26, 2, "#fff6cf");
+        R(x - 14, y - 8, 28, 6, "#567282");
+        R(x - 18, y - 32, 36, 2, "#efe4cd");
+        R(x - 18, y - 1, 36, 2, "#a5a4a3");
+        R(x + 16, y - 20, 1, 2, "#4ce798");
+        R(x + 16, y - 17, 1, 2, "#ffbd57");
+      } else {
+        let w = Math.round(
+          15 * clamp(Math.max((car.stop - 0.88) / 0.22, 1 - car.stop / 0.24), 0, 1)
+        );
+        if (!w) continue;
+        for (let sign of [-1, 1]) {
+          let a = sign < 0 ? x - 15 : x + 15 - w;
+          R(a, y - 29, w, 28, "#959b99");
+          if (w < 2) continue;
+          R(a + (sign > 0 ? 1 : 0), y - 28, w - 1, 26, "#d9d8c9");
+          R(a + (sign > 0 ? 1 : 0), y - 26, w - 1, 22, "#c1cec4");
+          for (let j = 0; j < Math.min(6, w - 2); j++)
+            R(sign < 0 ? a + 1 + j : a + w - 2 - j, y - 24 + j, 1, 2, "#f5f0d9");
+          R(a, y - 4, w, 1, "#adafa6");
+        }
+      }
     }
   }
   function entrance() {
     for (let [x, str] of [
-      [70, "MAIN"],
-      [119, "ER"]
+      [130, "MAIN"],
+      [179, "ER"]
     ]) {
       R(x - 18, ground - 3, 36, 5, str === "ER" ? red : G);
       label(str, x, ground + 2, 5);
       R(x - 16, ground + 2, 2, 9, D);
       R(x + 14, ground + 2, 2, 9, D);
     }
-    for (let j = 0; j < 6; j++) R(66 + j * 6, ground + 17, 3, 23, "#e0e2d5a8");
-    for (let x of [4, world() - 7, 155, 368, 425]) {
+    for (let j = 0; j < 6; j++) R(126 + j * 6, ground + 17, 3, 23, "#e0e2d5a8");
+    for (let x of [4, world() - 7, 215, 368, 425]) {
       tree(x, ground + 8);
     }
     for (let x of [198, 311, 458]) {
@@ -5164,13 +5280,10 @@ button.blue,
       R(0, 0, 63, 42, D);
       label("RESERVED", 31, 23, 8, "#ffd26c");
     } else if (!r) {
-      R(0, 0, 63, 42, "#486988");
-      R(1, 1, 61, 37, pick >= 0 ? "#4caa99" : "#6286a5");
-      for (let a = 0; a < 6; a++) R(a * 11, 1, 1, 37, "#ffffff18");
-      R(0, 37, 63, 5, "#3b5677");
-      R(2, 2, 59, 34, "#425f7f50");
-      for (let v of [5, 31]) for (let u of [5, 54]) R(u, v, 4, 1, "#b2d8e9");
-      label("0" + (bay(i) + 1), 31, 24, 10, pick >= 0 ? "#fffbd3" : "#c8e2ef");
+      const width = pick >= 0 ? roomWidth(pick) : move >= 0 ? s.rooms[move]?.w || 1 : 0;
+      const valid = width && fitSlots(i, width, move) >= 0;
+      R(-1, -2, 65, 43, "#405366");
+      R(0, 0, 63, 41, valid ? "#507b7d" : "#4a5d70");
     } else if (r.end || r.ticket) {
       site(r);
     } else {
@@ -5311,7 +5424,7 @@ button.blue,
     c.restore();
   }
   function world() {
-    return sim.east ? 1184 : sim.land ? 700 : sim.second ? 560 : 528;
+    return sim.east ? 1244 : sim.land ? 720 : sim.second ? 628 : 588;
   }
   function syncCrew() {
     let total = supply()[2] + active().length;
@@ -5453,13 +5566,17 @@ button.blue,
     }
   }
   function transit() {
-    const people = [...sim.staff, ...sim.visitors], car = sim.car;
-    if (s.lift && car) {
-      let y = ground - 3 - 45 * car.z;
-      R(37, y - 29, 24, 30, D);
-      R(39, y - 27, 20, 26, "#a2d2e8");
-    }
-    for (let p of people) {
+    const people = [...sim.staff, ...sim.visitors];
+    elevatorCars(false);
+    for (let p of [
+      ...people.filter((p2) => p2.riding),
+      null,
+      ...people.filter((p2) => !p2.riding)
+    ]) {
+      if (!p) {
+        elevatorCars(true);
+        continue;
+      }
       let staff = p.role != null;
       if (staff && p.role >= 8) {
         let r = p.role === 8 ? active()[0] : active().find(
@@ -5491,11 +5608,12 @@ button.blue,
       if (p.x == null) continue;
       let x = p.x, y = ground - 4 - 45 * p.z;
       if (!staff && (!p.inside || p.leaving)) y = ground + 10;
-      if (staff && p.role === 6) y += 8;
-      if (staff && p.job === "Cleaning") y += 3;
+      if (staff && !p.riding && Number.isInteger(p.z) && p.role === 6) y += 8;
+      if (staff && !p.riding && Number.isInteger(p.z) && p.job === "Cleaning")
+        y += 3;
       if (p.riding)
         x = liftX(p) - 6 + people.filter((v) => v.riding && v.bank === p.bank).indexOf(p) * 6;
-      else if (p.z % 1) x = (p.wing || 0) + 22 - 8 * Math.cos(p.z * 2 * Math.PI);
+      else if (p.z % 1) x = (p.wing || 0) + stairX(p.z);
       p.screen = [x, y];
       if (y < 0 || y > H + 25 || x < pan - 20 || x > pan + world() / zoom + 20)
         continue;
@@ -5551,17 +5669,6 @@ button.blue,
       if (follow === p || inspect === p && mode === "Person") {
         R(x - 3, y - 26, 6, 2, "#ffdd4d");
         R(x - 1, y - 24, 2, 2, "#ffdd4d");
-      }
-    }
-    if (s.lift && car) {
-      let y = ground - 3 - 45 * car.z, w = 10 * (car.stop <= 0 ? 1 : clamp(
-        Math.max((car.stop - 0.87) / 0.23, 1 - car.stop / 0.25),
-        0,
-        1
-      ));
-      for (let x of [39, 59 - w]) {
-        R(x, y - 27, w, 26, "#819fb9");
-        R(x, y - 23, w, 9, "#c1dae8aa");
       }
     }
   }
@@ -5635,7 +5742,7 @@ button.blue,
   }
   function focusAt(x, y, z) {
     let min = main.clientHeight < 640 ? 0.55 : 0.53;
-    if (z != null) zoom = clamp(z, 1, 4.5);
+    if (z != null) zoom = clamp(z, 1, 10);
     scale = main.clientWidth / world() * zoom;
     H = main.clientHeight / scale;
     pan = clamp(
@@ -5891,50 +5998,39 @@ button.blue,
     return k < 0 || n < 0 || n >= 7 ? -1 : k * 7 + n;
   }
   function liftX(p) {
-    return p.bank === 2 ? wingX + 48 : p.bank === 1 ? 540 : 48;
+    return p.bank === 2 ? wingX + 104 : p.bank === 1 ? 603 : 104;
   }
   function carFor(p) {
     return p.bank === 2 ? sim.eastCar : p.bank === 1 ? sim.second : sim.car;
   }
   function drawCampus() {
     if (sim.land && !sim.east) {
-      R(565, ground - 38, 95, 38, "#52755f");
-      label("EAST SITE", 612, ground - 16, 10);
+      R(630, ground - 38, 80, 38, "#52755f");
+      label("EAST SITE", 670, ground - 16, 10);
     }
     if (sim.east) {
       let y = ground - 90;
-      R(516, y + 8, 158, 37, D);
-      R(518, y + 11, 155, 30, "#9fd9ed");
-      for (let x = 518; x < 674; x += 14) {
+      R(576, y + 8, 98, 37, D);
+      R(578, y + 11, 95, 30, "#9fd9ed");
+      for (let x = 578; x < 674; x += 14) {
         R(x, y + 11, 2, 30, "#477bac");
         R(x + 3, y + 12, 3, 23, "#c4ecfa");
       }
-      R(535, y, 103, 13, D);
-      label("SKYBRIDGE", 587, y + 10, 10);
-      R(wingX + 6, ground - 45 * sim.east - 5, 516, 5, D);
+      R(579, y - 4, 84, 13, D);
+      label("SKYBRIDGE", 621, y + 6, 9);
+      R(wingX + 6, ground - 45 * sim.east - 5, 576, 5, D);
       R(wingX + 178, ground - 45 * sim.east - 23, 120, 18, G);
       label("EAST TOWER", wingX + 238, ground - 45 * sim.east - 10, 13);
     }
     sim.layout.forEach(({ x, z }, j) => {
       let y = ground - 45 * (z + 1);
-      if (y > H || y < -50 || x > pan + world() / zoom || x + 555 < pan) return;
+      if (y > H || y < -50 || x > pan + world() / zoom || x + 626 < pan) return;
       c.save();
       c.translate(x, 0);
-      R(8, y, 512, 45, sim.style.frame);
-      R(9, y + 1, 510, 1, "#94b4c7");
-      shaft(z, y);
-      if (z < 0) {
-        R(10, y, 19, 9, D);
-        label("B" + -z, 20, y + 7, 6);
-      }
-      if (s.lift) {
-        for (let xx of [41, 55]) R(xx, y, 1, 45, "#7094b8");
-      }
-      if (!x && sim.second) {
-        R(526, y, 28, 45, D);
-        R(529, y, 1, 45, F);
-        R(550, y, 1, 45, F);
-      }
+      R(8, y, 572, 45, sim.style.frame);
+      R(9, y + 1, 570, 1, "#94b4c7");
+      shaft(z, y, !!x);
+      if (!x && sim.second) drawRails(603, y, z, false);
       for (let n = 0; n < 7; n++) {
         let i = j * 7 + n, r = s.rooms[i], u = base + 65 * n;
         room(i, u, y + 2);
@@ -5950,29 +6046,21 @@ button.blue,
           R(u + 18, y + 26, 7, 3, "#ffd85b");
         }
         if (r?.parent != null || r?.span) {
-          R(u - 1, y + 36, 65, 8, "#168a84");
+          R(u - 1, y + 33, 65, 8, "#168a84");
           label(
             r.parent != null ? "EXTENSION" : "UNIT \xD7" + r.span,
             u + 31,
-            y + 42,
+            y + 39,
             6
           );
           if (r.parent != null) R(u - 2, y + 7, 3, 29, "#abe1e4");
         }
         if (open(r)) furniture(r, u, y);
       }
+      R(6, y + 41, 576, 4, "#7c7f93");
+      R(6, y + 41, 576, 1, "#9aa0b2");
       c.restore();
     });
-    for (let [car, x] of [
-      [sim.second, 540],
-      [sim.eastCar, wingX + 48]
-    ]) {
-      if (!car) continue;
-      let y = ground - 4 - car.z * 45;
-      R(x - 11, y - 27, 22, 27, "#446481");
-      R(x - 9, y - 25, 18, 23, "#c9ebf0");
-      R(x - 1, y - 25, 2, 23, "#6a9aaa");
-    }
   }
   function furniture(r, x, y) {
     if (r.age >= 600 && !free()) {
@@ -6217,6 +6305,12 @@ button.blue,
     skyline();
     R(0, ground - 5, world(), 8, "#71b87c");
     c.save();
+    if (sim.deep) {
+      R(0, ground, world(), sim.deep * 45, "#635750");
+      for (let n = 0; n < sim.deep; n++)
+        for (let j = 0; j < world(); j += 21)
+          R(j, ground + n * 45 + 10 + j * 7 % 26, 8, 2, "#524843");
+    }
     c.translate(0, 45 * sim.deep);
     R(0, ground, world(), 14, "#c6d5de");
     R(0, ground + 13, world(), 32, "#526581");
@@ -6249,12 +6343,12 @@ button.blue,
         "#ffe389"
       );
       if (job.end) {
-        worker(52, roof - 6, false, job.worker);
+        worker(104, roof - 6, false, job.worker);
         if (active()[0] === job) worker(199, roof - 6, true, 0);
       }
     }
-    R(6, roof - 5, 516, 6, sim.style.frame);
-    R(7, roof - 6, 514, 2, F);
+    R(6, roof - 5, 576, 6, sim.style.frame);
+    R(7, roof - 6, 574, 2, F);
     R(18, roof - 16, 26, 10, "#7692a8");
     R(17, roof - 17, 28, 2, F);
     for (let n = 0; n < 5; n++) R(20 + 5 * n, roof - 13, 2, 6, "#46617c");
@@ -6284,6 +6378,12 @@ button.blue,
     c.restore();
     if (sim.deep) {
       c.save();
+      if (sim.deep) {
+        R(0, ground, world(), sim.deep * 45, "#635750");
+        for (let n = 0; n < sim.deep; n++)
+          for (let j = 0; j < world(); j += 21)
+            R(j, ground + n * 45 + 10 + j * 7 % 26, 8, 2, "#524843");
+      }
       c.translate(0, 45 * sim.deep);
     }
     if (!sim.deep) entrance();
@@ -6452,7 +6552,7 @@ button.blue,
     let x = pan + (e.clientX - main.getBoundingClientRect().left) / scale, y = e.clientY / scale, f = Math.floor((ground - y) / 45), n = Math.floor((x - base) / 65);
     if (mode || hiddenUI) return;
     if (move < 0 && pick < 0 && tapPerson(x, y)) return;
-    if (x >= 8 && x < base || sim.second && x >= 526 && x < 554 || sim.east && x > wingX && x < wingX + base) {
+    if (x >= 8 && x < base || sim.second && x >= 584 && x < 622 || sim.east && x > wingX && x < wingX + base) {
       slot = pick = -1;
       return show("Floor");
     }
