@@ -8,6 +8,7 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 - Drag a room preview or tap a new location. Check the numbered boxes and tap Build to pay. Red means the room overlaps an occupied slot.
 - Tap an empty blue-gray slot to build. Green boxes preview the footprint. Each floor has seven compact slots. A patient ward occupies three adjacent slots with a shared entrance and three beds. Two-slot departments earn 1.5× and three-slot departments earn 2× their base income. Smaller matching rooms can also be merged.
 - Under Supply, build a Generator, Water Station or Crew Office. When builders are busy, new projects wait in order. Tap the stairs to add a lift. Choose Floor → View stairs & elevator for a close-up.
+- Build a Marketing Office under Service to attract more patients. Each level adds 20% more arrivals. Add clinics and beds to keep up.
 - Growth mode automatically staffs new rooms, services equipment, restocks medicine, collects insurance and resolves IT issues. Turn off auto management in Settings for manual control.
 - Each IT Department seats two specialists. Add a Shared Office under Service for two additional desks. Assign specialists to tickets under IT.
 - Tap a character to inspect or follow them. Drag to pan, pinch to zoom, or use Fit all.

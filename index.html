@@ -2367,6 +2367,31 @@ button.blue,
           r(8, 4, 8, 3, ink);
           r(5, 13, 13, 2, ink);
           break;
+        case 24:
+          poly(
+            [
+              [6, 8],
+              [18, 2],
+              [18, 19],
+              [6, 14]
+            ],
+            ink
+          );
+          poly(
+            [
+              [7, 9],
+              [17, 4],
+              [17, 17],
+              [7, 13]
+            ],
+            rose
+          );
+          box(1, 7, 7, 8, white);
+          box(4, 14, 5, 8, orange);
+          r(17, 3, 2, 15, white);
+          r(9, 9, 6, 2, "#ff9dae");
+          for (let [x, y, h2] of [[20, 8, 6], [22, 6, 10]]) r(x, y, 1, h2, gold);
+          break;
         case 23:
           monitor(3, 2, 18, 14);
           box(1, 15, 22, 5, "#ffaf63", orange);
@@ -2471,7 +2496,7 @@ button.blue,
     return '<div class="grid catalogue">' + data.map(([name, k, v, e, p, w, l, sec], i) => {
       if (i === 18 || cat && cat !== k) return "";
       const n = count(i), width = roomWidth(i), lock = !free() && (lv() < l ? "Level " + l : rank() < stars(i) ? stars(i) + " stars" : ""), short = !free() && s.cash < v;
-      const info = e ? "+" + fmt(e * (width + 1) / 2) + "/min" : [
+      const info = e ? "+" + fmt(e * (width + 1) / 2) + "/min" : i === 24 ? "+20% patients" : [
         "+16 power",
         "+16 water",
         "+1 builder",
@@ -2964,6 +2989,7 @@ button.blue,
   );
   data.push(["Staff WC", 3, 620, 40, 0, 1, 1, 4, "\u{1F6AA}"]);
   data.push(["Shared Office", 3, 680, 45, 1, 0, 1, 5, "\u{1F5C4}\uFE0F"]);
+  data.push(["Marketing Office", 3, 1500, 0, 2, 0, 1, 8, "\u{1F4E3}"]);
   var key = "pixel-hospital-tycoon-v1";
   var fresh = () => ({
     cash: 5200,
@@ -3409,7 +3435,7 @@ button.blue,
     p.join = 0;
   }
   function arrive(type = "Regular") {
-    if (sim.visitors.length >= 22) return;
+    if (sim.visitors.length >= 22 + marketing()) return;
     let id = ++sim.serial, p = {
       id,
       type,
@@ -3613,6 +3639,9 @@ button.blue,
     }
     target(p, p.step + 1);
   }
+  // Every Marketing Office level brings 20% more patients, up to three times the usual rate.
+  var marketing = () => Math.min(10, s.rooms.reduce((n, r) => n + (open(r) && r.t === 24 ? r.l : 0), 0));
+  var arrivalGap = () => Math.max(1.5, (issue(5) ? 2 : Math.max(3, 8 - rank() * 0.75 - (sim.parking ? 1 : 0))) / (1 + 0.2 * marketing()));
   function simulate(dt) {
     let m = sim;
     m.clock += dt;
@@ -3622,7 +3651,7 @@ button.blue,
     economicStep(dt);
     if (m.clock >= m.arrival) {
       arrive();
-      m.arrival = m.clock + (issue(5) ? 2 : Math.max(3, 8 - rank() * 0.75 - (m.parking ? 1 : 0)));
+      m.arrival = m.clock + arrivalGap();
     }
     if (m.ambulance && m.clock >= m.ambulance) {
       arrive("ER");
@@ -3756,7 +3785,7 @@ button.blue,
       );
     if (m === "Campus") h += buy("Floor", "Floors and elevator");
     if (m === "Room" && open(s.rooms[focus]))
-      h += buy("move", "Move to another bay") + (s.rooms[focus].reno ? "" : buy("reno", "Renovate \xB7 400 \xB7 +20% income")) + (s.rooms[focus].t === 19 ? buy("IT", "IT help desk") : "");
+      h += buy("move", "Move to another bay") + (s.rooms[focus].reno || s.rooms[focus].t === 24 ? "" : buy("reno", "Renovate \xB7 400 \xB7 +20% income")) + (s.rooms[focus].t === 24 ? row("A new patient arrives about every <em>" + arrivalGap().toFixed(1) + "s</em>") : "") + (s.rooms[focus].t === 19 ? buy("IT", "IT help desk") : "");
     return h;
   }
   function handle(a, i) {
@@ -4936,7 +4965,7 @@ button.blue,
   }
   var benefit = (i, l) => {
     let k = s.rooms[i].t;
-    return k === 12 ? "+" + 16 * l + " power" : k === 13 ? "+" + 16 * l + " water" : k === 14 ? "+" + l + " crew" : k === 15 || k === 16 ? "+" + (k === 15 ? 15 : 25) * l + "% floor income" : "+" + fmt(earn(i, l)) + "/min";
+    return k === 12 ? "+" + 16 * l + " power" : k === 13 ? "+" + 16 * l + " water" : k === 14 ? "+" + l + " crew" : k === 15 || k === 16 ? "+" + (k === 15 ? 15 : 25) * l + "% floor income" : k === 24 ? "+" + 20 * l + "% patients" : "+" + fmt(earn(i, l)) + "/min";
   };
   var ids = () => s.rooms.map((r, i) => i).filter(
     (i) => s.rooms[i] && s.rooms[i].parent == null && (!cat || data[s.rooms[i].t][1] === cat)
@@ -5013,7 +5042,7 @@ button.blue,
       );
     if (growth() && m === "Room") {
       if (open(s.rooms[focus]))
-        h += buy("move", "Move room") + (s.rooms[focus].reno ? "" : buy("reno", "Renovate \xB7 400 \xB7 +20% income"));
+        h += buy("move", "Move room") + (s.rooms[focus].reno || s.rooms[focus].t === 24 ? "" : buy("reno", "Renovate \xB7 400 \xB7 +20% income")) + (s.rooms[focus].t === 24 ? row("A new patient arrives about every <em>" + arrivalGap().toFixed(1) + "s</em><br>Each level brings 20% more. Add clinics and beds to keep queues short.") : "");
     } else if (growth() && m === "Settings")
       h += buy("Style", "Customize hospital");
     else if (!(growth() && m === "Floor")) h += management(m) + additional(m);
@@ -5880,7 +5909,8 @@ button.blue,
         "#73b48c",
         "#94bce5",
         "#9da5ec",
-        "#54aeb5"
+        "#54aeb5",
+        "#e8739f"
       ][k];
       R(0, 0, 63, 42, sim.style.wall || col);
       R(0, 0, 63, 25, "#ffffff96");
@@ -5943,6 +5973,8 @@ button.blue,
           R(37, 18, 3, 6, red);
         }
         R(44, 26, 2, 2, "#7affb5");
+      } else if (k === 24) {
+        campaign(r.l);
       } else if (k === 10) {
         R(19, 7, 25, 25, D);
         R(20, 8, 23, 22, col);
@@ -5971,14 +6003,14 @@ button.blue,
       label("L" + r.l, 56, 6, 6);
       roomLife(i, r);
       if (!r.preview && growth() && open(r)) {
-        let v = data[r.t][3] ? fmt(earn(i)) : r.t === 12 || r.t === 13 ? 16 * r.l : r.t === 14 ? r.l : (r.t === 15 ? 15 : 25) * r.l + "%";
+        let v = data[r.t][3] ? fmt(earn(i)) : r.t === 12 || r.t === 13 ? 16 * r.l : r.t === 14 ? r.l : r.t === 24 ? 20 * r.l + "%" : (r.t === 15 ? 15 : 25) * r.l + "%";
         R(1, 0, 27, 8, "#1c314eeb");
         R(
           3,
           2,
           4,
           4,
-          r.t === 13 ? "#54caff" : r.t === 14 ? "#ff9b43" : "#ffce34"
+          r.t === 13 ? "#54caff" : r.t === 14 ? "#ff9b43" : r.t === 24 ? "#ff7eb0" : "#ffce34"
         );
         label("+" + v, 17, 6, 6, F);
         if (r.l < 5 && s.cash >= cost(i)) {
@@ -6016,6 +6048,32 @@ button.blue,
         p.goal = j;
         p.join = 0;
       }
+  }
+  // Marketing Office: the chart, posters and broadcast waves grow with each level.
+  function campaign(l) {
+    R(22, 9, 25, 15, D);
+    R(23, 10, 23, 13, F);
+    for (let j = 0; j < 5; j++)
+      R(25 + j * 4, 21 - (2 + j * 2) * (j < l ? 1 : 0.25), 3, (2 + j * 2) * (j < l ? 1 : 0.25) + 1, j < l ? ["#37c98a", "#2fb6d8", "#ffbc19", "#ff8a3c", "#ff4f7d"][j] : "#cfd8e6");
+    R(3, 25, 28, 8, "#aa6b47");
+    R(3, 28, 28, 4, "#e6a665");
+    R(2, 24, 30, 2, "#fbd491");
+    R(20, 21, 8, 3, "#ff7eb0");
+    R(20, 21, 8, 1, F);
+    R(4, 18, 4, 5, red);
+    for (let j = 0; j < 6; j++) R(8 + j, 18 - Math.floor(j / 2), 1, 5 + 2 * Math.floor(j / 2), j > 4 ? F : "#ff6f8d");
+    R(6, 23, 2, 2, D);
+    const wave = Math.floor(t * 3) % 4;
+    for (let j = 0; j < Math.min(3, l); j++) if (wave > j) R(15 + j * 2, 18 - j, 1, 5 + 2 * j, "#ffbc19");
+    if (l >= 3) {
+      R(34, 25, 6, 7, D);
+      R(35, 26, 4, 5, "#59cacc");
+      R(36, 27, 2, 2, F);
+    }
+    if (l >= 5) {
+      R(32, 3, 12, 5, "#ffbc19");
+      label("#1", 38, 8, 6, D);
+    }
   }
   function roomLife(i, r) {
     let k = r.t;
