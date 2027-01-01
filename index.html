@@ -121,6 +121,57 @@ nav button.blue{background:#2a70cf;border-color:#142744;box-shadow:inset 0 3px #
 }
 @media(max-height:640px){#tools{bottom:70px}}
 @media(prefers-reduced-motion:reduce){#panel{animation:none}button{transition:none}}
+
+/* Panels: tiles, item rows, links, switches */
+.hint{color:#bbd4f3;font-size:13px;line-height:1.45;margin:10px 2px}
+#panel h3{font:20px P;margin:18px 2px 0;color:#dce9fb}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.top .tabs button{padding:5px 1px;font-size:12px;min-height:50px;line-height:1.3}
+.tabs span{display:block;font-size:18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:10px}
+.tile{background:#2b4165;border-radius:9px;padding:9px 11px;box-shadow:0 3px #0f203a;min-width:0}
+.tile small{display:block;color:#c4d5ed;font-size:12px}
+.tile b{font-size:18px;font-variant-numeric:tabular-nums}
+.tile .meter{margin:5px 0 2px}
+.meter.low div{background:#ff9d6b}
+.link{display:grid;grid-template-columns:40px 1fr auto;gap:11px;align-items:center;width:100%;min-height:58px;margin-top:9px;padding:8px 12px 10px 10px;text-align:left;background:#2b4165;line-height:1.35}
+.link small{display:block;color:#c4d5ed;font-size:12px}
+.link b,.link .mid{min-width:0}
+.link>.ico{width:40px;height:40px;display:grid;place-items:center;font-size:22px;border-radius:7px;background:#3f5f8c}
+.link>.end{color:#9dffce}
+.link.danger{background:#57304a}.link.danger>.ico{background:#8b3a50}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));column-gap:9px}
+.sw{display:block;width:46px;height:26px;border-radius:13px;background:#14253d;border:2px solid #6e88ad;position:relative}
+.sw:after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:8px;background:#a9bad2;transition:left .12s}
+.sw.on{background:#138457;border-color:#9dffce}.sw.on:after{left:23px;background:#fff}
+.room>.buy{font-variant-numeric:tabular-nums}
+.room .acts{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;margin-top:5px}
+.acts button{min-height:40px;font-size:13px;padding:5px}
+.acts .red{background:#57304a;color:#ffc2cb}
+.room .off{color:#ffc9a3}
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:3px}
+.minis small{font-size:11px}.minis .meter{margin:2px 0 0;height:6px}
+.led{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.led.net{border-top:2px solid #48658f;margin-top:6px;padding-top:6px;font-weight:bold}
+.neg{color:#ffc9a3}.pos{color:#89ffbd}
+.log{margin:6px 0 0;padding:0;list-style:none;font-size:13px}.log li{padding:5px 0;border-top:1px solid #405a82}
+nav button{position:relative}
+nav .badge{position:absolute;top:1px;left:calc(50% + 9px);min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#ffdc72;color:#1b2c46;font:bold 12px/19px N;border:0}
+nav .badge.alert{background:#e0495f;color:#fff}
+canvas{display:block}
+.room .acts{grid-template-columns:repeat(4,1fr)}.acts button:only-child{grid-column:1/-1}
+.minis .meter,.minis .meter span{display:block}.minis .meter span{height:100%;background:#5ce7b6}.minis .meter.low span{background:#ff9d6b}
+.rooms>.row{margin:10px 0 0}
+.link>.end{font-size:15px}.link .go{font-size:26px;line-height:1;color:#a9c2e4}
+.log li:first-child{border:0}
+.room .acts .red{grid-column:auto;margin:0}.row>.flex{margin-top:8px}
+.picked{outline:3px solid #ffdc72;outline-offset:1px}
+@media(max-width:769px){.tiles.four{grid-template-columns:1fr 1fr}}
+@media(min-width:770px){
+#panel{width:min(800px,100%)}.panelOpen #stats{width:min(780px,100%)}nav{max-width:800px}
+#panel>.grid:not(.quick){grid-template-columns:repeat(auto-fill,minmax(182px,1fr))}
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:0 9px;align-items:start}
+}
 </style>
 <main><canvas></canvas><header><div id="stats" class="flex"></div><div id="sub" class="flex"></div><div id="ops" class="flex"></div><div id="goals" class="flex"></div></header><div id="speech" hidden></div><div id="tip">Tap + to build • Drag to explore</div><section id="panel" hidden></section><div id="tools"></div><button id="restore" data-a="hideUI">Show UI</button><nav></nav><div id="toast" hidden></div></main>
 <script>(() => {
@@ -2164,12 +2215,19 @@ nav button.blue{background:#2a70cf;border-color:#142744;box-shadow:inset 0 3px #
   var buy = (a, v, cl = "blue") => btn(a, v, "buy " + cl);
   var pct = (n) => Math.round(n) + "%";
   var meter = (n) => '<div class="meter"><div style="width:' + clamp(n) + '%"></div></div>';
+  var tile = (label2, val, n, low) => '<div class="tile"><small>' + label2 + "</small><b>" + val + "</b>" + (n == null ? "" : meter(n).replace('meter"', low ? 'meter low"' : 'meter"')) + "</div>";
+  var tiles = (...a) => '<div class="tiles' + (a.length === 4 ? " four" : "") + '">' + a.join("") + "</div>";
+  var links = (...a) => '<div class="links">' + a.join("") + "</div>";
+  var link = (a, ic, title, sub = "", end = '<i class="go">\u203A</i>', cl = "") => '<button data-a="' + a + '" class="link ' + cl + '"><span class="ico">' + ic + '</span><span class="mid">' + title + (sub ? "<small>" + sub + "</small>" : "") + '</span><span class="end">' + end + "</span></button>";
+  var toggle = (a, ic, title, sub, yes) => link(a, ic, title, sub, '<i class="sw' + (yes ? " on" : "") + '"></i>').replace("<button", '<button role="switch" aria-checked="' + !!yes + '"');
+  var item = (ic, title, sub, end = "", k = 1, more = "") => '<div class="row room"><div class="art" style="background:' + tints[k] + '">' + ic + '</div><div class="info"><b>' + title + "</b><small>" + sub + "</small>" + more + "</div>" + end + "</div>";
+  var offer = (a, ic, title, sub, price, k = 1) => item(ic, title, sub, btn(a, "\u{1FA99} " + price.toLocaleString("en-US"), s.cash < price ? "buy poor" : "buy"), k);
+  var hint = (h) => '<p class="hint">' + h + "</p>";
+  var roleIcons = ["\u{1FA7A}", "\u{1F489}", "\u{1F6CE}\uFE0F", "\u{1F48A}", "\u{1F9F9}", "\u{1F527}", "\u{1F6E1}\uFE0F", "\u{1F4BB}", "\u{1F477}", "\u{1F6A7}"];
   function incidentPanel() {
     let a = sim.incident;
     if (!a)
-      return row(
-        "<em>All services online</em> \xB7 " + sim.repaired + " IT tickets resolved"
-      );
+      return item("\u2705", "All services online", sim.repaired + " IT tickets resolved", "", 3);
     let it = isIT(a.k), staff = it ? count(19) && skill(7) : skill(5);
     return row(
       '<strong style="color:#ffba79">' + incidentTypes[a.k] + "</strong> \xB7 " + Math.ceil(a.end - sim.clock) + "s<br>" + effects[a.k] + (a.site != null ? "<br><em>" + locationOf(a.site) + "</em>" : "") + (a.k === 5 ? "" : (a.repair ? "<p>" + (!a.vendor && !staff ? "Waiting for staff" : (a.vendor ? "Vendor" : "Team") + " working \xB7 " + Math.ceil(a.repair) + " units left \xB7 " + (a.phase || "Assigned")) + "</p>" : staff ? buy("dispatch", "Dispatch " + (it ? "IT" : "engineer"), "green") : "<p>Needs " + (it ? "IT Department and IT specialist" : "an engineer") + "</p>") + (!a.vendor ? buy("vendor", "Call vendor \xB7 250") : "") + (a.k === 1 && !a.paper ? buy("paper", "Switch to paper forms") : "") + "<p>City support restores unresolved incidents after 70s at a reputation cost.</p>")
@@ -2177,55 +2235,74 @@ nav button.blue{background:#2a70cf;border-color:#142744;box-shadow:inset 0 3px #
   }
   function management(m) {
     let a = sim, h = "";
-    if (screens.includes(m))
-      h += '<div class="grid quick">' + screens.map((n) => btn(n, n, n === m ? "blue" : "")).join("") + "</div>";
     if (m === "Manage")
-      h += row(
-        "\u2B50 " + rank() + " \xB7 " + titles[rank() - 1] + "<br>Reputation " + pct(a.rep) + meter(a.rep) + "Cleanliness " + pct(a.clean) + meter(a.clean) + "Medicine \xB7 " + a.stock + " doses \xB7 Trash " + pct(a.garbage) + "<br>Wear \xB7 " + pct(a.wear) + "<p>Every 12 patients and 10 reputation above 50 earn a star. Stars increase arrivals and unlock specialty rooms.</p>"
-      ) + incidentPanel() + buy("Boost", "Income boost") + buy("Settings", "Settings") + row("<em>Hospital log</em><br>" + (a.events.join("<br>") || "Nothing to report yet."));
+      h += item("\u2B50", titles[rank() - 1], rank() + " of 5 stars \xB7 Day " + a.day, "", 4) + tiles(
+        tile("Reputation", pct(a.rep), a.rep, a.rep < 50),
+        tile("Cleanliness", pct(a.clean), a.clean, a.clean < 50),
+        tile("Trash", pct(a.garbage), a.garbage, a.garbage > 50),
+        tile("Equipment wear", pct(a.wear), a.wear, a.wear > 50),
+        tile("Medicine", a.stock + " doses"),
+        tile("Payroll", fmt(pay()) + "/day")
+      ) + hint("Every 12 patients and 10 reputation above 50 earn a star. Stars increase arrivals and unlock specialty rooms.") + incidentPanel() + links(
+        link("Boost", "\u{1F680}", "Income boost", "Double income for 2 minutes"),
+        link("Style", "\u{1F3A8}", "Customize hospital", "Sign, colors and uniforms"),
+        link("Settings", "\u2699\uFE0F", "Settings", "Sound, chats, camera and help")
+      ) + row("<em>Hospital log</em>" + (a.events.length ? '<ul class="log">' + a.events.map((x) => "<li>" + x + "</li>").join("") + "</ul>" : "<br>Nothing to report yet."));
     if (m === "IT")
-      h += row(
-        "\u{1F5A5} IT Department \xB7 " + count(19) + " open<br>IT specialists on duty \xB7 " + team(7).length + "<br>Internet \xB7 " + (issue(0) ? "OFFLINE" : "Online") + "<br>Hospital system \xB7 " + (issue(1) ? "DOWN" : "Online") + "<br>Local simulation only. Upgrade IT to speed up repairs."
-      ) + incidentPanel() + (!count(19) ? buy("design 19", "Place IT Department \xB7 1,100") : "") + buy("hire 7", "Hire IT specialist \xB7 240") + (!a.incident ? row(
-        "Practice outages affect your hospital until resolved." + buy("drill 0", "Simulate internet outage") + buy("drill 1", "Simulate system failure") + [10, 11, 12, 13].map((k) => buy("drill " + k, incidentTypes[k])).join("")
-      ) : "");
-    if (m === "Patients")
-      h += row(
-        "Discharged \xB7 " + Math.floor(s.treated) + "\u3000Inside \xB7 " + a.visitors.length + "<br>Reception also handles payments until you build a cashier. Essential staff must be on duty to keep departments open."
-      ) + a.visitors.map(
-        (p) => row(
-          p.name + " #" + p.id + " \xB7 " + p.type + " \xB7 " + p.stage + (p.riding ? " \xB7 Elevator" : p.join ? " \xB7 F" + (1 + fl(p.goal)) : " \xB7 Walking") + "<br>Energy " + pct(p.energy) + " \xB7 Patience " + pct(p.patience) + " \xB7 Happy " + pct(p.happy) + buy("patient " + p.id, "Inspect " + p.name)
-        )
-      ).join("");
-    if (m === "Staff")
-      h += row(
-        "Daily payroll \xB7 " + pay() + "<br>Day 07\u201319 \xB7 Night 19\u201307 \xB7 Shift changes apply immediately. Higher experience speeds up service. Construction crews stay available."
-      ) + a.staff.map(
-        (b) => row(
-          b.name + " \xB7 " + roles[b.role] + " \xB7 " + wages[b.role] + "/day<br><em>" + (on(b) ? "On duty" : !duty(b) ? "Off shift" : b.reason + " break") + "</em> \xB7 " + Math.floor(b.exp) + " XP \xB7 " + pct(b.energy) + " energy" + meter(b.energy) + btn("employee " + b.id, "Inspect") + (b.role < 8 ? '<div class="flex">' + btn("shift " + b.id, ["All hours", "Day", "Night"][b.shift]) + btn("rest " + b.id, "Break") + btn("fire " + b.id, "Release", "red") + "</div>" : "")
-        )
-      ).join("") + '<h2>Recruit</h2><div class="grid">' + roles.slice(0, 8).map((n, i) => btn("hire " + i, n + " \xB7 " + wages[i] * 2, "blue")).join("") + "</div>" + buy("Crew", "Construction team");
-    if (m === "Finance") {
-      h += row(
-        "Day " + a.day + " \xB7 Daily payroll " + pay() + "<br>Loan balance \xB7 " + a.loan + " \xB7 5% daily interest<br>Stock \xB7 " + a.stock + " doses" + buy("medicine", "Buy 25 doses \xB7 150") + buy("maintenance", "Service equipment \xB7 180") + buy("fee", "Visit fee \xB7 " + a.fee * 100 + " (tap to change)") + (a.loan < 9e3 ? buy("borrow", "Borrow 3,000") : "") + (a.loan ? buy("repay", "Repay 3,000") : "")
-      );
-      for (let d of [{ day: a.day, ...a.ledger }, ...a.history]) {
-        let net = 0;
-        h += row(
-          "<em>Day " + d.day + (d.day === a.day ? " \xB7 Live" : "") + "</em>" + Object.entries(d).filter(([k]) => k !== "day").map(([k, n]) => {
-            net += ["Loans", "Revenue"].includes(k) ? n : -n;
-            return '<div class="flex"><span>' + k + "</span>" + Math.round(n) + "</div>";
-          }).join("") + "<hr>Cash change \xB7 " + Math.round(net)
-        );
-      }
+      h += tiles(
+        tile("Internet", issue(0) ? '<span class="neg">Offline</span>' : "Online"),
+        tile("Hospital system", issue(1) ? '<span class="neg">Down</span>' : "Online"),
+        tile("IT rooms open", count(19)),
+        tile("IT staff on duty", team(7).length)
+      ) + incidentPanel() + (!count(19) ? offer("design 19", "\u{1F5A5}\uFE0F", "IT Department", "Upgrade it to speed up repairs", 1100, 2) : "") + offer("hire 7", "\u{1F4BB}", "Hire IT specialist", wages[7] + "/day", 240) + (!a.incident ? "<h3>Practice outages</h3>" + hint("These affect your hospital until resolved.") + links(...[
+        [0, "\u{1F310}"],
+        [1, "\u{1F5C4}\uFE0F"],
+        [10, "\u{1F5A8}\uFE0F"],
+        [11, "\u{1F5A5}\uFE0F"],
+        [12, "\u{1F321}\uFE0F"],
+        [13, "\u{1F50C}"]
+      ].map(([k, ic]) => link("drill " + k, ic, incidentTypes[k]))) : "");
+    if (m === "Patients") {
+      let mini = (n, v) => "<span><small>" + n + " " + pct(v) + "</small>" + meter(v).replace('meter"', v < 35 ? 'meter low"' : 'meter"').replace(/<(\/?)div/g, "<$1span") + "</span>";
+      h += tiles(tile("Inside", a.visitors.length), tile("Discharged", Math.floor(s.treated)), tile("Visit fee", a.fee * 100)) + hint("Reception also handles payments until you build a cashier. Essential staff must be on duty to keep departments open.") + (links(...a.visitors.map(
+        (p) => link("patient " + p.id, "\u{1F915}", p.name + " \xB7 " + p.type, p.stage + (p.riding ? " \xB7 Elevator" : p.join ? " \xB7 F" + (1 + fl(p.goal)) : " \xB7 Walking")).replace("</small></span>", '</small><span class="minis">' + mini("Energy", p.energy) + mini("Patience", p.patience) + mini("Happy", p.happy) + "</span></span>")
+      )) || "") + (a.visitors.length ? "" : hint("No patients inside right now."));
     }
-    if (m === "Floor" || m === "Campus")
-      h += row(
-        "Campus \xB7 " + cols() + " bays per floor<br>Stairs and lift have dedicated space.<br>" + (!a.parking ? buy("parking", "Basement parking \xB7 1,500 \xB7 More arrivals") : "Parking open<br>") + (!a.utility ? buy("utility", "Basement utilities \xB7 1,200 \xB7 +8 power & water") : "Utility plant online<br>") + (!a.pad ? buy("pad", "Helipad \xB7 3,500 \xB7 Air emergencies") : "Helipad open") + buy("forecast", "Weather \xB7 " + ["Sunny", "Rain", "Storm"][a.weather]) + buy("emergency", "Request emergency transfer")
+    if (m === "Staff")
+      h += tiles(tile("Team", a.staff.length), tile("On duty", a.staff.filter(on).length), tile("Payroll", fmt(pay()) + "/day")) + hint("Day shift is 07\u201319 and night is 19\u201307. Shift changes apply immediately. Experience speeds up service.") + '<div class="rooms">' + a.staff.map(
+        (b) => item(
+          roleIcons[b.role],
+          b.name + " \xB7 " + roles[b.role],
+          '<span class="' + (on(b) ? "pos" : "off") + '">' + (on(b) ? "On duty" : !duty(b) ? "Off shift" : b.reason + " break") + "</span> \xB7 " + wages[b.role] + "/day \xB7 " + Math.floor(b.exp) + " XP",
+          '<div class="acts">' + btn("employee " + b.id, "Inspect") + (b.role < 8 ? btn("shift " + b.id, ["All hours", "Day shift", "Night shift"][b.shift]) + btn("rest " + b.id, "Break") + btn("fire " + b.id, "Release", "red") : "") + "</div>",
+          b.role < 8 ? 1 : 4,
+          "<small>Energy " + pct(b.energy) + "</small>" + meter(b.energy).replace('meter"', b.energy < 35 ? 'meter low"' : 'meter"')
+        )
+      ).join("") + "</div><h3>Recruit</h3>" + '<div class="rooms">' + roles.slice(0, 8).map((n, i) => offer("hire " + i, roleIcons[i], n, wages[i] + "/day", wages[i] * 2)).join("") + "</div>" + link("Crew", "\u{1F477}", "Construction team", "Builders and project queue");
+    if (m === "Finance") {
+      let days = [{ day: a.day, ...a.ledger }, ...a.history], net = (d) => Object.entries(d).reduce((v, [k, n]) => k === "day" ? v : v + (["Loans", "Revenue"].includes(k) ? n : -n), 0), money = (n) => '<span class="' + (n < 0 ? "neg" : "pos") + '">' + (n < 0 ? "\u2212" : "+") + Math.abs(Math.round(n)).toLocaleString("en-US") + "</span>";
+      h += tiles(tile("Today", money(net(days[0]))), tile("Payroll", fmt(pay()) + "/day"), tile("Loan", fmt(a.loan)), tile("Medicine", a.stock + " doses")) + '<div class="rooms">' + offer("medicine", "\u{1F48A}", "Buy 25 doses", "Medicine for treatments", 150, 3) + offer("maintenance", "\u{1F527}", "Service equipment", "Resets wear \xB7 Now " + pct(a.wear), 180, 4) + "</div>" + links(
+        link("fee", "\u{1F3AB}", "Visit fee", "Tap to change", a.fee * 100),
+        a.loan < 9e3 ? link("borrow", "\u{1F3E6}", "Borrow 3,000", "5% daily interest") : "",
+        a.loan ? link("repay", "\u2705", "Repay 3,000", "Loan balance " + a.loan.toLocaleString("en-US")) : ""
+      ) + "<h3>Daily books</h3>" + '<div class="rooms">';
+      for (let d of days)
+        h += row(
+          "<em>Day " + d.day + (d.day === a.day ? " \xB7 Live" : "") + "</em>" + Object.entries(d).filter(([k, n]) => k !== "day" && Math.round(n)).map(([k, n]) => '<div class="led"><span>' + k + "</span>" + money(["Loans", "Revenue"].includes(k) ? n : -n) + "</div>").join("") + '<div class="led net"><span>Cash change</span>' + money(net(d)) + "</div>"
+        );
+      h += "</div>";
+    }
+    if (m === "Floor" || m === "Campus") {
+      let done = (ic, n, sub) => item(ic, n, sub, '<span class="pos">\u2714 Open</span>', 3);
+      h += (m === "Floor" ? "<h3>Campus</h3>" : "") + '<div class="rooms">' + (a.parking ? done("\u{1F17F}\uFE0F", "Basement parking", "More arrivals") : offer("parking", "\u{1F17F}\uFE0F", "Basement parking", "More arrivals", 1500)) + (a.utility ? done("\u26A1", "Basement utilities", "+8 power and water") : offer("utility", "\u26A1", "Basement utilities", "+8 power and water", 1200, 4)) + (a.pad ? done("\u{1F681}", "Helipad", "Air emergencies") : offer("pad", "\u{1F681}", "Helipad", "Air emergencies", 3500, 2)) + "</div>" + links(
+        link("forecast", ["\u2600\uFE0F", "\u{1F327}\uFE0F", "\u26C8\uFE0F"][a.weather], "Weather", "Tap to change", ["Sunny", "Rain", "Storm"][a.weather]),
+        link("emergency", "\u{1F691}", "Emergency transfer", a.ambulance ? "Ambulance on the way" : "Request a patient by ambulance"),
+        m === "Campus" ? link("Floor", "\u{1F3D7}\uFE0F", "Floors and elevator", s.floors + " floors") : "",
+        m === "Campus" ? link("Style", "\u{1F3A8}", "Customize hospital", "Sign, colors and uniforms") : ""
       );
-    if (m === "Campus") h += buy("Floor", "Floors and elevator");
+    }
     if (m === "Room" && open(s.rooms[focus]))
-      h += buy("move", "Move to another bay") + (s.rooms[focus].reno ? "" : buy("reno", "Renovate \xB7 400 \xB7 +20% income")) + (s.rooms[focus].t === 19 ? buy("IT", "IT help desk") : "");
+      h += (s.rooms[focus].reno ? "" : offer("reno", "\u2728", "Renovate", "+20% income", 400, 3)) + link("move", "\u2194\uFE0F", "Move to another bay", "Pick a free bay on the map") + (s.rooms[focus].t === 19 ? link("IT", "\u{1F4BB}", "IT help desk") : "");
     return h;
   }
   function handle(a, i) {
@@ -2563,6 +2640,7 @@ nav button.blue{background:#2a70cf;border-color:#142744;box-shadow:inset 0 3px #
     }
   };
   function hud() {
+    let claims = goals.filter((g, i) => !s.claimed.includes(i) && ready(i)).length;
     let [p, w, b] = supply(), boost = Math.ceil((s.boost - gameTime()) / 1e3);
     set(
       "#stats",
@@ -2596,7 +2674,7 @@ nav button.blue{background:#2a70cf;border-color:#142744;box-shadow:inset 0 3px #
       ["Build", "Rooms", "Manage", "Floor", "Goals"].map(
         (n, i) => btn(
           n,
-          "<span>" + ["\u{1F528}", "\u{1F3E5}", "\u{1F4CB}", "\u{1F3D7}\uFE0F", "\u{1F3C6}"][i] + "</span>" + n,
+          "<span>" + ["\u{1F528}", "\u{1F3E5}", "\u{1F4CB}", "\u{1F3D7}\uFE0F", "\u{1F3C6}"][i] + "</span>" + n + (n === "Goals" && claims ? '<i class="badge">' + claims + "</i>" : n === "Manage" && sim.incident ? '<i class="badge alert">!</i>' : ""),
           mode === n || screens.includes(mode) && n === "Manage" ? "blue" : ""
         )
       ).join("")
@@ -2621,15 +2699,17 @@ nav button.blue{background:#2a70cf;border-color:#142744;box-shadow:inset 0 3px #
     let h = '<div class="top"><div class="flex"><h2>' + m + (m === "Build" && slot >= 0 ? " \xB7 F" + (1 + fl(slot)) : "") + "</h2><div>" + btn("close", "\u2715").replace("<button", '<button aria-label="Close"') + "</div></div>";
     if (["Build", "Rooms"].includes(m))
       h += '<div class="flex">' + ["All", "Care", "Lab", "Service", "Supply", "Decor"].map((n, i) => btn("cat " + i, n, cat === i ? "blue" : "")).join("") + "</div>";
+    if (screens.includes(m))
+      h += '<div class="tabs">' + screens.map((n, i) => btn(n, "<span>" + ["\u{1F4CB}", "\u{1F4BB}", "\u{1F9D1}\u200D\u2695\uFE0F", "\u{1F4B0}", "\u{1F915}", "\u{1F333}"][i] + "</span>" + n, n === m ? "blue" : "")).join("") + "</div>";
     h += "</div>";
     if (m === "Crew") {
       let jobs = [...active(), ...waiting()];
-      h += '<div class="row">\u{1F477}\u{1F3FB}\u200D\u2642\uFE0F Foreman Luis \xB7 ' + supply()[2] + " builders free<br><em>" + active().length + " building \xB7 " + waiting().length + " waiting</em><br>The first project in line starts when a builder is free. Add a Crew Office under Supply for more builders.</div>";
+      h += tiles(tile("Builders free", supply()[2]), tile("Building", active().length), tile("Waiting", waiting().length)) + hint("Foreman Luis starts the first project in line when a builder is free. Add a Crew Office under Supply for more builders.");
       for (let r of jobs) {
         let i = s.rooms.indexOf(r);
         h += '<div class="row">' + data[r.t][0] + (i === -1 ? " \xB7 All floors" : " \xB7 F" + (1 + fl(i)) + " \xB7 Bay " + (bay(i) + 1)) + "<br>" + status(r, i) + "</div>";
       }
-      h += btn("Build", "Choose a project", "buy blue");
+      h += link("Build", "\u{1F528}", "Choose a project", "Open the build menu");
     }
     if (m === "Build" && !supply()[2])
       h += '<div class="row">All builders busy \xB7 Next in line #' + (waiting().length + 1) + "<br>Coins and utilities are reserved when you queue a room.</div>";
@@ -2657,24 +2737,25 @@ nav button.blue{background:#2a70cf;border-color:#142744;box-shadow:inset 0 3px #
           "Upgrade all \xB7 \u{1FA99} " + fmt(all.reduce((a, i) => a + cost(i), 0)),
           "buy blue"
         );
-      h += (m === "Rooms" ? ids() : [focus]).map((i) => {
+      h += (m === "Rooms" ? '<div class="rooms">' : "<div>") + ((m === "Rooms" ? ids() : [focus]).map((i) => {
         let r = s.rooms[i], d = data[r.t];
         return '<div class="row room"><div class="art" style="background:' + tints[d[1]] + '">' + d[8] + '</div><div class="info"><b>' + d[0] + "</b><small>F" + (fl(i) + 1) + " \xB7 Bay " + (bay(i) + 1) + ' \xB7 <span class="pips" role="img" aria-label="Level ' + r.l + ' of 5">' + "\u25A0".repeat(r.l) + "\u25A1".repeat(5 - r.l) + "</span></small>" + (!open(r) ? status(r, i) : "<em>" + benefit(i, r.l) + "</em>" + (r.l < 5 ? " \u2192 " + benefit(i, r.l + 1) : " \xB7 MAX")) + "</div>" + (open(r) && r.l < 5 ? btn("up " + i, "Upgrade<br>\u{1FA99} " + fmt(cost(i)), "buy") : "") + (open(r) && m === "Room" ? btn("remove " + i, "Remove room", "buy red") : "") + "</div>";
-      }).join("") || "<p>No rooms here yet.</p>";
+      }).join("") || hint("No rooms here yet.")) + "</div>";
     }
     if (m === "Goals")
-      h += '<p>Each goal gives coins, 1 gem and 12 XP.</p><div class="grid">' + tasks(99) + "</div>";
+      h += hint("Each goal gives coins, 1 gem and 12 XP.") + '<div class="grid">' + tasks(99) + "</div>";
     if (m === "Boost")
-      h += btn("double", "Double income for 2 min \xB7 \u{1F48E} 2", "buy");
+      h += item("\u{1F680}", "Double income", s.boost > gameTime() ? '<span class="pos">Active \xB7 ' + Math.ceil((s.boost - gameTime()) / 1e3) + "s left</span>" : "Lasts 2 minutes", btn("double", "\u{1F48E} 2", s.gems < 2 ? "buy poor" : "buy"), 2) + hint("You have " + s.gems + " gems. Earn more by completing goals and leveling up.");
     if (m === "Floor")
-      h += '<div class="row">' + (s.lift ? "\u{1F6D7} Elevator \xB7 All floors connected" : s.liftJob ? "Elevator installation<br>" + status(s.liftJob, -1) : "Stairs \xB7 " + (s.complaints || 0) + " tired visitors<br>Install one elevator for all current and future floors. Stops complaints about the stairs." + btn("lift", "Install elevator \xB7 \u{1FA99} 2.50K \xB7 10s", "buy")) + "</div>" + btn(
-        "expand",
-        "Add floor " + (s.floors + 1) + " \xB7 " + cols() + " bays \xB7 \u{1FA99} " + fmt(floorPrice()),
-        "buy"
-      );
+      h += (s.lift ? item("\u{1F6D7}", "Elevator", "All floors connected", '<span class="pos">\u2714 Open</span>', 3) : s.liftJob ? '<div class="row">Elevator installation<br>' + status(s.liftJob, -1) + "</div>" : offer("lift", "\u{1F6D7}", "Install elevator", "Serves every floor \xB7 10s \xB7 " + (s.complaints || 0) + " tired visitors so far", 2500, 2)) + offer("expand", "\u{1F3D7}\uFE0F", "Add floor " + (s.floors + 1), cols() + " new bays", floorPrice(), 4);
     if (m === "Settings")
-      h += '<div class="row">Pixel Hospital Tycoon \xB7 2.5<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 10 ? "MAX" : s.xp % 30 + "/30 XP") + "<br>" + (storage ? "Autosave enabled" : "Storage unavailable") + "</div><p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Double-tap a room to zoom. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. Use Manage for finance and campus upgrades. The first two outages affect internet and hospital records. Hire IT or call a vendor.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
-    if (m === "Reset") h += btn("clear", "Erase progress and restart", "buy red");
+      h += tiles(tile("Rooms", count()), tile("Patients", Math.floor(s.treated)), tile("Next level", lv() === 10 ? "MAX" : s.xp % 30 + "/30 XP", lv() === 10 ? 100 : s.xp % 30 / 0.3)) + links(
+        toggle("sound", "\u{1F50A}", "Sounds", "", s.sound),
+        toggle("chat", "\u{1F4AC}", "NPC chats", "Speech bubbles", s.chat !== false),
+        toggle("camera", "\u{1F3A5}", "Emergency camera", "Follow ambulance arrivals", sim.cinematic !== false),
+        link("Style", "\u{1F3A8}", "Customize hospital", "Sign, colors and uniforms")
+      ) + "<h3>How to play</h3>" + row('<ul class="log"><li>Build rooms to earn coins. Add power and water under Supply.</li><li>Tap a room to upgrade or renovate it. Hold and drag to move it.</li><li>Tap a person to inspect and follow them.</li><li>Double-tap a room or pinch to zoom.</li><li>Use Manage for staff, finance and campus upgrades.</li><li>Outages slow the hospital down. Hire IT or call a vendor.</li></ul>') + link("Reset", "\u{1F5D1}\uFE0F", "New hospital", "Erase this one and start again", void 0, "danger") + hint("Pixel Hospital Tycoon 2.5 \xB7 " + (storage ? "Autosave is on" : "Saving is unavailable in this browser"));
+    if (m === "Reset") h += hint("This erases all rooms, coins and progress. It can't be undone.") + btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
         "sell",
@@ -2873,7 +2954,10 @@ nav button.blue{background:#2a70cf;border-color:#142744;box-shadow:inset 0 3px #
       "Manage",
       "Staff",
       "Finance",
-      "Floor"
+      "Floor",
+      "Campus",
+      "Rooms",
+      "Boost"
     ].includes(mode) && Math.floor(sim.clock) !== shift || mode === "Build" && buildState !== buildKey()) {
       shift = Math.floor(sim.clock);
       show(mode, true);
@@ -3874,7 +3958,7 @@ nav button.blue{background:#2a70cf;border-color:#142744;box-shadow:inset 0 3px #
             wall: "Room walls",
             tile: "Floor tiles"
           }[k] + '<div class="flex">' + cs.map(
-            (v, i) => '<button aria-label="' + k + " " + i + '" data-a="color' + k + " " + i + '" style="flex:1;background:' + (v || "linear-gradient(100deg,#c0cfff,#e1a5cd)") + ';color:#172844;height:41px">' + (sim.style[k] === v ? "\u2714" : "") + "</button>"
+            (v, i) => '<button class="' + (sim.style[k] === v ? "picked" : "") + '" aria-pressed="' + (sim.style[k] === v) + '" aria-label="' + k + " " + i + '" data-a="color' + k + " " + i + '" style="flex:1;background:' + (v || "linear-gradient(100deg,#c0cfff,#e1a5cd)") + ';color:' + (k === "frame" ? "#fff" : "#172844") + ';height:41px">' + (sim.style[k] === v ? "\u2714" : "") + "</button>"
           ).join("") + "</div>"
         );
       setTimeout(() => {
@@ -3882,11 +3966,6 @@ nav button.blue{background:#2a70cf;border-color:#142744;box-shadow:inset 0 3px #
       }, 0);
       return h + buy("close", "View hospital");
     }
-    if (m === "Settings" || m === "Manage" || m === "Campus")
-      return buy("Style", "Customize hospital") + buy(
-        "camera",
-        "Emergency camera \xB7 " + (sim.cinematic === false ? "Off" : "On")
-      );
     if (m === "Room")
       return row(
         "Bay " + (1 + bay(focus)) + " of 7 \xB7 " + (closed(focus) ? "Closed \xB7 Hire a " + roles[required(s.rooms[focus].t)] : open(s.rooms[focus]) ? "Open" : "Construction") + "<br>Dirt " + pct(sim.dirt[focus] || 0) + " \xB7 Equipment wear " + pct(sim.wear)
@@ -4149,7 +4228,8 @@ nav button.blue{background:#2a70cf;border-color:#142744;box-shadow:inset 0 3px #
     resize();
   }
   canvas.onpointerdown = (e) => {
-    if (mode || hiddenUI) return;
+    if (mode) return act("close");
+    if (hiddenUI) return;
     clearTimeout(holdTimer);
     ghost = null;
     if (!points.size) dragRoom(e);
