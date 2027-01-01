@@ -81,8 +81,508 @@ header{display:block;left:8px;right:8px;top:8px}
 }
 @media(max-height:640px){#goals,#tip{display:none}#tools{bottom:66px}nav{padding:4px}nav span{font-size:17px;line-height:18px}#panel{bottom:55px;top:54px}#stats,#sub{padding:2px 6px}}
 @media(max-height:540px) and (min-width:650px){header{display:grid;grid-template-columns:1fr 1fr}#ops{display:none}#sub{margin:0}}
-.portrait{display:flex;align-items:center;background:#284970;border:2px solid #497298;border-radius:10px;margin-top:8px;font:24px P}.portrait canvas{width:43%;height:auto;image-rendering:pixelated}.portrait small{font:14px N;color:#a3f3e9}#ribbon{display:flex;gap:4px;margin-top:6px;justify-content:center}#ribbon button{font-size:12px;padding:6px 9px;flex:auto;background-color:#24456a}#ribbon .red{background:#d44055}#tracking{position:absolute;bottom:184px;left:50%;transform:translateX(-50%);padding:5px 10px;background:#172c47e8;white-space:nowrap;border-radius:6px;font-size:12px;pointer-events:none}.flag{color:#ffd574}.shortcuts{margin:8px 0}.shortcuts button{background:#147f82}@media(min-width:770px){#ribbon{grid-column:2;grid-row:3;margin:0}}@media(max-height:520px){#ribbon{display:none}} .card{padding:5px;line-height:1.24;font-size:13px}.card .art{font-size:26px;margin-bottom:4px}.card button{padding:5px}.space{display:flex;gap:3px;justify-content:center;margin:4px auto 2px}.space b{width:12px;height:8px;background:#526c90;border-radius:1px}.space .chosen{background:#62f4b7}.space .occupied{background:#accae0}</style>
-<main><canvas></canvas><header><div id="stats" class="flex"></div><div id="sub" class="flex"></div><div id="ops" class="flex"></div><div id="goals" class="flex"></div><div id="ribbon"></div></header><div id="tracking" hidden></div><div id="speech" hidden></div><div id="tip">Tap + to build • Drag to explore</div><section id="panel" hidden></section><div id="tools"></div><button id="restore" data-a="hideUI">Show UI</button><nav></nav><div id="toast" hidden></div></main>
+.portrait{display:flex;align-items:center;background:#284970;border:2px solid #497298;border-radius:10px;margin-top:8px;font:24px P}.portrait canvas{width:43%;height:auto;image-rendering:pixelated}.portrait small{font:14px N;color:#a3f3e9}#ribbon{display:flex;gap:4px;margin-top:6px;justify-content:center}#ribbon button{font-size:12px;padding:6px 9px;flex:auto;background-color:#24456a}#ribbon .red{background:#d44055}#tracking{position:absolute;bottom:184px;left:50%;transform:translateX(-50%);padding:5px 10px;background:#172c47e8;white-space:nowrap;border-radius:6px;font-size:12px;pointer-events:none}.flag{color:#ffd574}.shortcuts{margin:8px 0}.shortcuts button{background:#147f82}@media(min-width:770px){#ribbon{grid-column:2;grid-row:3;margin:0}}@media(max-height:520px){#ribbon{display:none}} .card{padding:5px;line-height:1.24;font-size:13px}.card .art{font-size:26px;margin-bottom:4px}.card button{padding:5px}.space{display:flex;gap:3px;justify-content:center;margin:4px auto 2px}.space b{width:12px;height:8px;background:#526c90;border-radius:1px}.space .chosen{background:#62f4b7}.space .occupied{background:#accae0}.sprite {
+  display: inline-block;
+  vertical-align: middle;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 0 #0c1c4655);
+  pointer-events: none;
+}
+button {
+  font-weight: 900;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 2px #ffffff38,
+    inset 0 -4px #0003,
+    0 2px #111f39;
+  text-shadow: 0 2px #15244580;
+}
+header,
+.panelOpen header {
+  display: block;
+  top: max(12px, env(safe-area-inset-top));
+  width: min(560px, calc(100% - 16px));
+  left: 50%;
+  transform: translateX(-50%);
+  right: auto;
+  z-index: 2;
+}
+#stats,
+.panelOpen #stats,
+#sub,
+.panelOpen #sub {
+  display: flex;
+  background: #182d50df;
+  padding: 2px 6px;
+  border-radius: 6px;
+  height: 41px;
+  width: 100%;
+  font-size: clamp(13px, 4vw, 19px);
+  text-shadow: 0 2px #0d1936;
+  font-weight: 900;
+  gap: 3px;
+}
+#stats span,
+#sub span,
+.crew {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+#stats i {
+  height: 65%;
+  width: 2px;
+  background: #8399b4;
+}
+#stats strong {
+  position: relative;
+  margin-left: -7px;
+}
+#stats strong b {
+  position: absolute;
+  inset: 1px 0 0;
+  text-align: center;
+  line-height: 49px;
+  color: #b8390f;
+  text-shadow: 0 1px white;
+  font: 900 20px/49px N;
+}
+#stats .multi {
+  color: #ffde78;
+  background: #795f43;
+  padding: 4px 7px;
+}
+#stats .menu {
+  background: #354c71;
+  font-size: 17px;
+}
+#sub,
+.panelOpen #sub {
+  margin-top: 5px;
+  height: 33px;
+  font-size: 13px;
+}
+#sub .crew {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  font-size: inherit;
+  padding: 0;
+}
+#stage {
+  margin: 9px 5% 6px;
+}
+#stage button {
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+}
+#stage b {
+  background: #14203c;
+  padding: 5px;
+  border-radius: 4px;
+  color: #ffda60;
+}
+#stage span {
+  flex: 1;
+  position: relative;
+  height: 15px;
+  background: #14203c;
+  border-block: 2px solid #14203c;
+}
+#stage i {
+  display: block;
+  background: #22c778;
+  height: 100%;
+}
+#stage small {
+  position: absolute;
+  inset: -2px 0 0;
+  font-size: 11px;
+}
+#stage img {
+  margin-left: -5px;
+}
+#goals {
+  margin: 0 1.5%;
+  gap: 6px;
+}
+.quest {
+  background: white;
+  color: #172344;
+  padding: 4px;
+  border: 0;
+  box-shadow:
+    0 5px #34476e50,
+    inset 0 -2px #d7e3f3;
+  text-shadow: none;
+  font-size: clamp(10px, 2.85vw, 14px);
+  gap: 4px;
+  min-width: 0;
+}
+.quest span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+}
+.quest b {
+  padding: 2px;
+}
+nav {
+  max-width: 580px;
+  background: #18253d;
+  border: 0;
+  padding: 5px 5px max(10px, env(safe-area-inset-bottom));
+  border-radius: 6px 6px 0 0;
+  gap: 3px;
+  z-index: 4;
+}
+nav button {
+  font: 900 clamp(10px, 2.7vw, 13px) N;
+  min-height: 60px;
+  background: #2b466b;
+}
+nav .sprite,
+.tabs .sprite {
+  display: block;
+  margin: auto;
+}
+nav .wide {
+  flex: 1.65;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+nav .wide small {
+  display: block;
+  color: #ffda77;
+}
+nav .wide img {
+  margin: 0;
+}
+button.blue,
+.tabs button.blue {
+  background: #3d88fa;
+  box-shadow:
+    inset 0 3px #89efff,
+    inset 0 -5px #1c62ce,
+    0 2px #0c1933;
+}
+#tools {
+  bottom: 90px;
+  right: 50%;
+  transform: translateX(50%);
+  width: max-content;
+}
+#tools button {
+  font-size: 11px;
+  padding: 6px 8px;
+}
+#tip {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 132px;
+}
+#panel {
+  top: max(102px, calc(env(safe-area-inset-top) + 90px));
+  bottom: max(72px, calc(env(safe-area-inset-bottom) + 62px));
+  background: #1b2640;
+  border-radius: 8px 8px 0 0;
+  width: min(560px, 100%);
+  padding: 0 11px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #48618b #1b2640;
+}
+.top {
+  background: #1b2640;
+  padding: 4px 0 6px;
+}
+.top h2 {
+  font: 900 22px N;
+  padding: 7px 3px;
+}
+.top .red {
+  width: 34px;
+  height: 34px;
+  font-size: 19px;
+  padding: 0;
+  background: #ff4c5a;
+  border: 2px solid #9a223d;
+  box-shadow:
+    inset 0 2px #ff9e97,
+    inset 0 -4px #db2f46;
+}
+.tabs {
+  background: #121a30;
+  padding: 3px;
+  border-radius: 6px;
+  gap: 2px;
+}
+.tabs button {
+  box-shadow: none;
+  border: 0;
+  background: none;
+  font-size: clamp(9px, 2.4vw, 12px);
+  text-transform: uppercase;
+  color: #b4c6e4;
+  padding: 3px 0 6px;
+}
+.tabs button.blue {
+  color: white;
+}
+.catalogue {
+  margin-top: 4px;
+  gap: 8px;
+}
+.card {
+  padding: 5px;
+  background: #293a5d;
+  box-shadow:
+    0 3px #111d35,
+    inset 0 0 0 2px #20304e;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.25;
+  font-size: clamp(12px, 3.3vw, 16px);
+}
+.card .art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: clamp(66px, 17vw, 95px);
+  background: #40638e;
+  margin: 0 0 4px;
+}
+.card .art img {
+  height: 90%;
+  width: auto;
+  position: absolute;
+}
+.tone2 .art {
+  background: #66568c;
+}
+.tone3 .art {
+  background: #437483;
+}
+.tone4 .art {
+  background: #926846;
+}
+.tone5 .art {
+  background: #43755b;
+}
+.art small,
+.art b {
+  position: absolute;
+  font: 900 11px N;
+  color: #f9faff;
+  top: 4px;
+}
+.art small {
+  left: 4px;
+  background: #17203f66;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+.art b {
+  right: 4px;
+  border: 2px solid white;
+  min-width: 16px;
+}
+.title {
+  font-weight: 900;
+  min-height: 18px;
+}
+.title span {
+  color: #abbdda;
+}
+.card em {
+  color: #7ff29a;
+  font-size: 1.04em;
+  line-height: 21px;
+}
+.utilities {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 17px;
+  color: #dbdff5;
+  font-size: 12px;
+}
+.card .space {
+  margin: 4px 0 2px;
+}
+.card .space b {
+  width: 10px;
+  height: 5px;
+}
+.card > small {
+  margin: 0 0 4px;
+  font-size: 10px;
+  color: #b6d3e8;
+}
+.buy {
+  background: #29bf6b;
+  box-shadow:
+    inset 0 3px #7df6b9,
+    inset 0 -5px #0b9158,
+    0 2px #101b31;
+  border-color: #0c2434;
+}
+.card .buy {
+  font-size: 15px;
+  padding: 4px;
+  min-height: 37px;
+  margin-top: auto;
+}
+.locked .art,
+.locked .title,
+.locked em,
+.locked .utilities {
+  opacity: 0.62;
+}
+.card .short,
+.card button:disabled {
+  background: #344461;
+  box-shadow:
+    inset 0 2px #7788a7,
+    inset 0 -4px #253351;
+  filter: none;
+  color: #dbe5f3;
+}
+.card .short {
+  color: #ff9b8d;
+}
+.row {
+  background: #293a5d;
+}
+.growth #ribbon,
+.growth #ops {
+  display: none;
+}
+@media (max-height: 660px) {
+  #stage,
+  #goals {
+    display: none;
+  }
+  #panel {
+    top: 95px;
+  }
+  header {
+    top: 6px;
+  }
+  #tools {
+    bottom: 81px;
+  }
+}
+@media (max-width: 360px) {
+  #stats img:not(strong img),
+  #sub img {
+    width: 18px;
+    height: 18px;
+  }
+  .art small {
+    font-size: 9px;
+  }
+  nav .wide .sprite {
+    width: 22px;
+    height: 22px;
+  }
+  .quest img {
+    width: 17px;
+    height: 17px;
+  }
+}
+.row > .art {
+  text-align: center;
+  padding: 5px;
+}
+.top h2,
+.title,
+.card .buy,
+#stats span,
+.quest span {
+  -webkit-text-stroke: 0.35px currentColor;
+}
+.manual #stage,
+.manual #goals {
+  display: none;
+}
+.manual #ops {
+  margin-top: 5px;
+}
+#panel .row .space {
+  justify-content: flex-start;
+}
+#panel .row > small {
+  color: #a5bcd8;
+}
+@media (min-width: 770px) {
+  #tools {
+    right: 14px;
+    transform: none;
+  }
+  #panel {
+    top: 107px;
+  }
+}
+@media (min-height: 600px) and (max-height: 660px) {
+  #goals:not([hidden]) {
+    display: flex;
+    margin-top: 8px;
+  }
+  .manual #goals {
+    display: none;
+  }
+}
+.roomline,
+.overview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  margin: 9px 0;
+  padding: 7px;
+  background: #2a3a5d;
+  box-shadow: 0 3px #13203c;
+  border-radius: 6px;
+}
+.roomline .details {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+  border: none;
+  background: none;
+  box-shadow: none;
+  padding: 2px;
+  font-size: 13px;
+}
+.details small {
+  color: #adc7e4;
+}
+.details em {
+  font-size: 11px;
+}
+.roomline .blue {
+  padding: 10px 5px;
+  min-width: 24%;
+}
+.overview {
+  justify-content: space-around;
+  font-size: 13px;
+}
+</style>
+<main><canvas></canvas><header><div id="stats" class="flex"></div><div id="sub" class="flex"></div><div id="ops" class="flex"></div><div id="stage"></div><div id="goals" class="flex"></div><div id="ribbon"></div></header><div id="tracking" hidden></div><div id="speech" hidden></div><div id="tip">Tap + to build • Drag to explore</div><section id="panel" hidden></section><div id="tools"></div><button id="restore" data-a="hideUI">Show UI</button><nav></nav><div id="toast" hidden></div></main>
 <script>(() => {
   // node_modules/morphdom/dist/morphdom-esm.js
   var DOCUMENT_FRAGMENT_NODE = 11;
@@ -1435,6 +1935,536 @@ header{display:block;left:8px;right:8px;top:8px}
   var update = TWEEN.update.bind(TWEEN);
 
   // <stdin>
+  var artCache = /* @__PURE__ */ new Map();
+  function icon(id, size = 22) {
+    if (!artCache.has(id)) {
+      let r = function(x, y, w, h, color) {
+        g.fillStyle = color;
+        g.fillRect(x, y, w, h);
+      }, box = function(x, y, w, h, col, shade = silver) {
+        r(x + 1, y, w - 2, h, ink);
+        r(x, y + 1, w, h - 2, ink);
+        r(x + 1, y + 1, w - 2, h - 2, shade);
+        r(x + 1, y + 1, w - 3, h - 4, col);
+        r(x + 2, y + 1, w - 5, 1, "#ffffff88");
+      }, line = function(x, y, X, Y, w, color) {
+        let n = Math.max(Math.abs(x - X), Math.abs(y - Y), 1);
+        for (let i = 0; i <= n; i++)
+          r(
+            Math.round(x + (X - x) * i / n),
+            Math.round(y + (Y - y) * i / n),
+            w,
+            w,
+            color
+          );
+      }, disc = function(x, y, d, color) {
+        for (let j = -d; j <= d; j++) {
+          let v = Math.round(Math.sqrt(d * d - j * j));
+          r(x - v, y + j, 2 * v + 1, 1, color);
+        }
+      }, plus = function(x, y, col) {
+        r(x - 1, y - 4, 3, 9, col);
+        r(x - 4, y - 1, 9, 3, col);
+      }, poly = function(points2, color) {
+        for (let y = 0; y < 24; y++) {
+          let xs = [];
+          points2.forEach(([x1, y1], i) => {
+            let [x2, y2] = points2[(i + 1) % points2.length];
+            if (y1 > y != y2 > y)
+              xs.push(Math.round(x1 + (x2 - x1) * (y - y1) / (y2 - y1)));
+          });
+          xs.sort((a, b) => a - b);
+          for (let i = 0; i < xs.length; i += 2)
+            r(xs[i], y, xs[i + 1] - xs[i] + 1, 1, color);
+        }
+      }, monitor = function(x, y, w, h) {
+        box(x, y, w, h, white);
+        r(x + 2, y + 2, w - 4, h - 5, "#19446e");
+        r(x + 3, y + 4, w - 6, 1, "#3df2e1");
+        r(x + 5, y + 3, 2, 3, "#aeffe6");
+      };
+      const tile = document.createElement("canvas");
+      tile.width = tile.height = 24;
+      const g = tile.getContext("2d"), ink = "#152443", white = "#fffdf0", silver = "#b4c9e4", gold = "#ffbc19", orange = "#ed6816", mint = "#37dd94", blue = "#288cff", rose = "#ff465e", violet = "#ad79ff";
+      switch (id) {
+        case "star":
+          poly(
+            [
+              [11, 0],
+              [15, 7],
+              [23, 8],
+              [17, 14],
+              [19, 22],
+              [11, 18],
+              [3, 22],
+              [5, 14],
+              [0, 8],
+              [8, 7]
+            ],
+            orange
+          );
+          poly(
+            [
+              [11, 1],
+              [15, 7],
+              [22, 8],
+              [16, 13],
+              [18, 20],
+              [11, 16],
+              [4, 20],
+              [6, 13],
+              [1, 8],
+              [8, 7]
+            ],
+            "#ffdc18"
+          );
+          r(4, 8, 5, 2, white);
+          r(10, 5, 2, 2, white);
+          break;
+        case "coin":
+          disc(11, 11, 10, orange);
+          disc(11, 10, 9, "#ffef5c");
+          disc(11, 10, 7, "#ff9700");
+          disc(11, 11, 6, gold);
+          r(11, 4, 1, 14, "#c76113");
+          for (let y of [6, 10, 14]) r(8, y, 7, 2, "#c76113");
+          r(8, 7, 2, 4, "#c76113");
+          r(13, 11, 2, 4, "#c76113");
+          r(5, 4, 4, 2, white);
+          break;
+        case "gem":
+          poly(
+            [
+              [1, 9],
+              [6, 3],
+              [17, 3],
+              [22, 9],
+              [11, 21]
+            ],
+            "#16a36d"
+          );
+          poly(
+            [
+              [1, 9],
+              [6, 3],
+              [17, 3],
+              [22, 9]
+            ],
+            "#84ffc7"
+          );
+          poly(
+            [
+              [6, 9],
+              [9, 3],
+              [14, 3],
+              [17, 9],
+              [11, 21]
+            ],
+            mint
+          );
+          r(2, 9, 20, 1, white);
+          r(5, 5, 3, 2, white);
+          break;
+        case "people":
+          for (let [x, y, col] of [
+            [16, 8, "#8552e4"],
+            [8, 11, violet]
+          ]) {
+            disc(x, y, 4, col);
+            r(x - 2, y - 3, 3, 1, "#e4cfff");
+            box(x - 6, y + 4, 13, 7, col, "#6734c5");
+          }
+          break;
+        case "bolt":
+          poly(
+            [
+              [13, 1],
+              [19, 1],
+              [13, 9],
+              [20, 9],
+              [5, 23],
+              [9, 14],
+              [3, 14]
+            ],
+            orange
+          );
+          poly(
+            [
+              [12, 1],
+              [18, 1],
+              [12, 8],
+              [19, 8],
+              [6, 20],
+              [10, 12],
+              [4, 12]
+            ],
+            "#ffe62b"
+          );
+          r(12, 3, 3, 2, white);
+          break;
+        case "drop":
+          poly(
+            [
+              [11, 1],
+              [19, 14],
+              [4, 14]
+            ],
+            blue
+          );
+          disc(11, 14, 7, blue);
+          disc(11, 13, 5, "#39c2ff");
+          r(8, 11, 2, 5, white);
+          break;
+        case 14:
+          disc(11, 13, 9, orange);
+          disc(11, 12, 8, gold);
+          box(9, 3, 5, 14, gold, orange);
+          box(0, 15, 24, 6, gold, orange);
+          r(5, 9, 2, 5, white);
+          break;
+        case "all":
+          [blue, mint, orange, violet].forEach(
+            (col, i) => box(2 + i % 2 * 10, 2 + Math.floor(i / 2) * 10, 10, 10, col, col)
+          );
+          break;
+        case "Build":
+          line(3, 18, 15, 6, 5, ink);
+          line(4, 18, 15, 7, 3, "#da8544");
+          line(8, 2, 17, 11, 6, ink);
+          line(9, 3, 18, 12, 4, white);
+          line(9, 5, 17, 13, 2, silver);
+          box(5, 2, 6, 6, white);
+          break;
+        case "Rooms":
+          box(4, 1, 16, 22, white);
+          r(8, 4, 9, 17, ink);
+          r(9, 4, 7, 17, blue);
+          r(9, 4, 5, 15, "#70d5ff");
+          r(10, 12, 2, 2, white);
+          break;
+        case "Boost":
+          for (let x of [1, 11]) {
+            line(x, 3, x + 7, 10, 4, white);
+            line(x, 17, x + 7, 10, 4, white);
+          }
+          break;
+        case "Floor":
+          for (let i = 0; i < 3; i++) {
+            box(2, 16 - i * 7, 20, 7, "#75ccff", "#2975cc");
+            for (let x = 5; x < 20; x += 5) r(x, 18 - i * 7, 3, 2, white);
+          }
+          break;
+        case "Goals":
+          box(1, 4, 22, 10, gold, orange);
+          r(3, 6, 18, 5, ink);
+          box(5, 2, 14, 14, "#ffdb37", orange);
+          r(10, 14, 4, 5, gold);
+          box(5, 18, 14, 5, gold, orange);
+          r(8, 5, 2, 6, white);
+          break;
+        case "lock":
+          box(5, 1, 14, 14, white);
+          r(9, 5, 6, 9, ink);
+          box(3, 10, 18, 13, white);
+          r(11, 14, 3, 5, ink);
+          break;
+        case 0:
+          box(1, 13, 22, 9, "#ffab58", "#9d4528");
+          box(3, 4, 12, 10, blue);
+          r(5, 6, 8, 4, "#70e6ff");
+          r(7, 12, 4, 2, ink);
+          disc(18, 12, 3, gold);
+          r(17, 8, 3, 2, orange);
+          break;
+        case 1:
+        case 5:
+          box(7, 2, 10, 8, white);
+          r(10, 4, 4, 3, ink);
+          box(
+            1,
+            6,
+            22,
+            16,
+            id === 1 ? white : rose,
+            id === 1 ? silver : "#c42148"
+          );
+          plus(12, 13, id === 1 ? rose : white);
+          break;
+        case 2:
+        case 8:
+        case 11:
+          box(2, 10, 20, 9, white);
+          box(3, 8, 8, 6, white);
+          box(10, 9, 12, 8, id === 11 ? rose : id === 8 ? mint : blue, "#386bbe");
+          for (let x of [2, 19]) {
+            r(x, 16, 3, 5, ink);
+            r(x, 19, 2, 2, silver);
+          }
+          r(1, 6, 2, 12, silver);
+          break;
+        case 3:
+          box(3, 5, 13, 17, white);
+          box(2, 2, 15, 6, rose, "#bd2a47");
+          r(4, 10, 11, 8, mint);
+          r(8, 11, 3, 6, white);
+          r(6, 13, 7, 2, white);
+          line(16, 17, 19, 14, 5, rose);
+          line(13, 19, 16, 16, 4, white);
+          break;
+        case 4:
+          box(8, 1, 8, 6, white);
+          r(9, 5, 6, 9, silver);
+          poly(
+            [
+              [9, 9],
+              [14, 9],
+              [22, 21],
+              [2, 21]
+            ],
+            white
+          );
+          poly(
+            [
+              [9, 12],
+              [14, 12],
+              [19, 20],
+              [5, 20]
+            ],
+            violet
+          );
+          r(9, 15, 2, 2, white);
+          r(14, 17, 2, 2, white);
+          break;
+        case 6:
+        case 9:
+        case 17:
+          monitor(1, 2, 22, 17);
+          r(10, 18, 4, 3, silver);
+          r(6, 21, 12, 2, white);
+          if (id === 6) {
+            r(11, 4, 2, 9, white);
+            for (let j = 5; j < 13; j += 3) r(7, j, 10, 1, white);
+          } else {
+            disc(13, 9, 4, rose);
+            disc(17, 9, 4, rose);
+            poly(
+              [
+                [9, 9],
+                [21, 9],
+                [15, 15]
+              ],
+              rose
+            );
+          }
+          break;
+        case 7:
+          box(13, 8, 10, 10, white);
+          box(2, 7, 16, 14, rose, "#b02e47");
+          r(4, 8, 12, 2, "#68351f");
+          for (let x of [6, 11]) line(x, 4, x + 1, 1, 2, white);
+          break;
+        case 10:
+          disc(12, 11, 10, silver);
+          disc(11, 10, 9, white);
+          disc(11, 10, 6, blue);
+          disc(11, 10, 4, ink);
+          box(1, 14, 16, 6, white);
+          break;
+        case 12:
+          box(1, 4, 22, 17, gold, orange);
+          r(3, 20, 4, 2, ink);
+          r(17, 20, 4, 2, ink);
+          r(5, 7, 14, 10, ink);
+          poly(
+            [
+              [12, 7],
+              [16, 7],
+              [12, 11],
+              [16, 11],
+              [8, 17],
+              [11, 12],
+              [7, 12]
+            ],
+            gold
+          );
+          r(16, 1, 3, 4, silver);
+          break;
+        case 13:
+          box(1, 2, 22, 6, silver, blue);
+          r(9, 5, 6, 5, silver);
+          disc(11, 16, 6, blue);
+          disc(11, 15, 4, "#49d8ff");
+          r(9, 13, 2, 3, white);
+          break;
+        case 15:
+          box(6, 14, 13, 9, "#ff964f", "#ac4431");
+          for (let [x, y] of [
+            [6, 10],
+            [16, 10],
+            [11, 6]
+          ]) {
+            disc(x, y, 5, "#008751");
+            disc(x, y - 1, 4, mint);
+            r(x - 2, y - 2, 3, 2, "#95ff52");
+          }
+          break;
+        case 16:
+          box(3, 4, 18, 16, violet, "#6336ae");
+          box(4, 12, 16, 8, "#df9afd", violet);
+          for (let x of [1, 17]) box(x, 9, 6, 12, violet, "#6336ae");
+          break;
+        case 19:
+          box(2, 1, 20, 22, "#4c6696", ink);
+          for (let y = 4; y < 20; y += 6) {
+            r(4, y, 16, 4, ink);
+            r(5, y + 1, 3, 2, mint);
+            r(10, y + 1, 8, 2, blue);
+          }
+          break;
+        case 20:
+          box(2, 8, 20, 14, mint, "#1e9996");
+          box(6, 2, 12, 8, white);
+          r(8, 4, 8, 3, ink);
+          r(5, 13, 13, 2, ink);
+          break;
+        case 23:
+          monitor(3, 2, 18, 14);
+          box(1, 15, 22, 5, "#ffaf63", orange);
+          r(3, 19, 3, 4, ink);
+          r(18, 19, 3, 4, ink);
+          break;
+        default:
+          box(4, 1, 16, 22, id === 22 ? violet : blue);
+          disc(11, 7, 3, white);
+          r(8, 11, 7, 6, white);
+          r(10, 16, 3, 4, white);
+      }
+      artCache.set(id, tile.toDataURL());
+    }
+    return '<img draggable="false" class="sprite" alt="" width="' + size + '" height="' + size + '" src="' + artCache.get(id) + '">';
+  }
+  function growth() {
+    return gameMode() === 0 && s.manual !== true;
+  }
+  function autoRun() {
+    var _a;
+    if (!growth()) return;
+    for (let n of [0, 1, 2, 3, 7]) {
+      let need = roomsFor((k) => required(k) === n).length;
+      for (let j = roster(n).length; j < need; j++)
+        sim.staff.push({ ...hire(n, sim.uid++), auto: true });
+    }
+    for (let a of sim.staff) {
+      a.absent = false;
+      a.energy = 100;
+      a.rest = 0;
+      a.shift = 0;
+    }
+    for (let r of s.rooms) if (r) r.age = 0;
+    sim.clean = 100;
+    sim.wear = 0;
+    sim.garbage = 0;
+    sim.stock = 50;
+    sim.lots = [{ n: 50, d: sim.day + 2 }];
+    if (sim.incident) {
+      (_a = sim.incident).repair ?? (_a.repair = 5);
+      sim.incident.vendor = true;
+    }
+    for (let a of sim.tickets) {
+      if (a.vendor || a.assigned != null && team(7).some((b) => b.id === a.assigned) && count(19))
+        continue;
+      let tech = team(7).find(
+        (b) => !sim.tickets.some((q) => q.assigned === b.id)
+      );
+      if (tech && count(19)) {
+        a.assigned = tech.id;
+        a.phase = "En route";
+      } else {
+        delete a.assigned;
+        a.vendor = true;
+      }
+    }
+    for (let q of sim.claims) q.due ?? (q.due = sim.clock + 5);
+    if (sim.crisis) resolveCrisis(true);
+  }
+  function growthHud() {
+    const [p, w, b] = supply(), mult = s.boost > gameTime() ? 2 : 1, done = s.claimed.length;
+    const stat = (i, v) => "<span>" + icon(i, 23) + v + "</span>";
+    set(
+      "#stats",
+      "<strong>" + icon("star", 48) + "<b>" + lv() + "</b></strong>" + stat("people", fmt(s.treated)) + "<i></i>" + stat("coin", free() ? "\u221E" : fmt(s.cash)) + btn("Boost", "\xD7" + mult, "multi") + "<i></i>" + stat("gem", s.gems) + btn("Settings", "\u2630", "menu")
+    );
+    set(
+      "#sub",
+      btn(
+        "Crew",
+        icon(14, 23) + b + "/" + (b + active().length) + (waiting().length ? " \xB7 " + waiting().length + " queued" : ""),
+        "crew"
+      ) + stat("bolt", p) + stat("drop", w) + "<em>+" + fmt(rate() * mult) + "/min</em>"
+    );
+    set(
+      "#stage",
+      btn(
+        "Goals",
+        "<b>STAGE " + Math.min(6, 1 + Math.floor(done / 3)) + '/6</b><span><i style="width:' + done / 18 * 100 + '%"></i><small>' + done + " / 18</small></span>" + icon("Goals", 30)
+      )
+    );
+    $("#stage").hidden = !!mode;
+    set("#goals", tasks(3));
+    $("#goals").hidden = !!mode;
+    set(
+      "nav",
+      ["Build", "Rooms", "Boost", "Floor", "Goals"].map(
+        (n, i) => btn(
+          n,
+          icon(n, 34) + (i === 2 ? "<b>INCOME \xD72<small>" + (mult === 2 ? Math.ceil((s.boost - gameTime()) / 1e3) + "s left" : "2 min") + "</small></b>" : n.toUpperCase()),
+          (mode === n || !mode && !i ? "blue " : "") + (i === 2 ? "wide" : "")
+        )
+      ).join("")
+    );
+    main.classList.toggle("growth", growth());
+    main.classList.toggle("manual", !growth());
+    $("#tip").hidden = move < 0 && pick < 0;
+    $("#tip").textContent = move >= 0 ? "Tap a free slot to move" : "Place " + data[pick]?.[0] + " \xB7 " + roomWidth(pick) + " slot" + (roomWidth(pick) > 1 ? "s" : "") + " \xB7 Build cancels";
+  }
+  function catalog() {
+    return '<div class="grid catalogue">' + data.map(([name, k, v, e, p, w, l, sec], i) => {
+      if (i === 18 || cat && cat !== k) return "";
+      const n = count(i), width = roomWidth(i), lock = !free() && (lv() < l ? "Level " + l : rank() < stars(i) ? stars(i) + " stars" : ""), short = !free() && s.cash < v;
+      const info = e ? "+" + fmt(e * (width + 1) / 2) + "/min" : [
+        "+16 power",
+        "+16 water",
+        "+1 builder",
+        "+15% floor income",
+        "+25% floor income"
+      ][i - 12];
+      return '<div class="card tone' + k + (lock ? " locked" : "") + '"><div class="art"><small>\u25F7 ' + sec + "s</small>" + icon(i, 61) + '<b title="Slots">' + width + '</b></div><div class="title">' + name + (n ? " <span>(" + n + ")</span>" : "") + "</div><em>" + (e ? icon("coin", 17) : "") + info + '</em><div class="utilities">' + (p > 0 ? icon("bolt", 15) + p : "") + (w > 0 ? icon("drop", 15) + w : "") + "</div>" + footprint(slot, i) + btn(
+        "buy " + i,
+        lock ? icon("lock", 18) + lock : free() ? "Build" : icon("coin", 21) + fmt(v),
+        "buy" + (short ? " short" : ""),
+        !!lock
+      ) + "</div>";
+    }).join("") + "</div>";
+  }
+  function roomList() {
+    const all = upIds(), allCost = all.reduce((n, i) => n + cost(i), 0);
+    return '<div class="overview">' + icon("Rooms", 26) + count() + " rooms " + icon("Floor", 26) + sim.layout.length + " floors <em>+" + fmt(rate()) + "/min</em></div>" + (all.length ? btn(
+      "all",
+      "UPGRADE ALL (" + all.length + ") " + icon("coin", 20) + fmt(allCost),
+      "buy blue"
+    ) : "") + (ids().map((i) => {
+      let r = s.rooms[i];
+      if (!open(r))
+        return row(
+          icon(r.t, 32) + data[r.t][0] + " \xB7 " + levelLabel(i) + "<br>" + status(r, i)
+        );
+      return '<div class="roomline">' + btn(
+        "detail " + i,
+        icon(r.t, 42) + "<span>" + data[r.t][0] + " <small>Lv " + r.l + "</small><br><small>" + levelLabel(i) + " \xB7 " + (bay(i) + 1) + (r.span ? "\u2013" + (bay(i) + r.span) : "") + "</small> <em>" + benefit(i, r.l) + "</em></span>",
+        "details"
+      ) + (r.l < 5 ? btn("up " + i, icon("coin", 18) + fmt(cost(i)), "blue") : "<em>MAX</em>") + "</div>";
+    }).join("") || row("No rooms here yet." + buy("Build", "Build a room")));
+  }
   var $ = (q) => document.querySelector(q);
   var canvas = $("canvas");
   var panel = $("#panel");
@@ -1610,6 +2640,7 @@ header{display:block;left:8px;right:8px;top:8px}
     }
     assign(now2);
     if (done.length) {
+      autoRun();
       sound(880);
       notify(
         done.length === 1 ? done[0] + " is open!" : done.length + " rooms completed!"
@@ -1739,7 +2770,7 @@ header{display:block;left:8px;right:8px;top:8px}
   var fl = (i) => levelOf(i).z;
   var bay = (i) => i % cols();
   var clamp = (x, m = 0, M = 100) => Math.min(M, Math.max(m, x));
-  var rank = () => Math.min(
+  var rank = () => growth() ? Math.min(5, 1 + Math.floor((count() + s.floors - 3) / 4)) : Math.min(
     5,
     1 + Math.floor(s.treated / 12),
     1 + Math.floor(Math.max(0, sim.rep - 50) / 10)
@@ -1801,7 +2832,7 @@ header{display:block;left:8px;right:8px;top:8px}
   function message(x) {
     sim.events.unshift("Day " + sim.day + " \xB7 " + x);
     sim.events.length = Math.min(sim.events.length, 16);
-    notify(x);
+    if (!growth()) notify(x);
   }
   function problem(k) {
     if (isIT(k)) return ticket(k);
@@ -2064,6 +3095,7 @@ header{display:block;left:8px;right:8px;top:8px}
   function simulate(dt) {
     let m = sim;
     m.clock += dt;
+    if (growth() && Math.floor(m.clock) !== Math.floor(m.clock - dt)) autoRun();
     staffStep(dt);
     repair(dt);
     economicStep(dt);
@@ -2075,7 +3107,11 @@ header{display:block;left:8px;right:8px;top:8px}
       arrive("ER");
       m.ambulance = 0;
     }
-    if (m.clock >= m.next) {
+    if (growth() && m.clock >= m.next) {
+      if (count(19)) ticket(Math.floor(m.clock / 60) % 2);
+      m.next += 100;
+    }
+    if (m.clock >= m.next && !growth()) {
       problem(
         m.next === 40 ? 0 : m.next === 105 ? 1 : Math.floor(Math.random() * 17)
       );
@@ -2112,7 +3148,7 @@ header{display:block;left:8px;right:8px;top:8px}
         Maintenance: count() * 12,
         Interest: m.loan * 0.05
       };
-      for (let [k, v] of Object.entries(cost2)) book(k, v);
+      if (!growth()) for (let [k, v] of Object.entries(cost2)) book(k, v);
       m.history.unshift({ day: m.day, ...m.ledger });
       m.history = m.history.slice(0, 7);
       m.day++;
@@ -2583,9 +3619,9 @@ header{display:block;left:8px;right:8px;top:8px}
       "<em>" + roles[role] + " desks \xB7 " + assigned.length + " / " + 2 * (r.span || 1) + "</em><br>" + assigned.map((a) => a.name).join(", ") + recruitment(role)
     );
   }
-  var campaigns = ["Career", "Sandbox", "Challenge", "Survival"];
+  var campaigns = ["Growth", "Sandbox", "Challenge", "Survival"];
   var modeText = [
-    "Grow your rural clinic into a five-star medical center.",
+    "Build more rooms and floors. Staff handle daily operations automatically.",
     "Unlimited coins, power, water and construction. All departments unlocked.",
     "Discharge 12 patients and open a pharmacy within 5 minutes.",
     "Survive 3 days of crises. Keep reputation above 20 and debt below 2,000 coins in overdraft."
@@ -2722,6 +3758,7 @@ header{display:block;left:8px;right:8px;top:8px}
     }
     init();
     setup3();
+    autoRun();
     if (n === 3 && sim.clock === 0) {
       sim.stock = 12;
       sim.lots = [{ n: 12, d: 2 }];
@@ -2869,7 +3906,7 @@ header{display:block;left:8px;right:8px;top:8px}
       if (open(r) && data[r.t][3]) {
         r.age = (r.age || 0) + dt * (skill(5) ? 0.6 : 1);
       }
-    if (sim.clock >= sim.nextCrisis && !sim.crisis) {
+    if (!growth() && sim.clock >= sim.nextCrisis && !sim.crisis) {
       sim.nextCrisis = sim.clock + (gameMode() === 3 ? 55 : 130);
       crisis(Math.floor(Math.random() * 8));
     }
@@ -2879,7 +3916,8 @@ header{display:block;left:8px;right:8px;top:8px}
       let first = !sim.auditDay;
       sim.auditDay = sim.day;
       for (let b of sim.staff) {
-        if (b.role < 8) b.absent = !first && !free() && Math.random() < 0.075;
+        if (b.role < 8)
+          b.absent = !growth() && !first && !free() && Math.random() < 0.075;
         if (b.absent) message(b.name + " is absent today");
       }
       let expired = sim.lots.filter((v) => v.d <= sim.day).reduce((a, v) => a + v.n, 0);
@@ -2900,7 +3938,7 @@ header{display:block;left:8px;right:8px;top:8px}
       s.cash = 1e12;
       s.gems = 9999;
     }
-    let won = gameMode() === 2 && s.treated >= 12 && count(3) || gameMode() === 3 && sim.clock >= 360 || gameMode() === 0 && rank() === 5;
+    let won = gameMode() === 2 && s.treated >= 12 && count(3) || gameMode() === 3 && sim.clock >= 360 || !growth() && gameMode() === 0 && rank() === 5;
     let lost = gameMode() === 2 && sim.clock >= 300 || gameMode() === 3 && (s.cash < -2e3 || sim.rep < 20);
     if (!sim.outcome && (won || lost)) {
       sim.outcome = won ? "Goal reached" : "Run ended";
@@ -2960,7 +3998,7 @@ header{display:block;left:8px;right:8px;top:8px}
   function hub(m) {
     let h = "";
     if (m === "Manage" || m === "Settings")
-      h += '<div class="grid shortcuts">' + ["Modes", "Response", "Operations", "Campus"].map((n) => btn(n, n, "blue")).join("") + "</div>";
+      h += '<div class="grid shortcuts">' + (growth() ? ["Modes", "Campus"] : ["Modes", "Response", "Operations", "Campus"]).map((n) => btn(n, n, "blue")).join("") + "</div>";
     if (m === "Modes") {
       h += row(
         "<em>" + campaigns[gameMode()] + " \xB7 " + (sim.outcome || "In progress") + "</em><br>" + modeText[gameMode()] + "<br>" + objective() + "<br>Each mode keeps its own save." + buy("restart", "Restart current mode", "red")
@@ -3021,8 +4059,8 @@ header{display:block;left:8px;right:8px;top:8px}
       );
     if (m === "Room" && open(s.rooms[focus])) {
       let r = s.rooms[focus];
-      h += deskInfo(focus) + row(
-        "Room equipment \xB7 " + Math.max(0, Math.ceil(600 - (r.age || 0))) + "s remaining" + buy("service", "Replace equipment \xB7 80") + (r.w > 1 ? r.w + " slots \xB7 " + (r.w + 1) / 2 + "\xD7 income" : r.span ? buy("split", "Split department") : data[r.t][3] ? "Combine adjacent rooms of this type to the right. Each extra bay adds 25% efficiency." + [2, 3].map(
+      h += (growth() ? "" : deskInfo(focus)) + row(
+        (growth() ? "" : "Room equipment \xB7 " + Math.max(0, Math.ceil(600 - (r.age || 0))) + "s remaining" + buy("service", "Replace equipment \xB7 80")) + (r.w > 1 ? r.w + " slots \xB7 " + (r.w + 1) / 2 + "\xD7 income" : r.span ? buy("split", "Split department") : data[r.t][3] ? "Combine adjacent rooms of this type to the right. Each extra bay adds 25% efficiency." + [2, 3].map(
           (n) => btn(
             "merge " + n,
             "Merge " + n + " bays \xB7 " + 300 * (n - 1),
@@ -3042,7 +4080,7 @@ header{display:block;left:8px;right:8px;top:8px}
     if (m === "Preview" && preview) {
       let d = data[preview.k];
       h += row(
-        footprint(preview.i, preview.k) + '<div class="art">' + d[8] + "</div><h2>" + d[0] + "</h2>" + levelLabel(preview.i) + " \xB7 Bay " + (bay(preview.i) + 1) + (roomWidth(preview.k) > 1 ? "\u2013" + (bay(preview.i) + roomWidth(preview.k)) : "") + " of 7<br>" + d[7] + " seconds \xB7 " + (d[4] < 0 ? "Supplies 16 power" : d[5] < 0 ? "Supplies 16 water" : "Power " + d[4] + " \xB7 Water " + d[5]) + "<br>" + (waiting().length || !supply()[2] ? "Will wait in construction queue" : "Builder available") + buy(
+        footprint(preview.i, preview.k) + '<div class="art">' + icon(preview.k, 72) + "</div><h2>" + d[0] + "</h2>" + levelLabel(preview.i) + " \xB7 Bay " + (bay(preview.i) + 1) + (roomWidth(preview.k) > 1 ? "\u2013" + (bay(preview.i) + roomWidth(preview.k)) : "") + " of 7<br>" + d[7] + " seconds \xB7 " + (d[4] < 0 ? "Supplies 16 power" : d[5] < 0 ? "Supplies 16 water" : "Power " + d[4] + " \xB7 Water " + d[5]) + "<br>" + (waiting().length || !supply()[2] ? "Will wait in construction queue" : "Builder available") + buy(
           "confirm",
           free() ? "Build now" : "Build for " + fmt(d[2]),
           "green"
@@ -3258,6 +4296,7 @@ header{display:block;left:8px;right:8px;top:8px}
     return floorTravel(p, i < 0 ? 0 : fl(i), dt);
   }
   setup3();
+  autoRun();
   active().forEach((r, i) => {
     if (!r.worker) r.worker = i + 1;
   });
@@ -3277,13 +4316,13 @@ header{display:block;left:8px;right:8px;top:8px}
   var floorPrice = () => Math.round(1200 * 1.35 ** (s.floors - 3));
   var goals = [
     ["Build a Pharmacy", 3, 1, 800],
-    ["Treat 10 patients", -1, 10, 600],
+    ["Own 5 rooms", -4, 5, 600],
     ["Upgrade a room", -2, 1, 500],
     ["Open a Laboratory", 4, 1, 1600],
     ["Build a generator", 12, 1, 1e3],
     ["Reach 4 floors", -3, 4, 1700],
     ["Open Emergency", 5, 1, 2e3],
-    ["Treat 75 patients", -1, 75, 2800],
+    ["Build a water station", 13, 1, 2800],
     ["Build X-Ray", 6, 1, 3e3],
     ["Own 12 rooms", -4, 12, 3500],
     ["Open Surgery", 8, 1, 5500],
@@ -3291,7 +4330,7 @@ header{display:block;left:8px;right:8px;top:8px}
     ["Open ICU", 9, 1, 8500],
     ["Reach 8 floors", -3, 8, 1e4],
     ["Open MRI", 10, 1, 12e3],
-    ["Treat 500 patients", -1, 500, 15e3],
+    ["Own 25 rooms", -4, 25, 15e3],
     ["Open Cardiology", 17, 1, 25e3],
     ["Reach level 10", -5, 10, 4e4]
   ];
@@ -3302,7 +4341,10 @@ header{display:block;left:8px;right:8px;top:8px}
       let [name, k, v, m] = goals[i], u = Math.min(progress(k), v);
       return btn(
         "goal " + i,
-        name + '<b style="background:linear-gradient(90deg,#8de9bf ' + 100 * u / v + '%,#e2eefb 0)">' + (u === v ? "Claim +" + fmt(m) : u + " / " + v) + "</b>",
+        "<span>" + icon(
+          k >= 0 ? k : k === -2 ? "Build" : k === -3 ? "Floor" : "Rooms",
+          24
+        ) + name + '</span><b style="background:linear-gradient(90deg,#8de9bf ' + 100 * u / v + '%,#e2eefb 0)">' + (u === v ? "Claim +" + fmt(m) : u + " / " + v) + "</b>",
         "quest"
       );
     }).join("") || "All goals complete!";
@@ -3315,46 +4357,19 @@ header{display:block;left:8px;right:8px;top:8px}
     }
   };
   function hud() {
-    let [p, w, b] = supply(), boost = Math.ceil((s.boost - gameTime()) / 1e3);
-    set(
-      "#stats",
-      '<strong style="color:#ffdc72">LV ' + lv() + "</strong><span>\u{1FA99} " + (free() ? "\u221E" : fmt(s.cash)) + "</span><span>\u2764\uFE0F " + fmt(s.treated) + "</span><span>\u{1F48E} " + s.gems + "</span>" + btn("Settings", "\u2630")
-    );
-    set(
-      "#sub",
-      btn(
-        "Crew",
-        "\u{1F477} " + b + "/" + (b + active().length) + (waiting().length ? " \xB7 " + waiting().length + " waiting" : ""),
-        "crew"
-      ) + "<span>\u26A1 " + p + "</span><span>\u{1F4A7} " + w + "</span><em>+" + fmt(rate() * (boost > 0 ? 2 : 1)) + "/min</em>"
-    );
-    set(
-      "#ops",
-      btn(
-        "Manage",
-        "\u2605 " + rank() + " \xB7 D" + sim.day + " " + ("0" + hour()).slice(-2) + ":00"
-      ) + btn("Patients", "Patients " + sim.visitors.length) + btn(
-        "IT",
-        sim.tickets.length ? "IT ALERT" : "IT",
-        sim.tickets.length ? "red" : ""
-      ) + btn("Staff", "Staff")
-    );
-    $("#ops").hidden = !!mode;
+    growthHud();
     toolsHud();
     hud3();
-    set("#goals", tasks(3));
-    $("#goals").hidden = !!mode;
-    set(
-      "nav",
-      ["Build", "Rooms", "Manage", "Floor", "Goals"].map(
-        (n, i) => btn(
-          n,
-          "<span>" + ["\u{1F528}", "\u{1F3E5}", "\u{1F4CB}", "\u{1F3D7}\uFE0F", "\u{1F3C6}"][i] + "</span>" + n,
-          mode === n || !mode && !i ? "blue" : ""
-        )
-      ).join("")
-    );
-    $("#tip").textContent = move >= 0 ? "Tap a free bay to relocate \u2022 Menu cancels" : sim.incident && pick < 0 ? incidentTypes[sim.incident.k] + " \xB7 Tap Manage" : pick < 0 ? "Tap a slot to build \u2022 Hold and drag a room" : "Tap a slot for " + data[pick][0] + " \u2022 Build to cancel";
+    if (growth()) {
+      $("#ops").hidden = true;
+      $("#ribbon").hidden = true;
+    } else {
+      $("#ops").hidden = !!mode;
+      set(
+        "#ops",
+        ["Manage", "Patients", "IT", "Staff"].map((n) => btn(n, n)).join("")
+      );
+    }
   }
   var benefit = (i, l) => {
     let k = s.rooms[i].t;
@@ -3373,9 +4388,21 @@ header{display:block;left:8px;right:8px;top:8px}
     if (!m) return;
     let h = '<div class="top"><div class="flex"><h2>' + m + (m === "Build" && slot >= 0 ? " \xB7 " + levelLabel(slot) : "") + "</h2><div>" + btn("close", "\u2715", "red") + "</div></div>";
     if (["Build", "Rooms"].includes(m))
-      h += '<div class="flex">' + ["All", "Care", "Lab", "Service", "Supply", "Decor"].map((n, i) => btn("cat " + i, n, cat === i ? "blue" : "")).join("") + "</div>";
+      h += '<div class="flex tabs">' + [0, 4, 1, 2, 3, 5].map(
+        (i) => btn(
+          "cat " + i,
+          icon(["all", 1, 4, 3, "bolt", 15][i], 29) + ["All", "Care", "Lab", "Service", "Supply", "Decor"][i],
+          cat === i ? "blue" : ""
+        )
+      ).join("") + "</div>";
     h += "</div>";
-    h += hub(m);
+    if (m !== "Floor") h += hub(m);
+    if (m === "Settings" && gameMode() === 0)
+      h += btn(
+        "manual",
+        growth() ? "Auto management \xB7 On" : "Auto management \xB7 Off",
+        "buy blue"
+      );
     if (m === "Crew") {
       let jobs = [...active(), ...waiting()];
       h += '<div class="row">\u{1F477}\u{1F3FB}\u200D\u2642\uFE0F Foreman Luis \xB7 ' + supply()[2] + " builders free<br><em>" + active().length + " building \xB7 " + waiting().length + " waiting</em><br>The first project in line starts when a builder is free. Add a Crew Office under Supply for more builders.</div>";
@@ -3388,54 +4415,52 @@ header{display:block;left:8px;right:8px;top:8px}
     if (m === "Build" && !supply()[2])
       h += '<div class="row">All builders busy \xB7 Next in line #' + (waiting().length + 1) + "<br>Coins and utilities are reserved when you queue a room.</div>";
     if (m === "Build") buildState = [rank(), lv(), supply()[2]].join();
-    if (m === "Build")
-      h += '<div class="grid">' + data.map(
-        ([name, k, v, e, p, w, l, sec, ic], i) => i === 18 || cat && k !== cat ? "" : '<div class="card"><div class="art" style="background:' + ["", "#407e99", "#6c5c9d", "#3f8775", "#926c46", "#498765"][k] + '">' + ic + "</div>" + name + (i === 23 ? " \xB7 2 desks" : "") + footprint(slot, i) + "<em>" + (e ? "+" + fmt(e * (roomWidth(i) + 1) / 2) + "/min" : [
-          "+16 power",
-          "+16 water",
-          "+1 crew",
-          "+15% floor income",
-          "+25% floor income"
-        ][i - 12]) + "</em><small>" + sec + "s\u3000\u26A1" + Math.max(0, p) + "\u3000\u{1F4A7}" + Math.max(0, w) + "</small>" + btn(
-          "buy " + i,
-          !free() && rank() < stars(i) ? stars(i) + " stars" : !free() && lv() < l ? "Level " + l : "\u{1FA99} " + fmt(v),
-          "buy",
-          !free() && lv() < l || !free() && rank() < stars(i)
-        ) + "</div>"
-      ).join("") + "</div>";
-    if (m === "Rooms" || m === "Room") {
-      let all = upIds();
-      if (m === "Rooms" && all.length)
-        h += btn(
-          "all",
-          "Upgrade all \xB7 \u{1FA99} " + fmt(all.reduce((a, i) => a + cost(i), 0)),
-          "buy blue"
-        );
-      h += (m === "Rooms" ? ids() : [focus]).map((i) => {
+    if (m === "Build") h += catalog();
+    if (m === "Rooms") h += roomList();
+    if (m === "Room") {
+      h += [focus].map((i) => {
         let r = s.rooms[i], d = data[r.t];
-        return '<div class="row">' + d[8] + " " + d[0] + " \xB7 " + levelLabel(i) + " \xB7 Lv " + r.l + footprint(i, r.t) + "<br>" + (!open(r) ? status(r, i) : "<em>" + benefit(i, r.l) + "</em>" + (r.l < 5 ? " \u2192 " + benefit(i, r.l + 1) + btn("up " + i, "Upgrade \xB7 \u{1FA99} " + fmt(cost(i)), "buy") : " \xB7 MAX") + (m === "Room" ? btn("remove " + i, "Remove room", "buy red") : "")) + "</div>";
+        return '<div class="row">' + icon(r.t, 35) + " " + d[0] + " \xB7 " + levelLabel(i) + " \xB7 Lv " + r.l + footprint(i, r.t) + "<br>" + (!open(r) ? status(r, i) : "<em>" + benefit(i, r.l) + "</em>" + (r.l < 5 ? " \u2192 " + benefit(i, r.l + 1) + btn(
+          "up " + i,
+          "Upgrade \xB7 " + icon("coin", 19) + " " + fmt(cost(i)),
+          "buy"
+        ) : " \xB7 MAX") + (m === "Room" ? btn("remove " + i, "Remove room", "buy red") : "")) + "</div>";
       }).join("") || "<p>No rooms here yet.</p>";
     }
     if (m === "Goals")
-      h += '<p>Each goal gives coins, 1 gem and 12 XP.</p><div class="grid">' + tasks(99) + "</div>";
+      h += row(
+        icon("Floor", 38) + " " + count() + " rooms \xB7 " + sim.layout.length + " floors \xB7 " + rank() + " stars<br>" + (growth() ? "Earn another star every 4 rooms or floors. " : "") + "Level " + lv() + " \xB7 " + (lv() === 10 ? "MAX" : s.xp % 30 + " / 30 XP")
+      ) + '<p>Each goal gives coins, 1 gem and 12 XP.</p><div class="grid">' + tasks(99) + "</div>";
     if (m === "Boost")
-      h += btn("double", "Double income for 2 min \xB7 \u{1F48E} 2", "buy");
-    if (m === "Floor")
-      h += '<div class="row">' + (s.lift ? "\u{1F6D7} Elevator \xB7 All floors connected" : s.liftJob ? "Elevator installation<br>" + status(s.liftJob, -1) : "Stairs \xB7 " + (s.complaints || 0) + " tired visitors<br>Install one elevator for all current and future floors. Stops complaints about the stairs." + btn("lift", "Install elevator \xB7 \u{1FA99} 2.50K \xB7 10s", "buy")) + "</div>" + btn(
-        "expand",
-        "Add floor " + (s.floors + 1) + " \xB7 " + cols() + " bays \xB7 \u{1FA99} " + fmt(floorPrice()),
-        "buy"
+      h += row(
+        icon("Boost", 46) + "<h2>Double room income</h2>" + fmt(rate()) + " \u2192 <em>" + fmt(2 * rate()) + "/min</em>" + btn("double", "2 minutes \xB7 " + icon("gem", 20) + " 2", "buy")
       );
+    if (m === "Floor")
+      h += btn(
+        "expand",
+        icon("Floor", 28) + " Add floor " + (s.floors + 1) + " \xB7 7 slots " + icon("coin", 22) + fmt(floorPrice()),
+        "buy"
+      ) + '<div class="row">' + (s.lift ? "\u{1F6D7} Elevator \xB7 All floors connected" : s.liftJob ? "Elevator installation<br>" + status(s.liftJob, -1) : "Stairs \xB7 " + (s.complaints || 0) + " tired visitors<br>Install one elevator for all current and future floors. Stops complaints about the stairs." + btn(
+        "lift",
+        "Install elevator \xB7 " + icon("coin", 20) + " 2.50K \xB7 10s",
+        "buy"
+      )) + "</div>";
+    if (m === "Floor") h += hub(m);
     if (m === "Settings")
-      h += '<div class="row">Pixel Hospital Tycoon \xB7 3.0<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 10 ? "MAX" : s.xp % 30 + "/30 XP") + "<br>" + (storage ? "Autosave enabled" : "Storage unavailable") + "</div><p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Double-tap a room to zoom. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. Use Manage for finance and campus upgrades. The first two outages affect internet and hospital records. Hire IT or call a vendor.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
+      h += '<div class="row">Pixel Hospital Tycoon \xB7 3.1<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 10 ? "MAX" : s.xp % 30 + "/30 XP") + "<br>" + (storage ? "Autosave enabled" : "Storage unavailable") + "</div><p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Double-tap a room to zoom. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
     if (m === "Reset") h += btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
         "sell",
-        "Remove for \u{1FA99} " + fmt(data[s.rooms[focus].t][2] / 2),
+        "Remove for " + icon("coin", 19) + " " + fmt(data[s.rooms[focus].t][2] / 2),
         "buy red"
       );
-    h += management(m) + additional(m);
+    if (growth() && m === "Room") {
+      if (open(s.rooms[focus]))
+        h += buy("move", "Move room") + (s.rooms[focus].reno ? "" : buy("reno", "Renovate \xB7 400 \xB7 +20% income"));
+    } else if (growth() && m === "Settings")
+      h += buy("Style", "Customize hospital");
+    else if (!(growth() && m === "Floor")) h += management(m) + additional(m);
     let scroll = panel.scrollTop;
     if (keep) {
       const nextPanel = panel.cloneNode(false);
@@ -3445,6 +4470,15 @@ header{display:block;left:8px;right:8px;top:8px}
     panel.scrollTop = keep ? scroll : 0;
   }
   function act(a, i) {
+    if (a === "detail") {
+      focus = i;
+      return show("Room");
+    }
+    if (a === "manual") {
+      s.manual = growth();
+      autoRun();
+      return show("Settings");
+    }
     if (expansionAction(a, i)) return;
     if ((a === "move" || a === "remove") && s.rooms[focus]?.span && !s.rooms[focus].w)
       return notify("Split this department first");
@@ -3470,19 +4504,22 @@ header{display:block;left:8px;right:8px;top:8px}
       return show(mode);
     }
     if (a === "goal") {
+      if (s.claimed.includes(i)) return;
       let [, k, v, m] = goals[i];
       if (progress(k) < v) {
         if (k >= 0) {
+          slot = -1;
           cat = data[k][1];
           return show("Build");
         }
-        return k === -3 ? show("Floor") : k === -2 ? show("Rooms") : notify("Keep growing your hospital!");
+        return k === -3 ? show("Floor") : k === -2 ? show("Rooms") : k === -4 ? show("Build") : notify("Keep growing your hospital!");
       }
       s.claimed.push(i);
       book("Revenue", m);
       s.gems++;
       xp(12);
       notify("+" + fmt(m) + " coins \xB7 +1 gem");
+      return show(mode, true);
     }
     if (a === "lift") {
       if (s.lift || s.liftJob) return;
@@ -3503,10 +4540,19 @@ header{display:block;left:8px;right:8px;top:8px}
       if (!free() && rank() < stars(i))
         return notify("Requires " + stars(i) + " stars");
       let d = data[i], [p, w, b] = supply();
-      if (!s.rooms.includes(null)) return notify("Add a floor first");
+      if (!s.rooms.includes(null)) {
+        show("Floor");
+        return notify("Add a floor first");
+      }
       if (s.cash < d[2]) return notify("Need more coins");
-      if (p < d[4] || w < d[5])
-        return notify("Supply \u2192 " + (p < d[4] ? "Generator" : "Water Station"));
+      if (p < d[4] || w < d[5]) {
+        cat = 4;
+        pick = -1;
+        show("Build");
+        return notify(
+          "Build a " + (p < d[4] ? "Generator" : "Water Station") + " first"
+        );
+      }
       let width = roomWidth(i);
       if (!s.rooms.some((r, j) => !r && fitSlots(j, width) >= 0))
         return notify("Needs " + width + " adjacent slots");
@@ -3565,7 +4611,7 @@ header{display:block;left:8px;right:8px;top:8px}
     }
     if (a === "remove") return show("Remove");
     if (a === "sell") {
-      if (planDesks(focus).missing > planDesks().missing)
+      if (!growth() && planDesks(focus).missing > planDesks().missing)
         return notify("Staff need these desks \xB7 Build another office");
       let [p, w, b] = supply(), { t: k, l } = s.rooms[focus], d = data[k];
       if (k === 0 && count(0) === 1 || k !== 0 && d[1] <= 2 && roomsFor((x) => x !== 0 && data[x][1] <= 2).length === 1)
@@ -3766,8 +4812,8 @@ header{display:block;left:8px;right:8px;top:8px}
     let phase = t * (9.5 + i % 5 * 0.62) + i, step = Math.sin(phase) * speed, blink = (t + i * 0.71) % 3.4 < 0.13, sit = pose === "sit" || pose === "phone" || pose === "eat", hand = pose === "write" || pose === "fix" ? Math.sin(t * 14) * 1.4 : talk ? Math.sin(t * 8) : 0;
     c.save();
     c.translate(x, y);
-    let growth = staff ? 1 : [0.68, 0.88, 1, 0.94, 1.04, 1, 0.93, 0.85][i % 8];
-    c.scale(dir * width * growth, height * growth);
+    let growth2 = staff ? 1 : [0.68, 0.88, 1, 0.94, 1.04, 1, 0.93, 0.85][i % 8];
+    c.scale(dir * width * growth2, height * growth2);
     R(-5, -1, 11, 1.45, "#1a294345");
     if (pose === "sleep" || pose === "carry") {
       R(-12, -7, 24, 6, F);
@@ -4242,6 +5288,25 @@ header{display:block;left:8px;right:8px;top:8px}
       R(50, 0, 13, 7, "#294661");
       label("L" + r.l, 56, 6, 6);
       roomLife(i, r);
+      if (growth() && open(r)) {
+        let v = data[r.t][3] ? fmt(earn(i)) : r.t === 12 || r.t === 13 ? 16 * r.l : r.t === 14 ? r.l : (r.t === 15 ? 15 : 25) * r.l + "%";
+        R(1, 0, 27, 8, "#1c314eeb");
+        R(
+          3,
+          2,
+          4,
+          4,
+          r.t === 13 ? "#54caff" : r.t === 14 ? "#ff9b43" : "#ffce34"
+        );
+        label("+" + v, 17, 6, 6, F);
+        if (r.l < 5 && s.cash >= cost(i)) {
+          R(39, 0, 10, 10, "#087b59");
+          R(40, 0, 8, 8, "#22c777");
+          R(43, 2, 2, 5, F);
+          R(41, 4, 6, 1, F);
+          R(42, 3, 4, 1, F);
+        }
+      }
     }
     c.restore();
   }
