@@ -1486,6 +1486,203 @@ main #party:not(:empty) ~ #toast {
     animation: none;
   }
 }
+#intro {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: #6ec3f5;
+  transition: opacity 0.35s;
+}
+#intro[hidden] {
+  display: none;
+}
+#intro.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+#introArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+#intro h1 {
+  position: absolute;
+  top: 7%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  color: white;
+  font: clamp(38px, 12vw, 62px) / 0.95 P;
+  text-align: center;
+  text-shadow: 0 3px #17345a, 3px 0 #17345a, -3px 0 #17345a, 0 -3px #17345a, 0 7px #17345a;
+  pointer-events: none;
+}
+#intro h1 small {
+  display: block;
+  color: #ffd84a;
+  font-size: 0.52em;
+}
+#intro.asking h1 {
+  top: 3%;
+  font-size: clamp(22px, 7vw, 34px);
+}
+#introBox {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-width: 560px;
+  margin: auto;
+  padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+#intro.asking #introBox {
+  max-height: 66%;
+  overflow: auto;
+  border-top: 3px solid #4f7fb5;
+  border-radius: 16px 16px 0 0;
+  background: #192942;
+}
+#introTip {
+  margin: 0 auto 10px;
+  padding: 7px 12px;
+  width: fit-content;
+  border-radius: 9px;
+  background: #10203ad9;
+}
+#introBox .load {
+  height: 16px;
+  margin: 6px 8px 22px;
+  border: 3px solid #17345a;
+  border-radius: 9px;
+  background: #10203a;
+  overflow: hidden;
+}
+#introBox .load i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #45d98b;
+  transform-origin: left;
+  animation: loading 1.5s ease-out both;
+}
+@keyframes loading {
+  from {
+    transform: scaleX(0.04);
+  }
+}
+#introBox .start {
+  width: 100%;
+  padding: 15px;
+  border-color: #123c2b;
+  background: #2cbf6c;
+  font-size: 24px;
+  font-weight: 900;
+}
+#introBox .start.pulse {
+  animation: startPulse 1.5s infinite;
+}
+@keyframes startPulse {
+  50% {
+    box-shadow: inset 0 3px #ffffff34, 0 0 0 5px #ffffff55;
+  }
+}
+#introBox h2 {
+  margin: 4px 0 3px;
+  font-size: 20px;
+}
+#introBox .why {
+  margin: 0 0 11px;
+  color: #b6c8e6;
+  font-size: 13px;
+}
+#introBox label {
+  display: block;
+  margin: 0 0 9px;
+  text-align: left;
+}
+#introBox input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 11px;
+  border: 2px solid #4f7fb5;
+  border-radius: 9px;
+  background: #0d1b30;
+  color: white;
+  font: 16px N;
+  user-select: text;
+}
+#introBox input[type="file"] {
+  font-size: 13px;
+}
+#introBox .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+#introBox .pair.three {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+#introBox .pair button {
+  min-height: 52px;
+}
+#introBox .pair small {
+  display: block;
+  color: #d5e3f7;
+  font-size: 11px;
+}
+#introBox > button {
+  width: 100%;
+  margin-bottom: 9px;
+}
+#introBox > button small {
+  display: block;
+  font-size: 11px;
+}
+@media (max-height: 740px) {
+  #intro.asking h1 {
+    display: none;
+  }
+}
+#introBox .on {
+  border-color: #fff;
+  background: #2f8f5d;
+}
+#introBox .dye {
+  display: flex;
+  gap: 6px;
+  margin: 3px 0 9px;
+}
+#introBox .dye button {
+  flex: 1;
+  height: 42px;
+  padding: 0;
+  text-shadow: 0 0 3px #000, 0 0 3px #000;
+}
+#introBox .foot {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 8px;
+}
+#introBox .foot .start {
+  font-size: 19px;
+  padding: 12px;
+}
+#introBox .dots {
+  margin: 0 0 6px;
+  color: #ffd84a;
+  letter-spacing: 5px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #introBox .start.pulse {
+    animation: none;
+  }
+}
 #card10 .tier {
   display: flex;
   justify-content: space-between;
@@ -1608,7 +1805,7 @@ main #party:not(:empty) ~ #toast {
   }
 }
 </style>
-<main><canvas></canvas><header><div id="stats" class="flex"></div><div id="sub" class="flex"></div><div id="ops" class="flex"></div><div id="stage"></div><div id="goals" class="flex"></div><div id="ribbon"></div></header><div id="tracking" hidden></div><div id="speech" hidden></div><div id="tip">Tap + to build • Drag to explore</div><section id="panel" hidden></section><div id="card10" hidden></div><div id="views"></div><div id="tools"></div><button id="restore" data-a="hideUI">Show UI</button><nav></nav><div id="plan" hidden></div><div id="tour" hidden></div><div id="event" hidden></div><div id="party" aria-live="polite"></div><div id="photoBar"></div><div id="fly" aria-hidden="true"></div><div id="toast" hidden></div><div id="saveWarning" hidden role="alert" style="position:absolute;z-index:999;top:25%;left:5%;width:90%;padding:8px;background:#92283b;text-align:center;pointer-events:none">Local save failed. Keep this tab open and allow site storage.</div></main>
+<main><canvas></canvas><div id="intro"><canvas id="introArt" width="720" height="900"></canvas><h1><small>PIXEL</small>HOSPITAL<small>TYCOON</small></h1><div id="introBox"><p id="introTip">Loading...</p><div class="load"><i></i></div></div></div><header><div id="stats" class="flex"></div><div id="sub" class="flex"></div><div id="ops" class="flex"></div><div id="stage"></div><div id="goals" class="flex"></div><div id="ribbon"></div></header><div id="tracking" hidden></div><div id="speech" hidden></div><div id="tip">Tap + to build • Drag to explore</div><section id="panel" hidden></section><div id="card10" hidden></div><div id="views"></div><div id="tools"></div><button id="restore" data-a="hideUI">Show UI</button><nav></nav><div id="plan" hidden></div><div id="tour" hidden></div><div id="event" hidden></div><div id="party" aria-live="polite"></div><div id="photoBar"></div><div id="fly" aria-hidden="true"></div><div id="toast" hidden></div><div id="saveWarning" hidden role="alert" style="position:absolute;z-index:999;top:25%;left:5%;width:90%;padding:8px;background:#92283b;text-align:center;pointer-events:none">Local save failed. Keep this tab open and allow site storage.</div></main>
 <script>(() => {
   // node_modules/morphdom/dist/morphdom-esm.js
   var DOCUMENT_FRAGMENT_NODE = 11;
@@ -4594,6 +4791,71 @@ main #party:not(:empty) ~ #toast {
   } catch {
   }
   var tagalog = {
+    "Loading...": "Naglo-load...",
+    "START": "SIMULAN",
+    "Welcome back, Boss!": "Maligayang pagbabalik, Boss!",
+    "Your hospital earned": "Kumita ang ospital mo ng",
+    "# while you were away": "# habang wala ka",
+    "#K while you were away": "#K habang wala ka",
+    "#M while you were away": "#M habang wala ka",
+    "#B while you were away": "#B habang wala ka",
+    "Tap a room to upgrade it.": "Pindutin ang silid para i-upgrade.",
+    "Build the same rooms side by side to earn more.": "Magtabi ng parehong silid para mas malaki ang kita.",
+    "Every # levels give a room a new star.": "Bawat # level ay may bagong bituin ang silid.",
+    "An elevator stop gives a floor #% more income.": "May #% dagdag na kita ang palapag na may hinto ng elevator.",
+    "Your hospital earns even when the game is closed.": "Kumikita ang ospital mo kahit sarado ang laro.",
+    "Choose your language": "Pumili ng wika",
+    "You can change this later in Settings.": "Puwede itong palitan sa Settings.",
+    "Played before? Open your save file.": "Naglaro ka na ba? Buksan ang save file mo.",
+    "This file cannot be read.": "Hindi mabasa ang file na ito.",
+    "Back": "Bumalik",
+    "Next": "Susunod",
+    "What should we call you?": "Ano ang itatawag namin sa iyo?",
+    "Your staff will greet you by name.": "Babatiin ka ng mga tauhan sa pangalan mo.",
+    "Hospital name": "Pangalan ng ospital",
+    "Choose your look": "Piliin ang itsura mo",
+    "More hair styles, suits and hats are in the Boss menu.": "May iba pang buhok, damit at sombrero sa Boss menu.",
+    "How do you want to play?": "Paano mo gustong maglaro?",
+    "You can change these later.": "Puwede itong palitan mamaya.",
+    "Hands-on": "Ako ang bahala",
+    "I manage everything": "Ako ang mamamahala sa lahat",
+    "Relaxed": "Kalmado",
+    "Staff fix worn rooms, fewer messages": "Inaayos ng tauhan ang mga lumang silid, kaunti ang mensahe",
+    "Full graphics": "Buong graphics",
+    "Best picture": "Pinakamagandang larawan",
+    "Light graphics": "Magaan na graphics",
+    "Saves battery": "Tipid sa baterya",
+    "Music on": "May musika",
+    "Music off": "Walang musika",
+    "What do you like most?": "Ano ang pinakagusto mo?",
+    "Choose one welcome gift.": "Pumili ng isang regalo.",
+    "Caring for patients": "Pag-aalaga sa pasyente",
+    "Collecting": "Pangongolekta",
+    "Double income for # minutes": "Dobleng kita sa loob ng # minuto",
+    "Open my hospital": "Buksan ang ospital ko",
+    "Save my progress to a file": "I-save ang progreso ko sa file",
+    "Keeps it safe if the browser is cleared": "Ligtas ito kahit burahin ang browser",
+    "Your progress saves to a file": "Nase-save sa file ang progreso mo",
+    "CLAIM": "KUNIN",
+    "Patients treated": "Mga pasyenteng nagamot",
+    "Projects finished": "Mga proyektong natapos",
+    "The hospital works for up to # hours while the game is closed.": "Nagtatrabaho ang ospital nang hanggang # oras habang sarado ang laro.",
+    "Save to a file by itself": "Kusang mag-save sa file",
+    "Choose a file once. The game then saves into it every minute.": "Pumili ng file nang isang beses. Magse-save dito ang laro bawat minuto.",
+    "Waiting for your permission": "Naghihintay ng pahintulot mo",
+    "Last saved": "Huling save",
+    "Choose a save file": "Pumili ng save file",
+    "Allow saving": "Payagan ang pag-save",
+    "Stop saving to this file": "Itigil ang pag-save sa file na ito",
+    "Save a copy to my phone": "Mag-save ng kopya sa phone ko",
+    "You find it in Files, under Downloads": "Makikita ito sa Files, sa Downloads",
+    "Send a copy to Drive or a chat": "Ipadala ang kopya sa Drive o chat",
+    "This file cannot be used": "Hindi magamit ang file na ito",
+    "Saving to your file is on": "Naka-on na ang pag-save sa file mo",
+    "Earn while you are away": "Kumita habang wala ka",
+    "Your hospital works for up to # hours when the game is closed or behind another app. Claim the coins when you return.": "Nagtatrabaho ang ospital nang hanggang # oras kapag sarado ang laro o nasa ibang app ka. Kunin ang barya pagbalik mo.",
+    "Save to a file": "Mag-save sa file",
+    "Choose a file once under Backup, and the game keeps your progress there.": "Pumili ng file nang isang beses sa Backup, at doon itatago ng laro ang progreso mo.",
     "Power and water bars": "Mga bar ng kuryente at tubig",
     "The bars at the top show if electricity and water are enough. Red means not enough. Tap one to fix it.": "Ipinapakita ng mga bar sa itaas kung sapat ang kuryente at tubig. Kulang kapag pula. Pindutin para ayusin.",
     "The Boss has feelings": "May damdamin ang Boss",
@@ -6358,17 +6620,20 @@ main #party:not(:empty) ~ #toast {
     built: 0
   });
   var s = fresh();
-  var storage = true;
+  var storage = true, newHere = false;
   try {
     const current = localStorage.getItem("hospital-current");
     if (/^pixel-hospital-tycoon-v1(-[123]|-c[12])?$/.test(current)) key = current;
-    s = JSON.parse(localStorage.getItem(key)) || s;
+    const kept = localStorage.getItem(key);
+    s = JSON.parse(kept) || s;
+    newHere = !kept;
   } catch {
     storage = false;
   }
   function save() {
     if (frozen) return;
-    s.saved = Date.now();
+    // Behind another app the clock stands still, so the time of leaving is kept
+    s.saved = hiddenAt || Date.now();
     s.gameTime = nowGame;
     try {
       localStorage.setItem(key, JSON.stringify(s));
@@ -6385,7 +6650,8 @@ main #party:not(:empty) ~ #toast {
     return storage ? "Saved locally \xB7 " + new Date(s.saved).toLocaleTimeString() : "Local storage unavailable";
   }
   var pace = s.paused ? 0 : 1;
-  var nowGame = (s.gameTime ?? s.saved) + (pace ? Math.min(72e5, Math.max(0, Date.now() - s.saved)) : 0);
+  var AWAY = 288e5, hiddenAt = 0;
+  var nowGame = (s.gameTime ?? s.saved) + (pace ? Math.min(AWAY, Math.max(0, Date.now() - s.saved)) : 0);
   var gameTime = () => nowGame;
   var buildState = "";
   var mode = "";
@@ -7794,7 +8060,8 @@ main #party:not(:empty) ~ #toast {
     cat = 0;
     preview = null;
     resize();
-    away = collectBranch(since);
+    collectBranch(since);
+    away = claimOf().coins;
     show(away ? "Welcome" : "");
     save();
     notify((town ? cities[town][0] : campaigns[n]) + " \xB7 " + (old && !restart ? "Resumed" : "New hospital"));
@@ -8523,7 +8790,7 @@ main #party:not(:empty) ~ #toast {
     }
     if (m === "Goals")
       h += row(
-        icon("Floor", 38) + " " + count() + " rooms \xB7 " + sim.layout.length + " floors \xB7 " + rank() + " stars<br>" + (growth() ? "Earn another star every 4 rooms or floors. " : "") + "Level " + lv() + " \xB7 " + (lv() === 50 ? "MAX" : Math.floor(s.xp % 30) + " / 30 XP")
+        icon("Floor", 38) + " " + count() + " rooms \xB7 " + sim.layout.length + " floors \xB7 " + rank() + " stars<br>" + (growth() ? "Earn another star every 4 rooms or floors. " : "") + "Level " + lv() + " \xB7 " + (lv() === 100 ? "MAX" : Math.floor(s.xp % 30) + " / 30 XP")
       ) + goalTiles() + moreTiles() + dailyPanel() + '<p>Each goal gives coins, 1 gem and XP.</p><div class="grid">' + tasks(99) + "</div>";
     if (m === "Boost")
       h += row(
@@ -8533,7 +8800,7 @@ main #party:not(:empty) ~ #toast {
     if (m === "Floor" && !floorTab)
       h += btn("shaftView", "View stairs & elevator", "buy blue") + hub(m);
     if (m === "Settings")
-      h += '<div class="row">Pixel Hospital Tycoon \xB7 10.2<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : Math.floor(s.xp % 30) + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
+      h += '<div class="row">Pixel Hospital Tycoon \xB7 10.3<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 100 ? "MAX" : Math.floor(s.xp % 30) + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
     if (m === "Reset") h += btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
@@ -8657,6 +8924,39 @@ main #party:not(:empty) ~ #toast {
   }
   // Daily rewards and missions
   var away = 0;
+  // Money earned while the game was closed waits here until the player claims it
+  var claimOf = () => {
+    const n = (v) => Math.max(0, Math.floor(Number(v)) || 0);
+    return { coins: n(s.claim?.coins), secs: n(s.claim?.secs), sick: n(s.claim?.sick), done: n(s.claim?.done) };
+  };
+  function leaveClaim(coins, secs, sick, done) {
+    const q = claimOf();
+    s.claim = { coins: q.coins + Math.floor(coins), secs: q.secs + Math.round(secs), sick: q.sick + sick, done: q.done + done };
+    away = s.claim.coins;
+  }
+  function takeClaim(times) {
+    const q = claimOf();
+    if (!q.coins) return;
+    s.claim = null;
+    away = 0;
+    book("Revenue", q.coins * times);
+    s.earned += q.coins * times;
+    s.treated += q.sick;
+    notify("+" + fmt(q.coins * times) + " coins");
+    show(s.daily && !s.daily.got ? "Welcome" : "", true);
+  }
+  var longTime = (v) => v >= 3600 ? Math.floor(v / 3600) + "h " + Math.floor(v % 3600 / 60) + "m" : Math.max(1, Math.floor(v / 60)) + "m";
+  // Back from another app: the hospital catches up at once
+  function comeBack() {
+    if (!hiddenAt) return;
+    const gap = Date.now() - hiddenAt;
+    hiddenAt = 0;
+    if (!pace || introOn || gap < 1e3) return;
+    nowGame += Math.min(AWAY, gap);
+    tick();
+    save();
+    if (gap > 6e4 && away && !mode && !photo && !preview && pick < 0 && move < 0 && tourStep() < 0) show("Welcome");
+  }
   var today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
   var weekly = [[300, 0], [500, 0], [800, 1], [1200, 0], [1600, 1], [2000, 1], [3000, 10]];
   var loginPrize = (n) => [Math.round(weekly[n][0] * (1 + (lv() - 1) / 2)), weekly[n][1]];
@@ -8693,9 +8993,10 @@ main #party:not(:empty) ~ #toast {
     ) + "<h3>Goals</h3>";
   }
   function welcomePanel() {
+    const q = claimOf();
     return (away ? row(
-      "<b>While you were away</b>" + '<div class="big">' + icon("coin", 30) + " +" + fmt(away) + "</div>Your hospital kept earning for you." + btn("awayTwice", "Double it \xB7 " + icon("gem", 19) + " 3", "buy blue", s.gems < 3)
-    ) : "") + loginRow() + btn("close", "Continue", "buy");
+      "<b>While you were away</b><br>" + longTime(q.secs) + '<div class="big">' + icon("coin", 30) + " +" + fmt(away) + "</div>Your hospital kept earning for you." + (q.sick ? "<br>" + icon("people", 20) + " Patients treated · " + q.sick : "") + (q.done ? "<br>" + icon("Build", 20) + " Projects finished · " + q.done : "")
+    ) + btn("awayClaim", "CLAIM " + icon("coin", 22) + " " + fmt(away), "buy choice") + btn("awayTwice", "Double it \xB7 " + icon("gem", 19) + " 3", "buy blue", s.gems < 3) + row("The hospital works for up to 8 hours while the game is closed.") : "") + loginRow() + btn("close", "Continue", "buy");
   }
   // Tutorial
   function tourStep() {
@@ -13830,7 +14131,7 @@ main #party:not(:empty) ~ #toast {
   var wk = (k) => s.week?.ch === k;
   // One small card at a time above the toolbar
   var hints = [
-    ["news", () => s.built > 0, "star", "What's new", "See what changed in version 10.2.", "News"],
+    ["news", () => s.built > 0, "star", "What's new", "See what changed in version 10.3.", "News"],
     ["boss", () => count() >= 5, "star", "Put your Boss to work", "Tap a room, then send the Boss there for more income.", "Rooms"],
     ["team", () => lv() >= 4, 1, "Train your team", "Better doctors and nurses treat patients faster.", "Team"],
     ["cars", () => lv() >= 5 && count(5), 5, "Buy an ambulance", "Answer calls around town and earn extra coins.", "Ambulances"],
@@ -13855,6 +14156,7 @@ main #party:not(:empty) ~ #toast {
   var fixPrice = () => Math.min(180, 80 * wornCount());
   function sideCard() {
     const card = (pic, title, text, buttons) => '<div class="tour">' + icon(pic, 34) + "<span><b>" + title + "</b>" + text + "</span>" + buttons + "</div>";
+    if (away) return card("coin", "While you were away", "+" + fmt(away) + " coins", btn("Welcome", "Claim"));
     const bad = wornCount();
     if (bad) return card("Upgrade", bad === 1 ? "1 room is closed" : bad + " rooms are closed", "Worn-out equipment. They earn nothing.", btn("fixAll", "Fix all<br>" + icon("coin", 15) + fixPrice()) + (gameMode() === 0 ? btn("autoFix", "Auto") : ""));
     const v = faultOf();
@@ -13878,6 +14180,8 @@ main #party:not(:empty) ~ #toast {
     return [
       ["drop", "City views", "Unlock six new cities behind your hospital, from the old town to the future."],
       ["star", "Star tiers", "Every 5 levels give a room a new star and 10% more income. Rooms now go up to level 25."],
+      ["coin", "Earn while you are away", "Your hospital works for up to 8 hours when the game is closed or behind another app. Claim the coins when you return."],
+      ["Floor", "Save to a file", "Choose a file once under Backup, and the game keeps your progress there."],
       ["bolt", "Power and water bars", "The bars at the top show if electricity and water are enough. Red means not enough. Tap one to fix it."],
       ["star", "The Boss has feelings", "Your Boss can be happy, excited, scared, angry, worried, sad, surprised or sleepy."],
       ["Goals", "A longer game", "The goals now have 30 stages, and your hospital can reach level 100."],
@@ -14346,8 +14650,7 @@ main #party:not(:empty) ~ #toast {
     if (!s.manager || gameMode()) return 0;
     const minutes = clamp((Date.now() - since) / 6e4, 0, 480), coins = Math.floor(rate() * 0.3 * minutes);
     if (coins < 1 || minutes < 1) return 0;
-    book("Revenue", coins);
-    s.earned += coins;
+    leaveClaim(coins, minutes * 60, 0, 0);
     return coins;
   }
   // Save backup: every hospital on this device in one code
@@ -14386,12 +14689,13 @@ main #party:not(:empty) ~ #toast {
     }
   }
   function backupPanel() {
-    if (incoming) return row("<b>Replace the progress on this device?</b>" + Object.entries(incoming.saves).map(([k, v]) => "<br>" + (v.city ? cities[v.city]?.[0] || "Cebu" : campaigns[v.play || 0]) + " \xB7 Level " + Math.min(50, 1 + Math.floor(v.xp / 30)) + " \xB7 " + fmt(v.cash) + " coins").join("") + "<br>Your current hospitals will be overwritten.") + btn("restoreYes", "Replace my progress", "buy red") + btn("restoreNo", "Keep what I have", "buy blue");
-    return row("Your progress lives only in this browser. Keep a copy, or use it to move to another phone.<br>" + copyText()) + btn("backupCopy", "Copy backup code", "buy") + btn("backupFile", "Download backup file", "buy blue") + row('<b>Load a backup</b><br><label>Paste your code here<textarea id="backupText" rows="3" spellcheck="false" autocomplete="off"></textarea></label>' + btn("backupRead", "Load code", "buy blue") + '<label>Or choose a file<input id="backupPick" type="file" accept=".txt,text/plain"></label>');
+    if (incoming) return row("<b>Replace the progress on this device?</b>" + Object.entries(incoming.saves).map(([k, v]) => "<br>" + (v.city ? cities[v.city]?.[0] || "Cebu" : campaigns[v.play || 0]) + " \xB7 Level " + Math.min(100, 1 + Math.floor(v.xp / 30)) + " \xB7 " + fmt(v.cash) + " coins").join("") + "<br>Your current hospitals will be overwritten.") + btn("restoreYes", "Replace my progress", "buy red") + btn("restoreNo", "Keep what I have", "buy blue");
+    return row("Your progress lives only in this browser. Keep a copy, or use it to move to another phone.<br>" + copyText()) + filePart() + btn("backupCopy", "Copy backup code", "buy blue") + row('<b>Load a backup</b><br><label>Paste your code here<textarea id="backupText" rows="3" spellcheck="false" autocomplete="off"></textarea></label>' + btn("backupRead", "Load code", "buy blue") + '<label>Or choose a file<input id="backupPick" type="file" accept=".txt,text/plain"></label>');
   }
   function loadBackup(code) {
     incoming = readBackup(code);
-    if (!incoming) return notify("This backup cannot be read");
+    if (!incoming) return introOn ? introShow("This file cannot be read.") : notify("This backup cannot be read");
+    if (introOn) return restoreBackup();
     show("Backup");
   }
   function restoreBackup() {
@@ -14429,6 +14733,113 @@ main #party:not(:empty) ~ #toast {
       notify(done ? "Backup code copied!" : "Copy the code from the box");
     }
   }
+  // A linked file: the browser keeps writing the newest progress into it
+  var saveFile = null, fileBusy = false, fileTime = 0;
+  var canLink = () => typeof window.showSaveFilePicker === "function";
+  function kept(run) {
+    return new Promise((ok, no) => {
+      const q = indexedDB.open("pixel-hospital", 1);
+      q.onupgradeneeded = () => q.result.createObjectStore("files");
+      q.onerror = () => no(q.error);
+      q.onsuccess = () => {
+        const db = q.result, job = run(db.transaction("files", "readwrite").objectStore("files"));
+        job.onsuccess = () => {
+          ok(job.result);
+          db.close();
+        };
+        job.onerror = () => no(job.error);
+      };
+    });
+  }
+  async function findFile() {
+    try {
+      saveFile = await kept((f) => f.get("save")) || null;
+    } catch {
+      saveFile = null;
+    }
+  }
+  async function fileAllowed(ask) {
+    if (!saveFile) return false;
+    const how = { mode: "readwrite" };
+    try {
+      return await saveFile.queryPermission(how) === "granted" || ask && await saveFile.requestPermission(how) === "granted";
+    } catch {
+      return false;
+    }
+  }
+  async function writeFile() {
+    if (!saveFile || fileBusy || frozen || introOn) return false;
+    fileBusy = true;
+    try {
+      if (!await fileAllowed(false)) return false;
+      const out = await saveFile.createWritable();
+      await out.write(backupCode());
+      await out.close();
+      fileTime = Date.now();
+      s.copied = fileTime;
+      return true;
+    } catch {
+      return false;
+    } finally {
+      fileBusy = false;
+    }
+  }
+  async function linkFile() {
+    try {
+      saveFile = await window.showSaveFilePicker({ suggestedName: "pixel-hospital-save.txt", types: [{ description: "Pixel Hospital", accept: { "text/plain": [".txt"] } }] });
+    } catch {
+      return;
+    }
+    const was = introOn;
+    introOn = false;
+    const ok = await writeFile();
+    introOn = was;
+    if (!ok) {
+      saveFile = null;
+      notify("This file cannot be used");
+    } else {
+      try {
+        await kept((f) => f.put(saveFile, "save"));
+      } catch {
+      }
+      notify("Saving to your file is on");
+    }
+    if (introOn) introShow();
+    else if (mode === "Backup") show("Backup", true);
+  }
+  async function unlinkFile() {
+    saveFile = null;
+    fileTime = 0;
+    try {
+      await kept((f) => f.delete("save"));
+    } catch {
+    }
+    show("Backup", true);
+  }
+  async function resumeFile() {
+    if (await fileAllowed(true)) await writeFile();
+    if (mode === "Backup") show("Backup", true);
+  }
+  var copyFile = () => new File([backupCode()], "pixel-hospital-backup.txt", { type: "text/plain" });
+  var canShare = () => {
+    try {
+      return !!navigator.canShare?.({ files: [new File(["x"], "x.txt", { type: "text/plain" })] });
+    } catch {
+      return false;
+    }
+  };
+  async function shareCopy() {
+    try {
+      await navigator.share({ files: [copyFile()], title: "Pixel Hospital Tycoon" });
+      keepSafe();
+    } catch {
+    }
+  }
+  function filePart() {
+    const open2 = saveFile && fileTime;
+    return (canLink() ? row("<b>Save to a file by itself</b><br>" + (saveFile ? "<span>" + (open2 ? "On" : "Waiting for your permission") + "</span> \xB7 <span>" + clean(saveFile.name || "") + "</span>" + (open2 ? "<br>Last saved \xB7 " + new Date(fileTime).toLocaleTimeString() : "") : "Choose a file once. The game then saves into it every minute.")) + (!saveFile ? btn("fileLink", "Choose a save file", "buy") : (open2 ? "" : btn("fileAllow", "Allow saving", "buy")) + btn("fileStop", "Stop saving to this file", "buy blue")) : "") + btn("backupFile", "Save a copy to my phone<small>You find it in Files, under Downloads</small>", "buy choice") + (canShare() ? btn("fileShare", "Send a copy to Drive or a chat", "buy blue") : "");
+  }
+  setInterval(writeFile, 6e4);
   function saveBackupFile() {
     const url = URL.createObjectURL(new Blob([backupCode()], { type: "text/plain" }));
     Object.assign(document.createElement("a"), { href: url, download: "pixel-hospital-backup.txt" }).click();
@@ -14552,6 +14963,11 @@ main #party:not(:empty) ~ #toast {
       show("Settings", true);
     } else if (a === "backupCopy") copyBackup();
     else if (a === "backupFile") saveBackupFile();
+    else if (a === "fileLink") linkFile();
+    else if (a === "fileStop") unlinkFile();
+    else if (a === "fileAllow") resumeFile();
+    else if (a === "fileShare") shareCopy();
+    else if (a.startsWith("intro")) introAct(a, i);
     else if (a === "backupRead") loadBackup($("#backupText").value);
     else if (a === "restoreYes") restoreBackup();
     else if (a === "restoreNo") {
@@ -15012,6 +15428,218 @@ main #party:not(:empty) ~ #toast {
     }
   }
   setInterval(musicStep, 200);
+  // ---- Opening scene, then a few questions for a new player
+  var introOn = false, introStep = -1, introGift = 0, introEase = 1, introGround = 0;
+  var tips = ["Tap a room to upgrade it.", "Build the same rooms side by side to earn more.", "Every 5 levels give a room a new star.", "An elevator stop gives a floor 10% more income.", "Your hospital earns even when the game is closed."];
+  var gifts = [["Build", "Building", "+2,500 coins"], ["people", "Caring for patients", "Double income for 10 minutes"], ["gem", "Collecting", "+5 gems"]];
+  function introBegin() {
+    let skip = false;
+    try {
+      skip = sessionStorage.getItem("hospital-open") === "1";
+    } catch {
+    }
+    findFile();
+    if (newHere) s.ask = true;
+    if (skip) {
+      s.ask = false;
+      $("#intro").hidden = true;
+      return false;
+    }
+    introOn = true;
+    setTimeout(() => introShow(), Math.max(0, 1500 - performance.now()));
+    $("#introTip").textContent = tr(tips[Math.floor(Math.random() * tips.length)]);
+    return true;
+  }
+  function introShow(problem = "") {
+    if (!introOn) return;
+    const box = $("#introBox"), b = bossOf(), n = introStep;
+    $("#intro").classList.toggle("asking", n >= 0);
+    const dye = (k) => '<div class="dye">' + bossParts[k].map((v, j) => '<button data-a="introSet' + k + " " + j + '" aria-label="' + k + " " + (j + 1) + '" style="background:' + v + '">' + (b[k] === j ? "\u2714" : "") + "</button>").join("") + "</div>";
+    const pick2 = (a, list, now3) => '<div class="pair' + (list.length > 2 ? " three" : "") + '">' + list.map(([name, text], j) => btn(a + " " + j, name + "<small>" + text + "</small>", j === now3 ? "on" : "")).join("") + "</div>";
+    const ask = (title, why, body, next = "Next") => '<div class="dots">' + "\u25CF".repeat(n + 1) + "\u25CB".repeat(4 - n) + "</div><h2>" + title + '</h2><p class="why">' + why + "</p>" + body + '<div class="foot">' + btn("introBack", "Back", "blue") + btn("introNext", next, "start") + "</div>";
+    box.innerHTML = tr(n < 0 ? (s.ask ? "" : '<p id="introTip">' + (away ? "Your hospital earned " + icon("coin", 18) + " " + fmt(away) + " while you were away" : "Welcome back, Boss!") + "</p>") + btn("introStart", "START", "start pulse") : n === 0 ? ask(
+      "Choose your language",
+      "You can change this later in Settings.",
+      pick2("introLang", [["English", "English"], ["Tagalog", "Filipino"]], lang === "tl" ? 1 : 0) + "<label>Played before? Open your save file." + (problem ? "<br><b>" + problem + "</b>" : "") + '<input id="introPick" type="file" accept=".txt,text/plain"></label>'
+    ) : n === 1 ? ask(
+      "What should we call you?",
+      "Your staff will greet you by name.",
+      '<label>Your name<input id="introName" maxlength="12" autocomplete="off" placeholder="Boss" value="' + b.name + '"></label><label>Hospital name<input id="introSign" maxlength="20" autocomplete="off" value="' + sim.style.name + '"></label>'
+    ) : n === 2 ? ask(
+      "Choose your look",
+      "More hair styles, suits and hats are in the Boss menu.",
+      dye("skin") + dye("hair") + dye("suit") + pick2("introCut", [1, 3, 4].map((v) => [bossParts.cut[v], ""]), [1, 3, 4].indexOf(b.cut))
+    ) : n === 3 ? ask(
+      "How do you want to play?",
+      "You can change these later.",
+      pick2("introEase", [["Hands-on", "I manage everything"], ["Relaxed", "Staff fix worn rooms, fewer messages"]], introEase) + pick2("introLow", [["Full graphics", "Best picture"], ["Light graphics", "Saves battery"]], s.low ? 1 : 0) + pick2("introMusic", [["Music on", ""], ["Music off", ""]], s.music === false ? 1 : 0)
+    ) : ask(
+      "What do you like most?",
+      "Choose one welcome gift.",
+      '<div class="pair three">' + gifts.map(([pic, name, text], j) => btn("introGift " + j, icon(pic, 30) + "<br>" + name + "<small>" + text + "</small>", j === introGift ? "on" : "")).join("") + "</div>" + (canLink() ? btn("fileLink", saveFile ? "Your progress saves to a file" : "Save my progress to a file<small>Keeps it safe if the browser is cleared</small>", "buy blue", !!saveFile) : ""),
+      "Open my hospital"
+    ));
+    box.scrollTop = 0;
+  }
+  $("#introBox").addEventListener("change", (e) => {
+    if (e.target.id === "introPick") e.target.files[0]?.text().then(loadBackup);
+  });
+  function introRead() {
+    const name = (q) => $(q)?.value.replace(/[<>&"]/g, "").trim();
+    if (introStep !== 1 || !$("#introName")) return;
+    bossOf().name = name("#introName").slice(0, 12);
+    sim.style.name = name("#introSign").slice(0, 20) || "RURAL CLINIC";
+  }
+  function introAct(a, i) {
+    if (!introOn) return;
+    const b = bossOf();
+    introRead();
+    if (a === "introStart") {
+      navigator.storage?.persist?.().catch(() => {
+      });
+      if (!s.ask) return introEnd();
+      introStep = 0;
+    } else if (a === "introBack") introStep--;
+    else if (a === "introNext") {
+      if (++introStep > 4) return introEnd();
+    } else if (a === "introLang") {
+      lang = i ? "tl" : "en";
+      try {
+        localStorage.setItem("hospital-lang", lang);
+      } catch {
+      }
+    } else if (a === "introCut") b.cut = [1, 3, 4][i] ?? 1;
+    else if (a === "introEase") introEase = i ? 1 : 0;
+    else if (a === "introLow") {
+      s.low = !!i;
+      resize();
+    } else if (a === "introMusic") s.music = !i;
+    else if (a === "introGift") introGift = clamp(i, 0, 2);
+    else for (const k of ["skin", "hair", "suit"]) if (a === "introSet" + k && bossParts[k][i]) b[k] = i;
+    introShow();
+  }
+  function introEnd() {
+    const first = s.ask;
+    introOn = false;
+    try {
+      sessionStorage.setItem("hospital-open", "1");
+    } catch {
+    }
+    if (first) {
+      s.ask = false;
+      s.note = introEase ? 1 : 0;
+      s.manual = !introEase;
+      if (introEase) autoRun();
+      if (introGift === 0) gainCoins(2500);
+      else if (introGift === 1) s.boost = Math.max(s.boost, gameTime()) + 6e5;
+      else gainGems(5);
+      notify("Welcome, Boss!");
+    } else if (saveFile) resumeFile();
+    const el = $("#intro");
+    el.classList.add("leaving");
+    setTimeout(() => el.hidden = true, 380);
+    save();
+    if (!first) firstShow();
+  }
+  function firstShow() {
+    if (tourStep() < 0 && !free() && (away || !s.daily.got)) show("Welcome");
+  }
+  function introScene() {
+    // The ground sits just above the box, so the Boss is always in view
+    const el = $("#introArt"), temp = c, wide2 = main.clientWidth, high2 = main.clientHeight, zoom2 = Math.min(wide2 / 240, high2 / 330), W2 = Math.ceil(wide2 / zoom2), H2 = Math.ceil(high2 / zoom2), side = (W2 - 240) / 2;
+    const want = H2 - $("#introBox").offsetHeight / zoom2 - 42, g = introGround = introGround ? introGround + (want - introGround) * 0.15 : want, dots = Math.min(3, Math.max(1, Math.round(zoom2 * 1.5)));
+    if (el.width !== W2 * dots || el.height !== H2 * dots) {
+      el.width = W2 * dots;
+      el.height = H2 * dots;
+    }
+    c = el.getContext("2d");
+    c.save();
+    c.scale(dots, dots);
+    try {
+      const sky = ["#58b4f0", "#6ec3f5", "#86d0f8", "#a0dcfa", "#bce8fb"];
+      sky.forEach((v, j) => R(0, j * g / 5, W2, g / 5 + 1, v));
+      R(0, g, W2, H2, sky[4]);
+      disc(W2 - 40, 46, 13, "#fff3b0");
+      disc(W2 - 40, 46, 10, "#ffe066");
+      for (let j = 0; j < 4; j++) {
+        const x = (j * 83 + t * (4 + j)) % (W2 + 60) - 40, y = 26 + j * 23;
+        R(x, y, 30, 6, "#ffffffd9");
+        R(x + 6, y - 4, 16, 4, "#ffffffd9");
+      }
+      for (let j = 0; j < W2 / 17 + 1; j++) {
+        const h = 34 + j * 37 % 50, x = j * 17 - 6;
+        R(x, g - h, 15, h, j % 2 ? "#79a9cf" : "#6a9ac2");
+        for (let k = 0; k < h - 8; k += 7) for (const e of [3, 9]) R(x + e, g - h + 4 + k, 3, 3, (j * 3 + k + e) % 5 ? "#9cc6e4" : "#ffe9a3");
+      }
+      // The hospital
+      c.save();
+      c.translate(side, 0);
+      R(46, g - 84, 148, 84, "#1e3a5f");
+      R(49, g - 81, 142, 81, "#eef6fb");
+      for (let z = 0; z < 3; z++) {
+        const y = g - 78 + z * 26;
+        R(49, y + 22, 142, 4, "#b9cbdc");
+        for (let j = 0; j < 6; j++) {
+          if (z === 2 && (j === 2 || j === 3)) continue;
+          R(54 + j * 23, y, 17, 19, "#1e3a5f");
+          R(55 + j * 23, y + 1, 15, 17, Math.sin(j * 7 + z * 3 + Math.floor(t / 3)) > -0.3 ? "#ffe9a3" : "#8fd3f5");
+          R(62 + j * 23, y + 1, 1, 17, "#1e3a5f");
+        }
+      }
+      R(98, g - 30, 44, 30, "#1e3a5f");
+      R(100, g - 28, 40, 28, "#9fe3ef");
+      R(119, g - 28, 2, 28, "#1e3a5f");
+      R(94, g - 34, 52, 5, "#e3455a");
+      const name = sim.style.name, size = Math.min(12, 150 / Math.max(8, name.length));
+      R(56, g - 103, 128, 18, "#1e3a5f");
+      R(58, g - 101, 124, 14, "#fffdf2");
+      cross(66, g - 97, "#1f9d6b");
+      label(name, 126, g - 94 + size * 0.36, size, "#1e3a5f");
+      c.restore();
+      // Road, trees and the ambulance
+      R(0, g, W2, 9, "#cfd9e2");
+      R(0, g + 9, W2, 24, "#4a5b78");
+      for (let j = 0; j < W2 / 30; j++) R(j * 30, g + 20, 15, 2, "#ffe9a3");
+      R(0, g + 33, W2, H2, "#5fb36a");
+      for (let j = 0; j < 26; j++) R(j * 47 % W2, g + 38 + j * 13 % 50, 3, 2, "#4c9c58");
+      for (const x of [side + 18, side + 216]) {
+        R(x - 2, g - 14, 4, 15, "#8a5a3c");
+        disc(x, g - 22, 12, "#3f9a56");
+        disc(x - 3, g - 25, 7, "#5cb870");
+      }
+      const a = t * 34 % (W2 + 90) - 50;
+      R(a, g + 5, 38, 17, D);
+      R(a + 1, g + 6, 26, 15, F);
+      R(a + 27, g + 10, 10, 11, F);
+      R(a + 29, g + 11, 7, 5, "#8fd3f5");
+      R(a + 1, g + 15, 36, 2, red);
+      cross(a + 13, g + 11, red);
+      R(a + 12, g + 3, 6, 3, Math.sin(t * 14) > 0 ? red : "#54caff");
+      for (const e of [6, 28]) {
+        R(a + e, g + 19, 6, 6, D);
+        R(a + e + 2, g + 21, 2, 2, "#aebccd");
+      }
+      // The team waits at the door, with the Boss in front
+      c.save();
+      c.translate(side + 120, g + 6);
+      c.scale(1.6, 1.6);
+      actor(-34, -2, 4, true, 1, 0, false, "write", 0);
+      actor(-19, -2, 9, true, 1, 0, Math.sin(t) > 0.3, "check", 1);
+      actor(21, -2, 12, true, -1, 0, false, "", 6);
+      actor(35, -2, 7, false, -1, 0, Math.sin(t * 0.8) > 0.4);
+      c.restore();
+      c.save();
+      c.translate(side + 120, g + 34);
+      const big = introStep >= 0 ? 3.1 : 2.5;
+      c.scale(big, big);
+      actor(0, 0, BOSS, true, 1, 0, Math.sin(t * 1.3) > 0.5, "", 10);
+      bossDress(0, 0, 1, 0);
+      c.restore();
+    } finally {
+      c.restore();
+      c = temp;
+    }
+  }
   // Install and offline play
   var installer;
   function installable() {
@@ -15105,11 +15733,9 @@ main #party:not(:empty) ~ #toast {
     } else if (a === "awayTwice") {
       if (!away || s.gems < 3) return true;
       s.gems -= 3;
-      book("Revenue", away);
-      s.earned += away;
-      notify("+" + fmt(away) + " coins");
-      away = 0;
-      show("Welcome", true);
+      takeClaim(2);
+    } else if (a === "awayClaim") {
+      takeClaim(1);
     } else if (a === "ad") {
       const r = s.rooms[focus];
       if (!campaignsAd[i] || !open(r) || r.t !== 24 || adOn() || sim.clock < (sim.adReady || 0) || !pay2(campaignsAd[i][1])) return true;
@@ -15362,11 +15988,13 @@ main #party:not(:empty) ~ #toast {
   });
   var last = s.gameTime ?? s.saved;
   function tick() {
-    let now2 = gameTime(), dt = Math.max(0, Math.min(7200, (now2 - last) / 1e3)), coins = rate() / (dt > 20 ? disasterHit() * outageHit() * cutHit() : 1) * (dt + Math.min(dt, Math.max(0, (s.boost - last) / 1e3))) / 60 * (dt > 20 ? 0.5 + 0.1 * study(3) : 1);
+    let now2 = gameTime(), dt = Math.max(0, Math.min(AWAY / 1e3, (now2 - last) / 1e3)), coins = rate() / (dt > 20 ? disasterHit() * outageHit() * cutHit() : 1) * (dt + Math.min(dt, Math.max(0, (s.boost - last) / 1e3))) / 60 * (dt > 20 ? 0.5 + 0.1 * study(3) : 1);
     last = now2;
-    book("Revenue", coins);
-    s.earned += coins;
-    if (dt > 60) away = Math.floor(coins);
+    if (dt > 60 && !free()) leaveClaim(coins, dt, Math.floor(dt / 60 * Math.min(60, count()) * 0.1), active().filter((v) => v.end <= now2).length);
+    else {
+      book("Revenue", coins);
+      s.earned += coins;
+    }
     daily();
     awardBadges();
     weekStep();
@@ -15422,9 +16050,14 @@ main #party:not(:empty) ~ #toast {
   setInterval(tick, 200);
   setInterval(save, 2500);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) save();
+    if (document.hidden) {
+      if (!hiddenAt) hiddenAt = Date.now();
+      save();
+      writeFile();
+    } else comeBack();
   });
   window.addEventListener("pagehide", save);
+  window.addEventListener("pageshow", () => document.hidden || comeBack());
   var R = (x, y, w, h, col) => {
     c.fillStyle = col;
     c.fillRect(x, y, w, h);
@@ -17412,6 +18045,11 @@ main #party:not(:empty) ~ #toast {
     if (s.low && now2 - prev < 30) return requestAnimationFrame(draw);
     let wall = clamp((now2 - prev) / 1e3, 0, 0.24);
     prev = now2;
+    if (introOn) {
+      t += wall;
+      introScene();
+      return requestAnimationFrame(draw);
+    }
     load += (wall - load) * 0.05;
     if (tired <= 3 && !document.hidden) {
       tired = load > 0.045 ? tired + wall : 0;
@@ -17657,8 +18295,9 @@ main #party:not(:empty) ~ #toast {
   resize();
   lookAt10(1);
   tick();
+  away = claimOf().coins;
   save();
-  if (tourStep() < 0 && !free() && (away || !s.daily.got)) show("Welcome");
+  if (!introBegin()) firstShow();
   installable();
   requestAnimationFrame(draw);
 })();

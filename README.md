@@ -1,4 +1,4 @@
-# Pixel Hospital Tycoon 10.2
+# Pixel Hospital Tycoon 10.3
 
 Open index.html in a browser. The game is self-contained and stores each mode in local browser storage. Use the same browser and address to resume a save.
 
@@ -38,6 +38,9 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 - Under Floor, Beside, build a children's wing and a train station. Parking, the dormitory and the children's wing can stand left or right, and can move for free.
 - A Research Center can find cures. Mix the formula, then treat rare patients.
 - Photo mode (under Goals) hides the buttons and saves a picture.
+- New players choose a language, names, a look, a play style and a welcome gift before they start.
+- The hospital works for up to 8 hours while the game is closed or behind another app. Claim the coins when you return.
+- Under Backup, save a copy to your phone. Where the browser allows it, link a file once and the game saves into it every minute.
 - Every 5 upgrades give a room a new star and 10% more income, up to 5 stars at level 25.
 - Special guests visit: a DOH inspector, a fire inspector, the mayor, a TV reporter, an insurance officer, a movie star and a city engineer. Tap them to talk.
 - 30 goal stages and 100 hospital levels. New floors, elevator stops and buildings take longer as the hospital grows.
