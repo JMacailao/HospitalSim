@@ -909,21 +909,143 @@ nav button {
 }
 #party .banner {
   position: absolute;
-  top: 31%;
+  top: var(--notice, 60px);
   left: 50%;
-  transform: translate(-50%, -50%);
-  background: #1b2946f2;
-  border: 3px solid #ffce34;
-  border-radius: 12px;
-  padding: 13px 24px;
-  text-align: center;
-  white-space: nowrap;
-  animation: pop 0.35s ease-out;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: max-content;
+  max-width: 96%;
+  min-height: 34px;
+  box-sizing: border-box;
+  padding: 5px 13px;
+  background: #1b2946;
+  border: 2px solid #ffce34;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.2;
+  animation: slip 0.25s ease-out;
 }
 #party .banner b {
-  display: block;
-  font-size: 23px;
+  flex: none;
+  font-size: 15px;
   color: #ffdb5a;
+}
+main #toast {
+  top: var(--notice, 60px);
+  bottom: auto;
+  min-height: 34px;
+  box-sizing: border-box;
+  padding: 6px 14px;
+  border: 2px solid #4a78ad;
+  z-index: 21;
+}
+main #party:not(:empty) ~ #toast {
+  top: calc(var(--notice, 60px) + 38px);
+}
+@keyframes slip {
+  from {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+}
+.code {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 12px 0;
+}
+.code span {
+  width: 46px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #0e1a2e;
+  color: #7dffb8;
+  font: 28px P;
+}
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+.keypad .buy {
+  min-height: 54px;
+  margin: 0;
+  font-size: 20px;
+  touch-action: manipulation;
+}
+.pipes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0;
+}
+.pipes > span:first-child {
+  align-self: flex-start;
+  margin-top: 28px;
+  color: #54caff;
+}
+.pipes > span:last-child {
+  align-self: flex-end;
+  margin-bottom: 24px;
+}
+.pipes > div {
+  display: grid;
+  grid-template-columns: repeat(3, 78px);
+  gap: 3px;
+}
+.pipes button {
+  height: 78px;
+  padding: 0;
+  border-radius: 6px;
+  background: #1a2c47;
+  box-shadow: none;
+  touch-action: manipulation;
+}
+.pipes svg {
+  display: block;
+  width: 78px;
+  height: 78px;
+}
+.pipes path {
+  fill: none;
+  stroke: #8ea3bb;
+  stroke-width: 7;
+}
+.pipes .wet path {
+  stroke: #3fc0ff;
+}
+.roadbox {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0;
+}
+#road {
+  width: min(100%, 300px);
+  height: auto;
+  border-radius: 10px;
+  image-rendering: pixelated;
+}
+.spots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 8px 0;
+}
+.spots button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 9px 4px;
+  background: #24456a;
+  font-size: 13px;
+}
+.spots .on {
+  outline: 3px solid #ffce34;
 }
 #party i {
   position: absolute;
@@ -2729,6 +2851,22 @@ nav button {
           disc(19, 18, 4, gold);
           r(18, 16, 2, 5, orange);
           break;
+        case 34:
+          poly([[12, 2], [24, 8], [12, 14], [0, 8]], ink);
+          poly([[12, 4], [21, 8], [12, 12], [3, 8]], blue);
+          r(6, 12, 12, 6, ink);
+          r(7, 12, 10, 4, blue);
+          line(20, 8, 20, 16, 1, gold);
+          r(19, 16, 3, 4, gold);
+          break;
+        case 35:
+          poly([[12, 0], [20, 12], [12, 23], [4, 12]], ink);
+          disc(12, 15, 8, ink);
+          disc(12, 15, 6, rose);
+          poly([[12, 3], [17, 12], [7, 12]], rose);
+          r(8, 13, 2, 5, white);
+          r(9, 17, 2, 2, white);
+          break;
         case 33:
           box(3, 1, 18, 22, "#33415c", ink);
           for (let y = 4; y < 20; y += 5) {
@@ -3642,7 +3780,9 @@ nav button {
     ["Food Court", 3, 4200, 1700, 2, 2, 2, 10, "\u{1F35C}"],
     ["Gift Shop", 3, 1500, 620, 1, 0, 2, 7, "\u{1F381}"],
     ["Mini Mart", 3, 2100, 860, 1, 0, 3, 8, "\u{1F6D2}"],
-    ["Server Room", 4, 2800, 0, 3, 1, 2, 9, "\u{1F5A7}"]
+    ["Server Room", 4, 2800, 0, 3, 1, 2, 9, "\u{1F5A7}"],
+    ["Medical School", 3, 4800, 0, 2, 1, 6, 12, "\u{1F393}"],
+    ["Blood Bank", 3, 3600, 0, 2, 2, 4, 10, "\u{1FA78}"]
   );
   // Short effect text for rooms that help the whole hospital
   var perk = (k, l) => ({
@@ -3652,10 +3792,14 @@ nav button {
     27: "+" + 6 * l + "% Care income",
     28: "+" + 4 * l + "% total income",
     33: "+" + 3 * l + "% total income",
+    34: "+" + 2 * Math.min(6, l) + " graduates",
+    35: "+" + 10 * l + " blood bags",
     29: "+" + l + (l === 1 ? " research level" : " research levels")
   })[k];
-  var perkTag = (k, l) => ({ 24: 20 * l + "%", 25: 8 * l, 26: 6 * l + "%", 27: 6 * l + "%", 28: 4 * l + "%", 29: "LAB", 33: 3 * l + "%" })[k];
+  var perkTag = (k, l) => ({ 24: 20 * l + "%", 25: 8 * l, 26: 6 * l + "%", 27: 6 * l + "%", 28: 4 * l + "%", 29: "LAB", 33: 3 * l + "%", 34: 2 * Math.min(6, l), 35: 10 * l })[k];
   var perkInfo = {
+    34: "Each level has room for 2 more graduates, up to level 6.",
+    35: "Each level stores 10 more bags and makes donation days faster.",
     33: "Fast computers help every room work better. Each level adds 3% total income.",
     25: "Each level adds 8 power and 8 water. A Generator or Water Station gives more of one.",
     26: "Patients pay more where they feel safe, and guards keep the queues calm. Risky event choices also go well more often.",
@@ -3708,6 +3852,223 @@ nav button {
   } catch {
   }
   var tagalog = {
+    "Medical School": "Paaralang Medikal",
+    "Blood Bank": "Bangko ng Dugo",
+    "+# graduates": "+# nagtapos",
+    "+# blood bags": "+# supot ng dugo",
+    "Each level has room for # more graduates, up to level #": "Bawat level ay may lugar para sa # pang nagtapos, hanggang level #",
+    "Each level stores # more bags and makes donation days faster.": "Bawat level ay nag-iimbak ng # pang supot at nagpapabilis ng araw ng donasyon.",
+    "Maintenance crew": "Tauhan sa pagkukumpuni",
+    "Technicians fix broken rooms without you, and breakdowns happen less often.": "Inaayos ng mga technician ang mga sirang silid kahit wala ka, at mas bihira ang mga sira.",
+    "technicians": "technician",
+    "Repair time": "Oras ng pagkukumpuni",
+    "With one more": "Kung may isa pa",
+    "Hire a technician": "Kumuha ng technician",
+    "Your technicians finish in #s": "Matatapos ang mga technician mo sa loob ng #s",
+    "Generator out of fuel": "Naubusan ng gasolina ang henerador",
+    "The tank is empty.": "Walang laman ang tangke.",
+    "Water pipes are loose": "Maluwag ang mga tubo ng tubig",
+    "The water cannot get through.": "Hindi makadaan ang tubig.",
+    "Server crashed": "Tumigil ang server",
+    "It needs a code to start again.": "Kailangan ng code para gumana ulit.",
+    "Fill the tank": "Punuin ang tangke",
+    "Stop when the fuel is in the green zone.": "Itigil kapag nasa berdeng bahagi ang gasolina.",
+    "Pour fuel": "Magbuhos ng gasolina",
+    "Stop!": "Itigil!",
+    "Not enough fuel. Try again.": "Kulang ang gasolina. Subukan ulit.",
+    "Too much fuel. Try again.": "Sobra ang gasolina. Subukan ulit.",
+    "Restart the server": "I-restart ang server",
+    "Now type the code.": "I-type na ang code.",
+    "Remember this code. It hides when you start typing.": "Tandaan ang code na ito. Mawawala ito kapag nagsimula kang mag-type.",
+    "Wrong code. Here is a new one.": "Maling code. Narito ang bago.",
+    "Connect the pipe": "Ikonekta ang tubo",
+    "Tap a piece to turn it. Lead the water from the arrow to the drop.": "Pindutin ang piraso para paikutin. Dalhin ang tubig mula sa palaso hanggang sa patak.",
+    "Ambulance driver": "Drayber ng ambulansya",
+    "Avoid the traffic and collect coins.": "Umiwas sa trapiko at mangolekta ng barya.",
+    "The patient is safe!": "Ligtas na ang pasyente!",
+    "Perfect driving!": "Perpektong pagmamaneho!",
+    "Hits #": "Bangga #",
+    "Coins #": "Barya #",
+    "\u25c0 Left": "\u25c0 Kaliwa",
+    "Right \u25b6": "Kanan \u25b6",
+    "Drive": "Magmaneho",
+    "Drive there yourself": "Ikaw ang magmaneho",
+    "A short driving game with bonus coins": "Maikling laro ng pagmamaneho na may dagdag na barya",
+    "Inspection": "Inspeksyon",
+    "Hospital inspection": "Inspeksyon ng ospital",
+    "Cleanliness": "Kalinisan",
+    "Happy patients": "Masayang pasyente",
+    "Trained staff": "Sanay na staff",
+    "Working equipment": "Gumaganang kagamitan",
+    "The inspector is here!": "Narito na ang inspektor!",
+    "The inspector visits from level #": "Bumibisita ang inspektor mula level #",
+    "The inspector visits from level #.": "Bumibisita ang inspektor mula level #.",
+    "The inspector is looking around now!": "Umiikot na ngayon ang inspektor!",
+    "Next visit in #s": "Susunod na bisita sa loob ng #s",
+    "An inspector comes every # game days. A high score gives coins and gems.": "May inspektor na dumarating tuwing # araw sa laro. Ang mataas na puntos ay may barya at hiyas.",
+    "Your score now": "Puntos mo ngayon",
+    "Score now #": "Puntos ngayon #",
+    "Clean the whole hospital": "Linisin ang buong ospital",
+    "Everything is clean!": "Malinis na ang lahat!",
+    "Fix the broken room": "Ayusin ang sirang silid",
+    "Inspections": "Mga inspeksyon",
+    "Graduation day!": "Araw ng pagtatapos!",
+    "Graduates join your team already trained. More doctors and nurses make every treatment faster.": "Sanay na ang mga nagtapos kapag sumali sa team. Mas bumibilis ang gamutan kapag mas maraming doktor at nurse.",
+    "Graduates": "Mga nagtapos",
+    "Nurse class": "Klase ng nurse",
+    "Doctor class": "Klase ng doktor",
+    "Upgrade this room to teach more students.": "I-upgrade ang silid na ito para makapagturo sa mas maraming estudyante.",
+    "Every place is filled.": "Puno na ang lahat ng lugar.",
+    "Train a nurse": "Magsanay ng nurse",
+    "Train a doctor": "Magsanay ng doktor",
+    "Donors are arriving!": "Dumarating na ang mga donor!",
+    "Each emergency patient uses # bag and pays #% more. In a disaster, # bags add # points to your score.": "Gumagamit ng # supot ang bawat pasyenteng emergency at nagbabayad ng #% dagdag. Sa sakuna, ang # supot ay nagdaragdag ng # puntos.",
+    "Bags used": "Nagamit na supot",
+    "Donation day": "Araw ng donasyon",
+    "Next donation day": "Susunod na araw ng donasyon",
+    "The fridge is full": "Puno na ang ref",
+    "Start a donation day": "Magsimula ng araw ng donasyon",
+    "Empty": "Walang laman",
+    "Flowers": "Bulaklak",
+    "Small tree": "Maliit na puno",
+    "Bench": "Bangko",
+    "Fountain": "Fountain",
+    "Vegetables": "Gulay",
+    "Lantern": "Parol",
+    "Buy the roof garden first. It is under Floor, in the Roof list.": "Bilhin muna ang hardin sa bubong. Nasa Palapag ito, sa listahan ng Bubong.",
+    "Open Floor": "Buksan ang Palapag",
+    "Rooftop garden": "Hardin sa bubong",
+    "Patients rest here. Each different item makes patients happier and adds #% total income.": "Dito nagpapahinga ang mga pasyente. Bawat ibang gamit ay nagpapasaya sa pasyente at may dagdag na #% kabuuang kita.",
+    "Different items": "Iba-ibang gamit",
+    "Choose for spot #": "Pumili para sa puwesto #",
+    "View the garden": "Tingnan ang hardin",
+    "Design the garden": "Idisenyo ang hardin",
+    "Garden": "Hardin",
+    "Themes": "Mga tema",
+    "Classic": "Klasiko",
+    "Ocean": "Dagat",
+    "Forest": "Gubat",
+    "Sunset": "Takipsilim",
+    "Space": "Kalawakan",
+    "Candy": "Kendi",
+    "Royal": "Maharlika",
+    "Use this look in every room": "Gamitin ang itsurang ito sa lahat ng silid",
+    "Every room has the new look!": "May bagong itsura na ang lahat ng silid!",
+    "# The first choice is the original look. A theme costs #": "# Ang unang pagpipilian ang orihinal na itsura. Ang tema ay #",
+    "Sofa": "Sopa",
+    "Bookshelf": "Istante ng libro",
+    "Television": "Telebisyon",
+    "Toy box": "Kahon ng laruan",
+    "Save a backup": "Mag-save ng backup",
+    "Clearing your browser deletes this hospital.": "Mabubura ang ospital na ito kapag nilinis ang browser.",
+    "Back up": "Mag-backup",
+    "Last backup": "Huling backup",
+    "Never": "Wala pa",
+    "Today": "Ngayong araw",
+    "# day ago": "# araw na ang nakalipas",
+    "# days ago": "# araw na ang nakalipas",
+    "Story book": "Aklat ng kuwento",
+    "Patients come back several times. Your choices change what happens next.": "Bumabalik nang ilang beses ang mga pasyente. Binabago ng mga pasya mo ang susunod na mangyayari.",
+    "Not finished yet": "Hindi pa tapos",
+    "Coach Ben hurt his knee before the big game.": "Nasaktan ang tuhod ni Coach Ben bago ang malaking laro.",
+    "Give him the best treatment": "Ibigay ang pinakamahusay na gamutan",
+    "Tell him to rest at home": "Pagpahingahin siya sa bahay",
+    "His knee is stronger. He asks if he can play on Sunday.": "Mas malakas na ang tuhod niya. Tinatanong niya kung puwede siyang maglaro sa Linggo.",
+    "Say no and teach him safe exercises": "Tumanggi at turuan siya ng ligtas na ehersisyo",
+    "Let him play": "Hayaan siyang maglaro",
+    "His knee is worse because he kept running.": "Lumala ang tuhod niya dahil tumakbo pa rin siya.",
+    "Start again with a full treatment": "Magsimula ulit ng buong gamutan",
+    "Give him a bandage": "Bigyan siya ng benda",
+    "The team won! Coach Ben wants to bring the kids for check-ups.": "Nanalo ang team! Gusto ni Coach Ben na ipa-check-up ang mga bata.",
+    "Give every kid a free check-up": "Libreng check-up para sa bawat bata",
+    "Give them a discount": "Bigyan sila ng diskuwento",
+    "Coach Ben watches the game from a wheelchair.": "Nanonood si Coach Ben ng laro mula sa wheelchair.",
+    "Take him to the court yourself": "Ikaw mismo ang magdala sa kaniya sa court",
+    "Coach Ben stopped playing, but he still visits.": "Tumigil na sa paglalaro si Coach Ben, pero bumibisita pa rin siya.",
+    "Coach Ben named his team after your hospital!": "Ipinangalan ni Coach Ben ang team niya sa ospital mo!",
+    "Ate Joy is expecting a baby and works two jobs. She is very tired.": "Buntis si Ate Joy at may dalawang trabaho. Pagod na pagod siya.",
+    "Give her a free check-up every week": "Bigyan siya ng libreng check-up linggo-linggo",
+    "Tell her to sleep more": "Sabihan siyang matulog pa",
+    "The check-up finds a small problem early.": "Maagang nakita ng check-up ang isang maliit na problema.",
+    "Ask the best doctor to help": "Humingi ng tulong sa pinakamahusay na doktor",
+    "Wait one more week": "Maghintay ng isa pang linggo",
+    "Ate Joy arrives at night with strong pain.": "Dumating si Ate Joy sa gabi na matindi ang sakit.",
+    "Call the whole team": "Tawagin ang buong team",
+    "Ask her to wait for the morning": "Pahintayin siya hanggang umaga",
+    "A healthy baby girl! Ate Joy asks you to choose her name.": "Malusog na sanggol na babae! Pinapapili ka ni Ate Joy ng pangalan niya.",
+    "Name her Hope": "Pangalanan siyang Hope",
+    "Let the family choose": "Hayaang ang pamilya ang pumili",
+    "The baby came early but is growing well.": "Maagang isinilang ang sanggol pero maayos ang paglaki.",
+    "Let Ate Joy stay beside her baby": "Hayaang manatili si Ate Joy sa tabi ng sanggol",
+    "Ask her to visit in the afternoon": "Papuntahin siya sa hapon",
+    "Ate Joy and her baby are safe at home.": "Ligtas sa bahay si Ate Joy at ang sanggol niya.",
+    "The baby took her first steps in your lobby!": "Sa lobby mo unang naglakad ang sanggol!",
+    "Mr. Reyes is angry. He waited a long time and wants to complain.": "Galit si Mr. Reyes. Matagal siyang naghintay at gustong magreklamo.",
+    "Listen and say sorry": "Makinig at humingi ng paumanhin",
+    "Ask the guard to help": "Humingi ng tulong sa guwardiya",
+    "He comes back calm. He is a builder and has an idea for shorter lines.": "Kalmado siyang bumalik. Tagapagtayo siya at may ideya para umikli ang pila.",
+    "Try his idea": "Subukan ang ideya niya",
+    "Thank him and say no": "Magpasalamat at tumanggi",
+    "He wrote a bad story about you in the newspaper.": "Sumulat siya ng masamang balita tungkol sa iyo sa diyaryo.",
+    "Invite him for a tour": "Imbitahan siyang mamasyal",
+    "Ignore it": "Huwag pansinin",
+    "The lines are shorter! Mr. Reyes brings his mother to your hospital.": "Mas maikli na ang pila! Dinala ni Mr. Reyes ang nanay niya sa ospital mo.",
+    "Show them around yourself": "Ikaw mismo ang maglibot sa kanila",
+    "Ask a nurse to help them": "Patulungan sila sa nurse",
+    "Mr. Reyes needs help now. His hand is hurt.": "Kailangan ngayon ni Mr. Reyes ng tulong. Nasugatan ang kamay niya.",
+    "Treat him like anyone else": "Gamutin siya gaya ng iba",
+    "Remind him of the newspaper": "Ipaalala sa kaniya ang diyaryo",
+    "Mr. Reyes still goes to another hospital.": "Sa ibang ospital pa rin pumupunta si Mr. Reyes.",
+    "Mr. Reyes tells everyone this is the best hospital in town!": "Sinasabi ni Mr. Reyes sa lahat na ito ang pinakamagandang ospital sa bayan!",
+    "Dante sleeps in your waiting room. He says he has no home.": "Natutulog si Dante sa waiting room mo. Wala raw siyang tahanan.",
+    "Give him a warm meal and a bed": "Bigyan siya ng mainit na pagkain at kama",
+    "Call the town office": "Tawagan ang munisipyo",
+    "Dante helps the nurses carry boxes. He wants a job.": "Tumutulong si Dante sa mga nurse na magbuhat ng kahon. Gusto niya ng trabaho.",
+    "Give him a job after school": "Bigyan siya ng trabaho pagkatapos ng klase",
+    "Say he is too young": "Sabihing masyado pa siyang bata",
+    "Dante ran away from the town office. He is back.": "Tumakas si Dante sa munisipyo. Nandito siya ulit.",
+    "Ask him what he needs": "Tanungin siya kung ano ang kailangan niya",
+    "Call the office again": "Tawagan ulit ang munisipyo",
+    "Dante finished school! He wants to study nursing.": "Nakapagtapos si Dante! Gusto niyang mag-aral ng nursing.",
+    "Pay for his first year": "Bayaran ang unang taon niya",
+    "Write him a letter": "Sulatan siya ng rekomendasyon",
+    "Dante found his aunt. They come to say goodbye.": "Natagpuan ni Dante ang tiya niya. Nagpapaalam na sila.",
+    "Give them bus money": "Bigyan sila ng pamasahe",
+    "Wave goodbye": "Kumaway ng paalam",
+    "Dante is safe with his family.": "Ligtas si Dante kasama ang pamilya niya.",
+    "Nurse Dante starts work at your hospital today!": "Magsisimula ngayon si Nurse Dante sa ospital mo!",
+    "Cleaner screen": "Mas malinis na screen",
+    "Messages take turns at the top and no longer cover buttons.": "Isa-isang lumalabas ang mensahe sa itaas at hindi na natatakpan ang mga button.",
+    "Smoother game": "Mas maayos na takbo",
+    "Rooms are drawn less often, so tall hospitals run faster.": "Mas bihirang iguhit ang mga silid kaya mas mabilis ang matataas na ospital.",
+    "New repair games": "Bagong laro sa pagkukumpuni",
+    "Fill the fuel tank, connect pipes and remember the restart code.": "Punuin ang tangke, ikonekta ang tubo at tandaan ang code.",
+    "Technicians fix broken rooms for you.": "Inaayos ng mga technician ang mga sirang silid para sa iyo.",
+    "Drive to the patient yourself. Avoid traffic and collect coins.": "Ikaw ang magmaneho papunta sa pasyente. Umiwas sa trapiko at mangolekta ng barya.",
+    "New patient stories": "Bagong kuwento ng pasyente",
+    "Four new people. Your choices change what happens next.": "Apat na bagong tao. Binabago ng mga pasya mo ang susunod na mangyayari.",
+    "An inspector scores your hospital every # game days.": "Binibigyan ng inspektor ng puntos ang ospital mo tuwing # araw sa laro.",
+    "Train students to become your own doctors and nurses.": "Sanayin ang mga estudyante para maging sarili mong doktor at nurse.",
+    "Hold donation days and save blood for emergencies.": "Magdaos ng araw ng donasyon at mag-ipon ng dugo para sa emergency.",
+    "Garden and themes": "Hardin at mga tema",
+    "Choose plants for your roof garden and a theme for each room.": "Pumili ng halaman sa hardin sa bubong at tema sa bawat silid.",
+    "Backup reminder": "Paalala sa backup",
+    "The game reminds you to save a copy of your progress.": "Ipinapaalala ng laro na mag-save ng kopya ng progreso mo.",
+    "Safe driver": "Maingat na drayber",
+    "Finish # drives without a hit": "Tapusin ang # biyahe nang walang bangga",
+    "Top marks": "Pinakamataas na marka",
+    "Get # points in an inspection": "Kumuha ng # puntos sa inspeksyon",
+    "Teacher": "Guro",
+    "Graduate # students": "Magpatapos ng # estudyante",
+    "Life saver": "Tagapagligtas ng buhay",
+    "Use # bags of blood": "Gumamit ng # supot ng dugo",
+    "INSPECTOR": "INSPEKTOR",
+    "Send to: Public market": "Ipadala sa: Palengke",
+    "Send to: Elementary school": "Ipadala sa: Paaralang elementarya",
+    "Send to: Bus terminal": "Ipadala sa: Terminal ng bus",
+    "Send to: Basketball court": "Ipadala sa: Basketball court",
+    "Send to: Town church": "Ipadala sa: Simbahan ng bayan",
+    "Send to: Rice field": "Ipadala sa: Palayan",
     "Server Room": "Silid ng Server",
     "Fast computers help every room work better. Each level adds #% total income.": "Mas gumaganda ang takbo ng lahat ng silid dahil sa mabilis na computer. +#% kabuuang kita bawat level.",
     "Generator overheated": "Uminit ang henerador",
@@ -4796,6 +5157,7 @@ nav button {
   var focus = -1;
   function notify(str) {
     let o = $("#toast");
+    noticeTop();
     o.hidden = false;
     o.textContent = tr(str);
     if (/^\+.*coin/.test(str)) fx("coin");
@@ -5357,16 +5719,17 @@ nav button {
     sim.dirt[p.goal] = (sim.dirt[p.goal] || 0) + 12;
     if (p.step === 2) dose();
     if (p.step === 3) {
-      let charge = sim.fee * (p.type === "VIP" ? 300 : p.type === "ER" ? 180 : 100) * careBonus(p) * (1 + 0.1 * study(4)) * (1 + 0.06 * levels(26, 10)) * (adOn() && sim.ad.k === 1 ? 0.8 : 1) * (p.type === "ER" ? (p.night ? wk(4) ? 2 : 1.5 : 1) * (1 + 0.1 * study(7)) : 1) * (1 + 0.1 * expert(p.ill));
+      let charge = sim.fee * (p.type === "VIP" ? 300 : p.type === "ER" ? 180 : 100) * careBonus(p) * (1 + 0.1 * study(4)) * (1 + 0.06 * levels(26, 10)) * (adOn() && sim.ad.k === 1 ? 0.8 : 1) * (p.type === "ER" ? useBlood() * (p.night ? wk(4) ? 2 : 1.5 : 1) * (1 + 0.1 * study(7)) : 1) * (1 + 0.1 * expert(p.ill));
       if (p.rush && sim.rush) sim.rush.n++;
       if (p.type === "ER") s.urgent = (s.urgent || 0) + 1;
       if (adOn() && sim.ad.k === 1) sim.rep = clamp(sim.rep + 0.5);
       billing(p, charge);
       coinPops.push({ x: p.x, z: p.z, at: t });
       s.treated++;
+      s.tidy = Math.max(0, (s.tidy ?? 100) - 1);
       if (s.treated % 5 === 0) xp(3);
       p.happy = clamp(
-        p.happy - (sim.fee > 1 ? 16 : 0) - (sim.clean < 55 ? 20 : 0) + (count(7) ? 5 : 0) + (skill(6) ? 4 : 0)
+        p.happy - (sim.fee > 1 ? 16 : 0) - (sim.clean < 55 ? 20 : 0) + (count(7) ? 5 : 0) + (skill(6) ? 4 : 0) + 2 * gardenKinds()
       );
       endReview(p);
       sim.rep = clamp(sim.rep + (p.happy - 72) / 15);
@@ -5409,6 +5772,7 @@ nav button {
     parkExtraStep();
     disasterStep();
     outageStep();
+    step8();
     sim.crowd = (sim.crowd || 0) - Math.sign(sim.crowd || 0) * Math.min(Math.abs(sim.crowd || 0), dt / 30);
     repair(dt);
     economicStep(dt);
@@ -6078,7 +6442,7 @@ nav button {
     return -west() + (span < 0 ? span / 2 : clamp(x + west(), 0, span));
   }
   function roomWidth(k) {
-    return { 2: 3, 4: 2, 5: 2, 6: 2, 7: 2, 8: 2, 9: 3, 10: 2, 11: 3, 17: 2, 30: 2 }[k] || 1;
+    return { 2: 3, 4: 2, 5: 2, 6: 2, 7: 2, 8: 2, 9: 3, 10: 2, 11: 3, 17: 2, 30: 2, 34: 2 }[k] || 1;
   }
   function fitSlots(i, w, skip = -1) {
     if (i < 0) return -1;
@@ -6701,7 +7065,7 @@ nav button {
     if (isShop(r.t)) m *= shopBoost(i);
     return Math.round(data[r.t][3] * 1.42 ** ((l || r.l) - 1) * m);
   }
-  var rate = () => (sim.accredited ? 1.15 : 1) * speedFactor() * (issue(1) && !paper() ? 0.45 : issue(0) ? 0.75 : 1) * moodNow() * (1 + 0.04 * levels(28, 10)) * (1 + 0.04 * study(5)) * cityBonus() * (roofHas("garden") ? 1.05 : 1) * (1 + 0.02 * (parkDecks() + lotSize("dorm") + +parkHas("ev"))) * (1 + 0.03 * levels(33, 10)) * disasterHit() * outageHit() * s.rooms.reduce((a, r, i) => a + earn(i), 0);
+  var rate = () => (sim.accredited ? 1.15 : 1) * speedFactor() * (issue(1) && !paper() ? 0.45 : issue(0) ? 0.75 : 1) * moodNow() * (1 + 0.04 * levels(28, 10)) * (1 + 0.04 * study(5)) * cityBonus() * (roofHas("garden") ? 1.03 + 0.01 * gardenKinds() : 1) * (1 + 0.02 * (parkDecks() + lotSize("dorm") + +parkHas("ev"))) * (1 + 0.03 * levels(33, 10)) * disasterHit() * outageHit() * s.rooms.reduce((a, r, i) => a + earn(i), 0);
   var cost = (i) => Math.round((wk(3) ? 0.8 : 1) * (1 - 0.06 * study(1)) * data[s.rooms[i].t][2] * 0.35 * 1.65 ** (s.rooms[i].l - 1));
   var floorPrice = () => Math.round(1200 * 1.35 ** (s.floors - 3));
   var goals = [
@@ -6802,7 +7166,7 @@ nav button {
     panel.hidden = !m;
     hud();
     if (!m) return;
-    let h = '<div class="top"><div class="flex"><h2>' + (m === "News" ? "What's new" : m === "Medicine" ? "Pharmacy game" : m === "Disaster" ? "Disaster days" : m) + (m === "Build" && slot >= 0 ? " \xB7 " + levelLabel(slot) : "") + "</h2><div>" + btn("close", "\u2715", "red") + "</div></div>";
+    let h = '<div class="top"><div class="flex"><h2>' + (m === "News" ? "What's new" : m === "Medicine" ? "Pharmacy game" : m === "Disaster" ? "Disaster days" : m === "Technicians" ? "Maintenance crew" : m === "Drive" ? "Ambulance driver" : m === "Storybook" ? "Story book" : m) + (m === "Build" && slot >= 0 ? " \xB7 " + levelLabel(slot) : "") + "</h2><div>" + btn("close", "\u2715", "red") + "</div></div>";
     if (["Build", "Rooms"].includes(m))
       h += '<div class="flex tabs">' + [0, 4, 1, 2, 3, 5].map(
         (i) => btn(
@@ -6828,7 +7192,7 @@ nav button {
         let i = r.floor ? -2 : s.rooms.indexOf(r);
         h += '<div class="row">' + (r.floor ? "Floor" : data[r.t][0]) + (i < 0 ? " \xB7 " + (r.floor ? floorTitle(r) : liftTitle(r)) : " \xB7 " + levelLabel(i) + " \xB7 Bay " + (bay(i) + 1)) + "<br>" + status(r, i) + "</div>";
       }
-      h += btn("Build", "Choose a project", "buy blue") + btn("Team", "Train doctors and nurses", "buy blue");
+      h += btn("Technicians", "Maintenance crew \xB7 " + techs() + " / 3", "buy blue") + btn("Build", "Choose a project", "buy blue") + btn("Team", "Train doctors and nurses", "buy blue");
     }
     if (m === "Build" && !supply()[2])
       h += '<div class="row">All builders busy \xB7 Next in line #' + (waiting().length + 1) + "<br>Coins and utilities are reserved when you queue a room.</div>";
@@ -6848,7 +7212,7 @@ nav button {
     if (m === "Goals")
       h += row(
         icon("Floor", 38) + " " + count() + " rooms \xB7 " + sim.layout.length + " floors \xB7 " + rank() + " stars<br>" + (growth() ? "Earn another star every 4 rooms or floors. " : "") + "Level " + lv() + " \xB7 " + (lv() === 50 ? "MAX" : s.xp % 30 + " / 30 XP")
-      ) + btn("Achievements", icon("Goals", 24) + " Achievements \xB7 " + (s.badges || []).length + " / " + badges.length, "buy blue") + (gameMode() === 0 ? btn("Cities", icon("Floor", 24) + " Cities \xB7 " + cities.filter((v, c2) => cityOpen(c2)).length + " / 3", "buy blue") : "") + btn("Ranking", icon("star", 24) + " Ranking and weekly challenge", "buy blue") + btn("Ambulances", icon(5, 24) + " Ambulances \xB7 " + fleet().n + " / 4", "buy blue") + btn("Disaster", icon("drop", 24) + " Disaster days \xB7 " + (s.storms?.best || 0) + " / 100", "buy blue") + dailyPanel() + '<p>Each goal gives coins, 1 gem and 12 XP.</p><div class="grid">' + tasks(99) + "</div>";
+      ) + btn("Achievements", icon("Goals", 24) + " Achievements \xB7 " + (s.badges || []).length + " / " + badges.length, "buy blue") + (gameMode() === 0 ? btn("Cities", icon("Floor", 24) + " Cities \xB7 " + cities.filter((v, c2) => cityOpen(c2)).length + " / 3", "buy blue") : "") + btn("Ranking", icon("star", 24) + " Ranking and weekly challenge", "buy blue") + btn("Ambulances", icon(5, 24) + " Ambulances \xB7 " + fleet().n + " / 4", "buy blue") + btn("Disaster", icon("drop", 24) + " Disaster days \xB7 " + (s.storms?.best || 0) + " / 100", "buy blue") + btn("Inspection", icon("star", 24) + " Inspection \xB7 " + (s.audits?.best || 0) + " / 100", "buy blue") + btn("Storybook", icon(2, 24) + " Story book \xB7 " + Object.keys(s.book || {}).length + " / " + stories.length, "buy blue") + dailyPanel() + '<p>Each goal gives coins, 1 gem and 12 XP.</p><div class="grid">' + tasks(99) + "</div>";
     if (m === "Boost")
       h += row(
         icon("Boost", 46) + "<h2>Double room income</h2>" + fmt(rate()) + " \u2192 <em>" + fmt(2 * rate()) + "/min</em>" + btn("double", "2 minutes \xB7 " + icon("gem", 20) + " 2", "buy")
@@ -6857,7 +7221,7 @@ nav button {
     if (m === "Floor")
       h += btn("shaftView", "View stairs & elevator", "buy blue") + hub(m);
     if (m === "Settings")
-      h += '<div class="row">Pixel Hospital Tycoon \xB7 7.1<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : s.xp % 30 + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
+      h += '<div class="row">Pixel Hospital Tycoon \xB7 8.0<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : s.xp % 30 + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
     if (m === "Reset") h += btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
@@ -6880,12 +7244,15 @@ nav button {
       if (s.rooms[focus].t === 24 && open(s.rooms[focus])) h += adPanel();
       if (perkInfo[s.rooms[focus].t] && open(s.rooms[focus])) h += row(perkInfo[s.rooms[focus].t]);
       if (s.rooms[focus].t === 29 && open(s.rooms[focus])) h += studyPanel();
+      if (s.rooms[focus].t === 34 && open(s.rooms[focus])) h += schoolPanel();
+      if (s.rooms[focus].t === 35 && open(s.rooms[focus])) h += bloodPanel();
+      if (faults[s.rooms[focus].t] && open(s.rooms[focus])) h += btn("Technicians", "Maintenance crew \xB7 " + techs() + " / 3", "buy blue");
       h += hub(m);
       if (open(s.rooms[focus])) h += btn("remove " + focus, "Remove room", "buy red");
     }
     if (m === "Event") h += eventPanel();
     if (m === "Achievements") h += badgePanel();
-    const more = { News: newsPanel, Ambulances: fleetPanel, Story: storyPanel, Ranking: rankPanel, Surgery: surgeryPanel, Decorate: decorPanel, Backup: backupPanel, Parking: parkPanel, Dormitory: dormPanel, Garage: garagePanel, Medicine: medPanel, Disaster: disasterPanel, Repair: repairPanel }[m];
+    const more = { News: newsPanel, Ambulances: fleetPanel, Story: storyPanel, Ranking: rankPanel, Surgery: surgeryPanel, Decorate: decorPanel, Backup: backupPanel, Parking: parkPanel, Dormitory: dormPanel, Garage: garagePanel, Medicine: medPanel, Disaster: disasterPanel, Repair: repairPanel, Technicians: techPanel, Drive: drivePanel, Inspection: auditPanel, Garden: gardenPanel, Storybook: bookPanel }[m];
     if (more) h += more();
     if (m === "Team") h += teamPanel();
     if (m === "Cities") h += cityPanel();
@@ -8452,7 +8819,11 @@ nav button {
     if (mode === "Disaster") show("");
   }
   function endDisaster(q) {
-    const d = sim.dis || { k: 0, prep: [] }, score = Math.round(60 * Math.min(1, q.n / q.aim) + 40 * ready3() / 3), stars3 = score >= 90 ? 3 : score >= 55 ? 2 : score >= 25 ? 1 : 0;
+    const d = sim.dis || { k: 0, prep: [] }, bags = blood() >= 5 ? 10 : 0, score = Math.min(100, bags + Math.round(60 * Math.min(1, q.n / q.aim) + 40 * ready3() / 3)), stars3 = score >= 90 ? 3 : score >= 55 ? 2 : score >= 25 ? 1 : 0;
+    if (bags) {
+      s.blood = blood() - 5;
+      s.bloodUsed = (s.bloodUsed || 0) + 5;
+    }
     sim.rush = sim.dis = null;
     sim.nextDis = sim.clock + 900;
     sim.disReady = sim.clock + 240;
@@ -8868,19 +9239,22 @@ nav button {
 
   // ---- 7.1: supply rooms break down. Fix them with a short game, a gem or a pretend ad
   var faults = {
-    12: ["Generator overheated", "It is too hot to run.", "heat"],
-    13: ["Water pipe burst", "Water is spraying everywhere.", "valve"],
-    25: ["Fuse blown", "The wires came loose.", "wires"],
-    33: ["Server overheating", "The computers are too hot.", "heat"]
+    12: [["Generator overheated", "It is too hot to run.", "heat"], ["Generator out of fuel", "The tank is empty.", "fuel"]],
+    13: [["Water pipe burst", "Water is spraying everywhere.", "valve"], ["Water pipes are loose", "The water cannot get through.", "pipes"]],
+    25: [["Fuse blown", "The wires came loose.", "wires"]],
+    33: [["Server overheating", "The computers are too hot.", "heat"], ["Server crashed", "It needs a code to start again.", "code"]]
   };
   var wires = [["Red", "#e8455a"], ["Blue", "#3f8fd0"], ["Yellow", "#ffce34"], ["Green", "#37b98a"]];
   // These shops are made up for the game. No real advertiser is involved.
   var tvSpots = [["Aling Nena's Fishball", "Hot, crispy and only on our street!", 30], ["Kape ni Mang Ben", "Good morning starts with one cup.", 7], ["Tricycle Express", "We take you there. Mostly on time.", 5]];
   var repair2 = null;
-  var faultOf = () => sim.outage && faults[s.rooms[sim.outage.i]?.t];
+  var faultOf = () => sim.outage && faults[s.rooms[sim.outage.i]?.t]?.[sim.outage.v || 0];
   var outageHit = () => faultOf() ? 0.85 : 1;
-  function breakRoom(i) {
-    sim.outage = { i, end: sim.clock + 240 };
+  function breakRoom(i, v) {
+    const most = faults[s.rooms[i].t].length;
+    // Each room type takes turns between its problems
+    sim.turns ?? (sim.turns = {});
+    sim.outage = { i, v: v ?? (sim.turns[s.rooms[i].t] = ((sim.turns[s.rooms[i].t] ?? Math.floor(Math.random() * 2)) + 1) % most), start: sim.clock, end: sim.clock + techTime[techs()] };
     sim.nextOutage = sim.clock + 300;
     repair2 = null;
     fx("crane");
@@ -8891,7 +9265,7 @@ nav button {
       if (!open(s.rooms[q.i]) || !faultOf()) sim.outage = null;
       else if (sim.clock > q.end && mode !== "Repair") {
         sim.outage = null;
-        sim.nextOutage = sim.clock + 240;
+        sim.nextOutage = sim.clock + 240 * (1 + 0.3 * techs());
         notify("The crew fixed the problem");
       }
       return;
@@ -8906,7 +9280,7 @@ nav button {
   function repairDone(bonus) {
     if (!sim.outage) return;
     sim.outage = repair2 = null;
-    sim.nextOutage = sim.clock + 200 + Math.random() * 120;
+    sim.nextOutage = sim.clock + (200 + Math.random() * 120) * (1 + 0.3 * techs());
     s.fixed = (s.fixed || 0) + 1;
     xp(2);
     show("");
@@ -8924,11 +9298,12 @@ nav button {
   function repairPanel() {
     const v = faultOf(), q = repair2;
     if (!v) return row("Everything works.") + btn("close", "Continue", "buy");
-    const head = row(icon(s.rooms[sim.outage.i].t, 40) + " <b>" + v[0] + "</b><br>" + v[1] + "<br>Total income is 15% lower until it is fixed.");
-    if (!q) return head + btn("fixPlay", "Play to fix it \xB7 Free<small>You also get bonus coins</small>", "buy choice") + btn("fixGem", "Fix now \xB7 " + icon("gem", 19) + " 1", "buy blue", !free() && s.gems < 1) + btn("fixAd", "Watch a short ad \xB7 10s", "buy blue");
+    const head = row(icon(s.rooms[sim.outage.i].t, 40) + " <b>" + v[0] + "</b><br>" + v[1] + "<br>Total income is 15% lower until it is fixed." + (techs() ? "<br>Your technicians finish in " + Math.max(0, Math.ceil(sim.outage.end - sim.clock)) + "s" : ""));
+    if (!q) return head + btn("fixPlay", "Play to fix it \xB7 Free<small>You also get bonus coins</small>", "buy choice") + btn("fixGem", "Fix now \xB7 " + icon("gem", 19) + " 1", "buy blue", !free() && s.gems < 1) + btn("fixAd", "Watch a short ad \xB7 10s", "buy blue") + btn("Technicians", "Maintenance crew \xB7 " + techs() + " / 3", "buy blue");
     if (q.ad) return row('<div class="tv">' + icon(q.ad[2], 64) + "<b>" + q.ad[0] + "</b><span>" + q.ad[1] + '</span></div><div class="op"><i id="fixBar" style="left:0;width:0"></i></div>This is a pretend ad made for the game.');
     if (v[2] === "heat") return row('<b>Cool it down</b><br>Tap fast until the heat is gone.<div class="op"><i id="fixBar" class="hot" style="left:0;width:' + q.heat + '%"></i></div>') + btn("fixTap", "Cool it!", "buy big2") + btn("close", "Stop", "buy blue");
     if (v[2] === "valve") return row("<b>Close the valve \xB7 " + q.n + ' / 3</b><br>Tap when the marker is in the green zone.<div class="op"><i style="left:' + q.zone + '%;width:26%"></i><b id="fixNeedle"></b></div>' + q.text) + btn("fixTap", "Turn the valve!", "buy big2") + btn("close", "Stop", "buy blue");
+    if (v[2] !== "wires") return repairMore(v[2], q);
     return row("<b>Connect the wires</b><br>Tap the colors in this order." + '<div class="wires">' + q.list.map((k, i) => '<span style="background:' + wires[k][1] + '"' + (i < q.n ? ' class="on"' : "") + ">" + (i < q.n ? "\u2713" : i + 1) + "</span>").join("") + "</div>" + q.text) + '<div class="grid wirepad">' + wires.map(([name, col], k) => '<button data-a="fixWire ' + k + '" class="buy" style="background:' + col + '">' + name + "</button>").join("") + "</div>" + btn("close", "Stop", "buy blue");
   }
   function repairStart(ad) {
@@ -8936,7 +9311,7 @@ nav button {
     if (!v) return show("");
     if (ad) repair2 = { ad: tvSpots[Math.floor(Math.random() * tvSpots.length)], left: 10 };
     else {
-      repair2 = { heat: 100, n: 0, text: "", list: [0, 1, 2, 3].sort(() => Math.random() - 0.5) };
+      repair2 = { heat: 100, level: 0, pour: false, code: newCode(), typed: [], pipes: pipeBoard(), n: 0, text: "", list: [0, 1, 2, 3].sort(() => Math.random() - 0.5) };
       repairZone();
     }
     show("Repair", true);
@@ -8977,6 +9352,10 @@ nav button {
     } else if (v[2] === "heat") {
       q.heat = Math.min(100, q.heat + wall * 10);
       if (bar) bar.style.width = q.heat + "%";
+    } else if (v[2] === "fuel") {
+      if (q.pour) q.level += wall * 46;
+      if (q.level > 99) repairPour();
+      if (needle) needle.style.left = Math.min(98, q.level) + "%";
     } else if (needle) needle.style.left = valvePos() + "%";
   }
   function drawOutage(i, r, u, y, w) {
@@ -8997,11 +9376,17 @@ nav button {
       }
     } else {
       for (let j = 0; j < 7; j++) puff(u + 6 + j * 5, y + 18, j / 7, "70,74,88", 4);
-      for (let j = 0; j < 5; j++) {
+      if (!sim.outage.v) for (let j = 0; j < 5; j++) {
         const z = 4 + 4 * Math.abs(Math.sin(t * 6 + j * 2));
         R(u + 7 + j * 6, y + 34 - z, 3, z, "#ff6a3c");
         R(u + 8 + j * 6, y + 34 - z * 0.5, 1, z * 0.5, "#ffce34");
       }
+    }
+    for (let j = 0; j < techs(); j++) {
+      const x = u + w - 9 - j * 11;
+      actor(x, y + 40, 12 + j, true, -1, 0, false, "fix", 5);
+      R(x - 4, y + 20, 8, 3, "#ffce34");
+      if (Math.sin(t * 9 + j) > 0.4) R(x - 9, y + 27 + Math.sin(t * 20) * 2, 2, 2, "#fff7a8");
     }
     const up = Math.sin(t * 5) * 1.3;
     R(u + w / 2 - 21, y + 9 + up, 42, 11, D);
@@ -9046,12 +9431,613 @@ nav button {
     R(3, 33, 44, 1, "#56677c");
   }
 
+  // ---- 8.0: technicians, ambulance driving, inspections, school, blood bank, garden, themes, backup reminder
+  var spend8 = (n) => !free() && s.cash < n ? (notify("Need more coins"), false) : (book("Projects", n), true);
+  var price8 = (n) => free() ? "Free" : icon("coin", 18) + fmt(n);
+  // Technicians make breakdowns rarer and repair them alone
+  var techs = () => clamp(Math.floor(Number(s.techs)) || 0, 0, 3);
+  var techTime = [240, 120, 75, 45];
+  var techPrice = () => 2500 * 3 ** techs();
+  function techPanel() {
+    const n = techs();
+    return row(icon(14, 34) + " <b>Maintenance crew</b><br>Technicians fix broken rooms without you, and breakdowns happen less often.<br><b>" + n + " / 3</b> technicians") + row("Repair time \xB7 <em>" + techTime[n] + "s</em>" + (n < 3 ? "<br>With one more \xB7 <em>" + techTime[n + 1] + "s</em>" : "")) + (n < 3 ? btn("tech", "Hire a technician \xB7 " + price8(techPrice()), "buy") : "") + btn("close", "View hospital", "buy blue");
+  }
+  // More repair games
+  var pipeTiles = [
+    [[3, 1], [3, 2], null, null, [0, 2], null, null, [0, 1], [3, 1]],
+    [[3, 2], null, null, [0, 1], [3, 1], [3, 2], null, null, [0, 1]],
+    [[3, 2], null, null, [0, 2], null, null, [0, 1], [3, 1], [3, 1]]
+  ];
+  var ends = (v) => v.bend ? [v.turn % 4, (v.turn + 1) % 4] : [v.turn % 2, v.turn % 2 + 2];
+  function pipeFlow(list) {
+    const wet = [];
+    let at = 0, from = 3;
+    for (; ; ) {
+      const e = ends(list[at]);
+      if (!e.includes(from) || wet.includes(at)) return { wet, done: false };
+      wet.push(at);
+      const out = e[0] === from ? e[1] : e[0];
+      if (at === 8 && out === 1) return { wet, done: true };
+      if (out === 0 && at < 3 || out === 2 && at > 5 || out === 1 && at % 3 === 2 || out === 3 && at % 3 === 0) return { wet, done: false };
+      at += [-3, 1, 3, -1][out];
+      from = (out + 2) % 4;
+    }
+  }
+  function pipeBoard() {
+    const path = pipeTiles[Math.floor(Math.random() * 3)];
+    for (; ; ) {
+      const list = path.map((v) => ({ bend: v ? (v[1] - v[0]) % 2 !== 0 : Math.random() < 0.5, turn: Math.floor(Math.random() * 4) }));
+      if (!pipeFlow(list).done) return list;
+    }
+  }
+  var newCode = () => Array.from({ length: 4 }, () => Math.floor(Math.random() * 10));
+  function repairMore(kind, q) {
+    const stop = btn("close", "Stop", "buy blue");
+    if (kind === "fuel") return row('<b>Fill the tank</b><br>Stop when the fuel is in the green zone.<div class="op"><i style="left:70%;width:20%"></i><b id="fixNeedle"></b></div>' + q.text) + btn("fuel", q.pour ? "Stop!" : "Pour fuel", "buy big2") + stop;
+    if (kind === "code") return row("<b>Restart the server</b><br>" + (q.typed.length ? "Now type the code." : "Remember this code. It hides when you start typing.") + '<div class="code">' + q.code.map((n, i) => "<span>" + (q.typed.length ? q.typed[i] ?? "" : n) + "</span>").join("") + "</div>" + q.text) + '<div class="keypad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => btn("key " + n, String(n), "buy blue")).join("") + "</div>" + stop;
+    const { wet } = pipeFlow(q.pipes);
+    return row("<b>Connect the pipe</b><br>Tap a piece to turn it. Lead the water from the arrow to the drop.") + '<div class="pipes"><span>\u25B6</span><div>' + q.pipes.map((v, i) => '<button data-a="pipe ' + i + '" aria-label="Pipe ' + (i + 1) + '"' + (wet.includes(i) ? ' class="wet"' : "") + '><svg viewBox="0 0 24 24" style="transform:rotate(' + v.turn * 90 + 'deg)"><path d="' + (v.bend ? "M12 0V12H24" : "M12 0V24") + '"/></svg></button>').join("") + "</div><span>" + icon("drop", 26) + "</span></div>" + stop;
+  }
+  function repairPour() {
+    const q = repair2;
+    if (!q || faultOf()?.[2] !== "fuel") return;
+    if (!q.pour) {
+      q.pour = true;
+      q.level = 0;
+      q.text = "";
+    } else {
+      q.pour = false;
+      if (q.level >= 69 && q.level <= 91) return repairDone(true);
+      q.text = q.level < 70 ? "Not enough fuel. Try again." : "Too much fuel. Try again.";
+    }
+    show("Repair", true);
+  }
+  function repairKey(n) {
+    const q = repair2;
+    if (!q?.code || faultOf()?.[2] !== "code" || !(n >= 0 && n <= 9)) return;
+    q.typed.push(n);
+    q.text = "";
+    if (q.typed.length > 3) {
+      if (q.typed.every((v, i) => v === q.code[i])) return repairDone(true);
+      q.code = newCode();
+      q.typed = [];
+      q.text = "Wrong code. Here is a new one.";
+    }
+    show("Repair", true);
+  }
+  function repairPipe(i) {
+    const q = repair2;
+    if (!q?.pipes?.[i] || faultOf()?.[2] !== "pipes") return;
+    q.pipes[i].turn++;
+    if (pipeFlow(q.pipes).done) return repairDone(true);
+    show("Repair", true);
+  }
+  // Ambulance driving: three lanes, traffic to avoid and coins to collect
+  var drive = null;
+  function startDrive() {
+    if (!sim.call || !freeCars()) return;
+    const old = sim.trips?.length || 0;
+    sendCar();
+    if ((sim.trips?.length || 0) <= old) return;
+    drive = { trip: sim.trips.at(-1), lane: 1, x: 1, at: 0, next: 0.8, hit: 0, coins: 0, flash: 0, list: [], over: false };
+    show("Drive");
+  }
+  function drivePanel() {
+    const q = drive;
+    if (!q) return btn("close", "Continue", "buy");
+    if (q.over) return row('<div class="big">' + (q.hit ? "The patient is safe!" : "Perfect driving!") + "</div>Hits " + q.hit + " \xB7 Coins " + q.coins + "<br>" + q.text) + btn("close", "Continue", "buy");
+    return row("<b>" + callPlaces[q.trip.k] + '</b> \xB7 Avoid the traffic and collect coins.<div class="op"><i id="driveBar" style="left:0;width:0"></i></div>') + '<div class="roadbox"><canvas id="road" width="108" height="132"></canvas></div><div class="grid">' + btn("steer 0", "\u25C0 Left", "buy big2") + btn("steer 1", "Right \u25B6", "buy big2") + "</div>";
+  }
+  function steer(i) {
+    if (!drive || drive.over) return;
+    drive.lane = clamp(drive.lane + (i ? 1 : -1), 0, 2);
+  }
+  function driveTick(wall) {
+    const q = drive;
+    if (!q || q.over || document.hidden) return;
+    q.at += wall;
+    q.x += clamp(q.lane - q.x, -wall * 9, wall * 9);
+    q.flash = Math.max(0, q.flash - wall);
+    const speed = 62 + q.at * 3.2;
+    if (q.at > q.next && q.at < 14) {
+      q.next = q.at + 1.05 - q.at * 0.022;
+      const gap = Math.floor(Math.random() * 3);
+      for (let j = 0; j < 3; j++) {
+        if (j === gap) {
+          if (Math.random() < 0.7) q.list.push({ j, y: -24, coin: true });
+        } else if (Math.random() < 0.62) q.list.push({ j, y: -24, kind: Math.floor(Math.random() * 4) });
+      }
+    }
+    for (const v of q.list) {
+      v.y += speed * wall * (v.coin ? 1 : 0.86);
+      if (!v.done && Math.abs(v.j - q.x) < 0.55 && v.y > 82 && v.y < 122) {
+        v.done = true;
+        if (v.coin) {
+          q.coins++;
+          sound(880);
+        } else {
+          q.hit++;
+          q.flash = 0.5;
+          sound(160);
+        }
+      }
+    }
+    q.list = q.list.filter((v) => v.y < 150 && !(v.coin && v.done));
+    const bar = $("#driveBar");
+    if (bar) bar.style.width = Math.min(100, q.at / 16 * 100) + "%";
+    if (q.at >= 16) return driveEnd();
+    drawRoad(q, speed);
+  }
+  function driveEnd() {
+    const q = drive;
+    q.over = true;
+    const more = Math.round(eventUnit() * (Math.max(0, 1.2 - 0.4 * q.hit) + 0.08 * q.coins));
+    q.trip.end = Math.min(q.trip.end, sim.clock + 5.5);
+    q.text = more ? gainCoins(more) : "";
+    if (!q.hit) {
+      s.clean5 = (s.clean5 || 0) + 1;
+      q.text += " \xB7 " + gainGems(1);
+    }
+    s.drives = (s.drives || 0) + 1;
+    xp(2);
+    if (mode === "Drive") show("Drive", true);
+  }
+  function drawRoad(q) {
+    const el = $("#road");
+    if (!el) return;
+    const screen = c, roll = q.at * (62 + q.at * 1.6);
+    c = el.getContext("2d");
+    try {
+      R(0, 0, 108, 132, "#57a866");
+      for (let j = 0; j < 8; j++) {
+        const y = (j * 37 + roll) % 168 - 20, x = j % 2 ? 2 : 97;
+        R(x + 2, y + 9, 3, 5, "#7a5138");
+        R(x, y, 8, 10, "#2f9d6a");
+        R(x + 1, y - 2, 6, 5, "#57c98b");
+      }
+      R(12, 0, 84, 132, "#4a5a76");
+      R(12, 0, 2, 132, F);
+      R(94, 0, 2, 132, F);
+      for (const x of [39, 67]) for (let j = -1; j < 7; j++) R(x, j * 22 + roll % 22, 2, 11, "#fff2bb");
+      for (const v of q.list) {
+        const x = 18 + v.j * 28;
+        if (v.coin) {
+          const w = 2 + 8 * Math.abs(Math.cos(q.at * 6));
+          R(x + 9 - w / 2, v.y + 4, w, 12, "#a8690f");
+          R(x + 9 - w / 2 + 1, v.y + 5, Math.max(1, w - 2), 10, "#ffce34");
+        } else {
+          const col = ["#e8455a", "#3f8fd0", "#ffbd2e", "#8b6fd0"][v.kind];
+          R(x - 1, v.y + 4, 20, 5, D);
+          R(x - 1, v.y + 17, 20, 5, D);
+          R(x, v.y, 18, 26, col);
+          R(x + 2, v.y + 6, 14, 5, "#bfe6fb");
+          R(x + 2, v.y + 19, 14, 3, "#8fb6cf");
+          R(x + 1, v.y, 4, 2, "#ff8a7a");
+          R(x + 13, v.y, 4, 2, "#ff8a7a");
+        }
+      }
+      const x = 17 + q.x * 28 + (q.flash ? Math.sin(q.at * 60) * 2 : 0), y = 96;
+      R(x - 1, y + 4, 22, 5, D);
+      R(x - 1, y + 21, 22, 5, D);
+      R(x, y, 20, 31, q.flash ? "#ffb3b3" : F);
+      R(x + 2, y + 4, 16, 6, "#476888");
+      R(x, y + 27, 20, 2, red);
+      R(x + 9, y + 15, 3, 9, red);
+      R(x + 6, y + 18, 9, 3, red);
+      const blink = Math.sin(q.at * 14) > 0;
+      R(x + 3, y + 11, 6, 3, blink ? red : "#8f3850");
+      R(x + 11, y + 11, 6, 3, blink ? "#2f5b9a" : "#499df6");
+    } finally {
+      c = screen;
+    }
+  }
+  addEventListener("keydown", (e) => {
+    if (mode !== "Drive" || !/^Arrow(Left|Right)$/.test(e.key)) return;
+    e.preventDefault();
+    steer(+(e.key === "ArrowRight"));
+  });
+  // Hospital inspection, once every seven game days
+  var tidy = () => Math.min(clamp(s.tidy ?? 100), sim.clean);
+  var auditLeft = () => Math.max(0, Math.ceil((sim.audit ?? 840) - sim.clock));
+  function auditChecks() {
+    const care = sim.staff.filter((a) => a.role < 2), wait = sim.visitors.filter((p) => !p.leaving);
+    return [
+      ["Cleanliness", Math.round(tidy())],
+      ["Happy patients", Math.round(wait.length ? wait.reduce((n, p) => n + clamp(p.happy), 0) / wait.length : 80)],
+      ["Trained staff", Math.round(Math.min(100, 50 + (care.length ? care.reduce((n, a) => n + (a.grade || 0), 0) / care.length : 0) * 12.5))],
+      ["Working equipment", clamp(100 - (sim.outage ? 50 : 0) - 20 * wornCount())]
+    ];
+  }
+  var auditScore = () => Math.round(auditChecks().reduce((n, v) => n + v[1], 0) / 4);
+  var auditStars = (n) => n >= 85 ? 3 : n >= 65 ? 2 : n >= 40 ? 1 : 0;
+  function auditStep() {
+    if (tourStep() >= 0 || lv() < 4) return;
+    sim.audit ?? (sim.audit = sim.clock + 300);
+    if (sim.clock < sim.audit) return;
+    if (!sim.auditEnd) {
+      if (sim.dis || sim.rush) return void (sim.audit = sim.clock + 30);
+      sim.auditEnd = sim.clock + 25;
+      notify("The inspector is here!");
+      return;
+    }
+    if (sim.clock < sim.auditEnd) return;
+    const score = auditScore(), n = auditStars(score);
+    sim.auditEnd = 0;
+    sim.audit = sim.clock + 840;
+    s.audits = { n: (s.audits?.n || 0) + 1, best: Math.max(s.audits?.best || 0, score), last: score };
+    const coins = n ? gainCoins(2 * n * eventUnit()) : "";
+    if (n) gainGems(n);
+    xp(6);
+    party(say2("Inspection") + " \xB7 " + score + " / 100", "\u2605".repeat(n) + "\u2606".repeat(3 - n) + (coins ? " \xB7 " + tr(coins) : ""));
+  }
+  var washPrice = () => Math.round(eventUnit() / 2);
+  function auditPanel() {
+    const now3 = sim.auditEnd > sim.clock, score = auditScore(), n = auditStars(score);
+    return row("<b>Hospital inspection</b><br>" + (lv() < 4 ? "The inspector visits from level 4." : now3 ? "The inspector is looking around now!" : "Next visit in " + auditLeft() + "s") + "<br>An inspector comes every 7 game days. A high score gives coins and gems.") + row("<b>Your score now \xB7 " + score + " / 100</b> " + "\u2605".repeat(n) + "\u2606".repeat(3 - n) + auditChecks().map(([name, v]) => "<br>" + name + " \xB7 " + v + " / 100" + meter(v)).join("")) + btn("wash", "Clean the whole hospital \xB7 " + price8(washPrice()), "buy", tidy() > 95) + btn("Team", "Train doctors and nurses", "buy blue") + (sim.outage ? btn("Repair", "Fix the broken room", "buy blue") : "") + (wornCount() ? btn("fixAll", "Fix all rooms \xB7 " + fixPrice(), "buy blue") : "") + row("Inspections \xB7 " + (s.audits?.n || 0) + "<br>Best score " + (s.audits?.best || 0) + " / 100");
+  }
+  function drawInspector() {
+    if (!(sim.auditEnd > sim.clock) || hiddenUI && !sim.auditEnd) return;
+    const k = (sim.auditEnd - sim.clock) * 0.13, x = base + 20 + Math.abs((k % 2) - 1) * (towerWidth - base - 60), stop = Math.sin(t * 0.9) > 0.45, y = floorY(0) - 1;
+    actor(x, y, 4, true, k % 2 < 1 ? 1 : -1, stop ? 0 : 1, false, stop ? "write" : "", 6);
+    R(x - 4, y - 22, 9, 3, "#ffce34");
+    R(x - 5, y - 19, 11, 1, "#c98b1c");
+    label("INSPECTOR", x, y - 25, 7, "#ffd733");
+  }
+  // Medical School: students graduate as trained staff
+  var gradCap = () => Math.min(12, 2 * levels(34, 6));
+  var grads = () => sim.staff.filter((a) => a.grad).length;
+  var tuition = (k) => (k ? 900 : 1500) * (1 + grads());
+  function enrol(role) {
+    if (s.school || ![0, 1].includes(role) || !levels(34, 1) || grads() >= gradCap() || !spend8(tuition(role))) return;
+    s.school = { role, start: sim.clock, end: sim.clock + 90 };
+    show("Room", true);
+  }
+  function schoolStep() {
+    const q = s.school;
+    if (!q || sim.clock < q.end && q.end - sim.clock <= 90) return;
+    s.school = null;
+    const a = { ...hire(q.role, sim.uid++), grade: 1, grad: true };
+    a.spec = a.id % illnesses.length;
+    sim.staff.push(a);
+    s.grads = (s.grads || 0) + 1;
+    xp(6);
+    party(say2("Graduation day!"), a.name + " \xB7 " + say2(roles[a.role]));
+  }
+  function schoolPanel() {
+    const q = s.school, n = grads(), full = n >= gradCap();
+    return row("<b>Medical School</b><br>Graduates join your team already trained. More doctors and nurses make every treatment faster.<br>Graduates \xB7 " + n + " / " + gradCap() + (q ? "<br><b>" + (q.role ? "Nurse class" : "Doctor class") + "</b> \xB7 " + Math.max(0, Math.ceil(q.end - sim.clock)) + "s left" + meter((sim.clock - q.start) / 90 * 100) : "")) + (q ? "" : full ? row(levels(34, 6) < 6 ? "Upgrade this room to teach more students." : "Every place is filled.") : [1, 0].map((k) => btn("enrol " + k, (k ? "Train a nurse" : "Train a doctor") + " \xB7 " + price8(tuition(k)), "buy")).join(""));
+  }
+  function schoolArt(l, w) {
+    const busy = !!s.school;
+    R(4, 7, w - 8, 15, "#8a5a3c");
+    R(5, 8, w - 10, 13, "#245c4a");
+    R(8, 11, 9, 7, "#ffffff22");
+    R(11, 11, 3, 7, F);
+    R(9, 13, 7, 3, F);
+    for (let j = 0; j < 14; j++) R(20 + j, 15 + [0, 0, -2, 3, -1, 0][(j + Math.floor(busy ? t * 5 : 0)) % 6], 1, 1, "#9dffcf");
+    for (let j = 0; j < 4; j++) R(37, 10 + j * 2.5, 9 + j * 3 % 5, 1, "#ffffffa0");
+    R(5, 21, w - 10, 1, "#c48a5a");
+    // Skeleton model
+    const x = w - 10;
+    R(x, 11, 5, 4, F);
+    R(x + 1, 12, 1, 1, D);
+    R(x + 3, 12, 1, 1, D);
+    R(x + 2, 15, 1, 10, F);
+    for (let j = 0; j < 3; j++) R(x - 1, 17 + j * 2, 7, 1, F);
+    R(x, 24, 5, 1, F);
+    R(x, 25, 1, 7, F);
+    R(x + 4, 25, 1, 7, F);
+    // Teacher and students
+    if (busy) actor(15, 34, 3, true, 1, 0, Math.sin(t * 0.7) > 0, "write", 0);
+    const seats = Math.min(4, 2 + Math.floor(l / 3));
+    for (let j = 0; j < seats; j++) {
+      const u = 26 + j * Math.min(14, (w - 42) / seats);
+      if (busy) actor(u + 3, 36, 9 + j * 5, true, -1, 0, false, Math.sin(t * 1.4 + j * 2) > 0 ? "sit" : "eat", 1);
+      R(u - 4, 31, 8, 2, "#ffd9a0");
+      R(u - 4, 33, 1, 5, "#8a5a3c");
+      R(u + 3, 33, 1, 5, "#8a5a3c");
+      R(u - 2, 30, 4, 1, F);
+    }
+  }
+  // Blood Bank: donation days fill the fridge, emergencies use it
+  var bloodCap = () => 10 * levels(35, 10);
+  var blood = () => clamp(Math.floor(Number(s.blood)) || 0, 0, bloodCap());
+  var bloodWait = () => Math.max(0, Math.ceil((sim.bloodAt || 0) - sim.clock));
+  var donating = () => sim.donate > sim.clock;
+  function startDonate() {
+    if (!levels(35, 1) || bloodWait() || donating() || blood() >= bloodCap()) return;
+    sim.donate = sim.clock + 45;
+    sim.bloodAt = sim.clock + 150;
+    sim.drop = sim.clock + 3;
+    notify("Donors are arriving!");
+    show("Room", true);
+  }
+  function bloodStep() {
+    if (!donating() || sim.clock < sim.drop) return;
+    sim.drop = sim.clock + 4.2 / (1 + 0.15 * levels(35, 10));
+    s.blood = Math.min(bloodCap(), blood() + 1);
+  }
+  function useBlood() {
+    if (!blood()) return 1;
+    s.blood = blood() - 1;
+    s.bloodUsed = (s.bloodUsed || 0) + 1;
+    return 1.3;
+  }
+  function bloodPanel() {
+    const n = blood(), most = bloodCap();
+    return row("<b>Blood supply \xB7 " + n + " / " + most + "</b>" + meter(n / most * 100) + "Each emergency patient uses 1 bag and pays 30% more. In a disaster, 5 bags add 10 points to your score.<br>Bags used \xB7 " + (s.bloodUsed || 0)) + btn("donate", donating() ? "Donation day \xB7 " + Math.ceil(sim.donate - sim.clock) + "s left" : bloodWait() ? "Next donation day \xB7 " + bloodWait() + "s left" : n >= most ? "The fridge is full" : "Start a donation day", "buy", donating() || !!bloodWait() || n >= most);
+  }
+  function bloodArt(l) {
+    const n = blood(), most = Math.max(1, bloodCap()), g = l >= 10 ? 3 : l >= 7 ? 2 : l >= 4 ? 1 : 0, lit = ["#e9f6ff", "#d3f1ff", "#e6dcff", "#fff0c2"][g];
+    // Glass fridge with blood bags
+    R(2, 6, 21, 27, D);
+    R(3, 7, 19, 25, "#dbe7ef");
+    R(4, 10, 17, 20, lit);
+    R(4, 7, 17, 2, red);
+    for (let j = 0; j < 12; j++) {
+      const x = 5 + j % 4 * 4, y = 11 + Math.floor(j / 4) * 6.5;
+      if (j % 4 === 0) R(4, y + 5, 17, 1, "#9db4c4");
+      if (j / 12 < n / most) {
+        R(x, y, 3, 4, "#d32f45");
+        R(x, y, 1, 4, "#ff7a88");
+        R(x + 1, y - 1, 1, 1, "#8f1f32");
+      }
+    }
+    R(20, 16, 1, 7, "#7f95a8");
+    // Donor chair, drip and a slowly filling bag
+    R(26, 26, 15, 3, "#e0566a");
+    R(26, 19, 4, 9, "#e0566a");
+    R(28, 29, 2, 5, D);
+    R(38, 29, 2, 5, D);
+    R(44, 11, 1, 23, "#7f95a8");
+    R(41, 11, 4, 1, "#7f95a8");
+    const k = donating() ? t * 0.25 % 1 : 0;
+    R(40, 13, 4, 6, F);
+    R(40, 19 - 6 * k, 4, 6 * k, "#d32f45");
+    if (donating()) {
+      actor(33, 29, 5 + Math.floor(t * 0.25) % 9, false, 1, 0, false, "sit");
+      for (let j = 0; j < 4; j++) R(37 + j, 23 - j, 1, 1, "#d32f45");
+      actor(46, 36, 2, true, -1, 0, false, "write", 1);
+    }
+    // Heart on the wall
+    const b = Math.sin(t * 5) > 0.3 ? 1 : 0;
+    for (const [x, y, z] of [[30, 8, 3], [34, 8, 3], [29, 9, 9], [30, 11, 7], [31, 13, 5], [32, 14, 3], [33, 15, 1]]) R(x - b / 2, y, z + b, 2, "#ff5d73");
+  }
+  // Rooftop garden with six spots
+  var greens = [["Empty", 0, ""], ["Flowers", 300, "star"], ["Small tree", 500, 15], ["Bench", 400, 16], ["Fountain", 1200, "drop"], ["Vegetables", 450, 15], ["Lantern", 600, "bolt"]];
+  var gardenOf = () => Array.isArray(s.garden) && s.garden.length === 6 ? s.garden.map((v) => greens[v] ? v : 0) : [1, 2, 1, 2, 1, 2];
+  var gardenKinds = () => roofHas("garden") ? new Set(gardenOf().filter(Boolean)).size : 0;
+  var spot = 0;
+  function gardenPanel() {
+    if (!roofHas("garden")) return row("Buy the roof garden first. It is under Floor, in the Roof list.") + btn("Floor", "Open Floor", "buy blue");
+    const list = gardenOf();
+    return row("<b>Rooftop garden</b><br>Patients rest here. Each different item makes patients happier and adds 1% total income.<br>Different items \xB7 " + gardenKinds() + " / 6") + '<div class="spots">' + list.map((v, i) => '<button data-a="spot ' + i + '" class="' + (i === spot ? "on" : "") + '"><b>' + (i + 1) + "</b>" + greens[v][0] + "</button>").join("") + "</div>" + row("<b>Choose for spot " + (spot + 1) + "</b>") + '<div class="grid">' + greens.map(([name, n], i) => btn("green " + i, name + (i && list[spot] !== i ? " \xB7 " + price8(n) : ""), "buy " + (list[spot] === i ? "" : "blue"), list[spot] === i)).join("") + "</div>" + btn("gardenView", "View the garden", "buy");
+  }
+  function drawGarden(x0) {
+    const y = roof - 6, list = gardenOf(), night = hour() >= 19 || hour() < 6;
+    R(x0 - 3, y - 2, 98, 3, "#57b36c");
+    R(x0 - 3, y - 2, 98, 1, "#86d690");
+    for (let j = 0; j < 13; j++) R(x0 - 2 + j * 7.5, y - 8, 1, 6, F);
+    R(x0 - 3, y - 6, 98, 1, F);
+    list.forEach((v, j) => {
+      const x = x0 + j * 16;
+      if (v === 1) {
+        R(x, y - 5, 13, 4, "#b5683f");
+        for (let n = 0; n < 4; n++) {
+          const u = x + 1 + n * 3, h = 4 + n % 2 * 2;
+          R(u + 1, y - 5 - h, 1, h, "#2f9d6a");
+          R(u, y - 7 - h, 3, 3, ["#ff7eb0", "#ffce34", F, "#c79bff"][(n + j) % 4]);
+        }
+      } else if (v === 2) {
+        R(x + 5, y - 9, 3, 8, "#8a5a3c");
+        const w = Math.sin(t * 1.3 + j) * 0.5;
+        R(x + w, y - 19, 13, 9, "#2f9d6a");
+        R(x + 2 + w, y - 22, 9, 6, "#45b87c");
+        R(x + 4 + w, y - 23, 4, 3, "#7ad69b");
+        R(x + 3 + w, y - 15, 2, 2, red);
+        R(x + 9 + w, y - 18, 2, 2, red);
+      } else if (v === 3) {
+        R(x, y - 10, 14, 2, "#c98552");
+        R(x, y - 6, 14, 2, "#e2a066");
+        R(x + 1, y - 5, 2, 5, D);
+        R(x + 11, y - 5, 2, 5, D);
+        if (!night) actor(x + 7, y - 1, 6 + j * 3, false, j % 2 ? 1 : -1, 0, false, j % 2 ? "phone" : "sit");
+      } else if (v === 4) {
+        R(x - 1, y - 4, 15, 4, "#b9c7d3");
+        R(x, y - 4, 13, 2, "#54bff0");
+        R(x + 5, y - 11, 3, 8, "#dfe9f1");
+        for (let n = 0; n < 10; n++) {
+          const k = (t * 0.9 + n / 10) % 1, side = n % 2 ? 1 : -1;
+          R(x + 6 + side * k * 6, y - 11 - Math.sin(k * 3.1) * 4 + k * 7, 1, 1, "#a8e6ff");
+        }
+      } else if (v === 5) {
+        R(x, y - 3, 14, 3, "#7a4c33");
+        for (let n = 0; n < 4; n++) {
+          R(x + 1 + n * 3.4, y - 6, 3, 3, "#45b87c");
+          R(x + 2 + n * 3.4, y - 4, 1, 2, n % 2 ? "#ff8a3c" : red);
+        }
+      } else if (v === 6) {
+        R(x + 5, y - 15, 2, 15, D);
+        R(x + 3, y - 19, 6, 6, D);
+        R(x + 4, y - 18, 4, 4, night || Math.sin(t * 2 + j) > 0 ? "#ffe27a" : "#ffce34");
+        if (night) R(x - 5, y - 23, 22, 22, "#fff0a526");
+      }
+    });
+    if (!night) {
+      const k = t * 0.07 % 2, x = x0 + 4 + Math.abs(k - 1) * 84;
+      actor(x, y - 1, 8, false, k < 1 ? -1 : 1, 1, false);
+    }
+  }
+  // Room themes: a whole wall and floor in one tap
+  var themes = [["Classic"], ["Ocean", "#3f9fd8", "#ecd9a6"], ["Forest", "#8fc79a", "#a9794e"], ["Sunset", "#ffb27d", "#b9718a"], ["Space", "#2a2f5c", "#57618c"], ["Candy", "#ffc2dc", "#fff0f6"], ["Royal", "#6d4aa8", "#a83246"]];
+  function themeWall(k, w) {
+    const v = themes[k];
+    R(0, 0, w, 32, v[1]);
+    R(0, 32, w, 10, v[2]);
+    R(0, 32, w, 1, F);
+    if (k === 1) {
+      for (let x = 0; x < w; x += 4) R(x, 25 + Math.sin(x * 0.4 + t) * 1.5, 4, 8, "#2a7db4");
+      for (let j = 0; j < w / 26; j++) {
+        const x = (j * 29 + t * 4) % (w + 8) - 8;
+        R(x + 2, 22 + j % 2 * 4, 5, 3, j % 2 ? "#ffce34" : "#ff8a5c");
+        R(x, 22 + j % 2 * 4, 2, 3, j % 2 ? "#ffce34" : "#ff8a5c");
+      }
+      for (let j = 0; j < w / 9; j++) R(j * 9 + 3, 20 - (t * 3 + j * 7) % 18, 1, 1, "#d6f4ff");
+    } else if (k === 2) {
+      for (let x = 2; x < w; x += 15) {
+        R(x + 4, 8, 3, 24, "#7a5a3c");
+        R(x, 5, 11, 12, "#3f9a63");
+        R(x + 2, 3, 7, 6, "#62bd80");
+      }
+      for (let x = 0; x < w; x += 3) R(x, 29 + x % 2, 2, 3, "#3f9a63");
+      for (let x = 0; x < w; x += 9) R(x, 33, 1, 9, "#8a5f3a");
+    } else if (k === 3) {
+      R(0, 0, w, 8, "#ff8f8a");
+      R(0, 8, w, 7, "#ffa27f");
+      R(0, 22, w, 10, "#ffd08f");
+      disc(w * 0.55, 21, 7, "#fff0a8");
+      for (let x = 0; x < w; x += 6) R(x, 26 + x % 4, 6, 6, "#a8607e");
+    } else if (k === 4) {
+      for (let j = 0; j < w / 3; j++) if (Math.sin(t * 2 + j * 1.7) > -0.5) R(j * 37 % w, 2 + j * 13 % 27, 1, 1, j % 4 ? F : "#ffe27a");
+      disc(w * 0.62, 17, 5, "#f2a65a");
+      R(w * 0.62 - 9, 17, 18, 1, "#ffe0b0");
+      R(0, 37, w, 1, "#8fa0e0");
+    } else if (k === 5) {
+      for (let x = 0; x < w; x += 8) R(x, 0, 4, 32, "#ffe3ef");
+      for (let j = 0; j < w / 8; j++) R(j * 8 + 1, 27 + j % 2 * 2, 2, 2, ["#ff7eb0", "#7ad6c4", "#ffce34"][j % 3]);
+      for (let x = 0; x < w; x += 10) R(x, 33, 5, 9, "#ffc2dc");
+    } else if (k === 6) {
+      for (let j = 0; j < w / 5; j++) {
+        const x = j * 10 % w + (j * 10 >= w ? 5 : 0), y = j * 10 >= w ? 14 : 6;
+        R(x + 1, y, 1, 3, "#ffce34");
+        R(x, y + 1, 3, 1, "#ffce34");
+      }
+      R(0, 27, w, 1, "#ffce34");
+      R(0, 35, w, 1, "#ffce34");
+      R(0, 40, w, 1, "#ffce34");
+    }
+  }
+  function useLook(i, look2) {
+    s.rooms[i].look = { ...look2 };
+  }
+  var sameLook = (a = {}, b = {}) => ["w", "f", "x", "th"].every((k) => (a[k] || 0) === (b[k] || 0));
+  function lookAll() {
+    const look2 = s.rooms[focus]?.look || {}, list = s.rooms.map((r, i) => i).filter((i) => open(s.rooms[i]) && !sameLook(s.rooms[i].look, look2));
+    return { look2, list, price: 100 * list.length };
+  }
+  function themePanel() {
+    const r = s.rooms[focus], at = r.look?.th || 0, all = lookAll();
+    return row("<b>Themes</b><div class=\"grid quick\">" + themes.map(([name, col], i) => '<button data-a="theme ' + i + '" class="' + (i === at ? "green" : "blue") + '"' + (col ? ' style="border-left:12px solid ' + col + '"' : "") + ">" + name + "</button>").join("") + "</div>") + btn("lookAll", "Use this look in every room \xB7 " + price8(all.price), "buy blue", !all.list.length);
+  }
+  function furniture8(k, u, y) {
+    if (k === 5) {
+      R(u + 2, y + 25, 17, 6, "#3f8fd0");
+      R(u + 2, y + 29, 17, 5, "#2f6fa8");
+      R(u + 1, y + 27, 3, 7, "#56a6e6");
+      R(u + 17, y + 27, 3, 7, "#56a6e6");
+      R(u + 6, y + 27, 4, 3, "#ffce34");
+    } else if (k === 6) {
+      R(u + 2, y + 14, 13, 21, "#8a5a3c");
+      for (let j = 0; j < 3; j++) {
+        R(u + 3, y + 15 + j * 6.5, 11, 5.5, "#5c3a26");
+        for (let n = 0; n < 5; n++) R(u + 3 + n * 2.2, y + 16 + j * 6.5 + n % 2, 1.7, 4.5 - n % 2, ["#e8455a", "#3f8fd0", "#ffce34", "#37b98a", F][(n + j) % 5]);
+      }
+    } else if (k === 7) {
+      R(u + 2, y + 30, 16, 5, "#8a5a3c");
+      R(u + 2, y + 19, 16, 11, D);
+      R(u + 3, y + 20, 14, 9, ["#54caff", "#ff7eb0", "#ffce34"][Math.floor(t) % 3]);
+      R(u + 3 + (t * 4) % 11, y + 24, 3, 4, F);
+    } else if (k === 8) {
+      R(u + 3, y + 29, 12, 6, "#ffbd2e");
+      R(u + 3, y + 29, 12, 1, "#ffe39a");
+      R(u + 4, y + 24, 5, 5, "#b9784a");
+      R(u + 4, y + 23, 1, 2, "#b9784a");
+      R(u + 8, y + 23, 1, 2, "#b9784a");
+      R(u + 5, y + 26, 1, 1, D);
+      R(u + 7, y + 26, 1, 1, D);
+      R(u + 11, y + 25, 4, 4, red);
+    }
+  }
+  // Backup reminder: progress lives only in this browser
+  var DAY = 864e5;
+  function keepSafe() {
+    s.copied = Date.now();
+    navigator.storage?.persist?.().catch(() => {
+    });
+    save();
+  }
+  var copyAge = () => s.copied ? Math.floor((Date.now() - s.copied) / DAY) : -1;
+  var copyDue = () => !free() && lv() >= 5 && !(Date.now() < (s.copyLater || 0)) && (!s.copied || copyAge() >= 7);
+  var copyText = () => "Last backup \xB7 " + (copyAge() < 0 ? "Never" : copyAge() === 0 ? "Today" : copyAge() + (copyAge() === 1 ? " day ago" : " days ago"));
+  function step8() {
+    auditStep();
+    schoolStep();
+    bloodStep();
+  }
+  function action8(a, i) {
+    if (["Technicians", "Inspection", "Garden"].includes(a)) show(a);
+    else if (a === "tech") {
+      if (techs() < 3 && spend8(techPrice())) {
+        s.techs = techs() + 1;
+        show("Technicians", true);
+      }
+    } else if (a === "fuel") repairPour();
+    else if (a === "key") repairKey(i);
+    else if (a === "pipe") repairPipe(i);
+    else if (a === "drive") startDrive();
+    else if (a === "steer") steer(i);
+    else if (a === "wash") {
+      if (spend8(washPrice())) {
+        s.tidy = 100;
+        sim.clean = 100;
+        sim.dirt = {};
+        notify("Everything is clean!");
+        show("Inspection", true);
+      }
+    } else if (a === "enrol") enrol(i);
+    else if (a === "donate") startDonate();
+    else if (a === "spot") {
+      spot = clamp(i, 0, 5);
+      show("Garden", true);
+    } else if (a === "green") {
+      const list = gardenOf();
+      if (roofHas("garden") && greens[i] && list[spot] !== i && spend8(greens[i][1])) {
+        list[spot] = i;
+        s.garden = list;
+        show("Garden", true);
+      }
+    } else if (a === "gardenView") {
+      show("");
+      zoom = clamp(world() / 215, 1.7, 4.2);
+      resize();
+      pan = horizontal(85);
+      aim = clamp(45 * s.floors - H * 0.26, 0, maxCam());
+    } else if (a === "theme") {
+      const r = s.rooms[focus];
+      if (open(r) && themes[i] && (r.look?.th || 0) !== i && spend8(300)) {
+        r.look = { x: r.look?.x || 0, th: i };
+        show("Decorate", true);
+      }
+    } else if (a === "lookAll") {
+      const q = lookAll();
+      if (open(s.rooms[focus]) && q.list.length && spend8(q.price)) {
+        for (const j of q.list) useLook(j, q.look2);
+        notify("Every room has the new look!");
+        show("Decorate", true);
+      }
+    } else if (a === "copyLater") {
+      s.copyLater = Date.now() + 3 * DAY;
+      hud();
+    } else return false;
+    return true;
+  }
+
   // ---- 6.0: hints, stories, ambulances, ranking, weekly challenge, surgery, decor, roof, backup
   var TOP = 10;
   var wk = (k) => s.week?.ch === k;
   // One small card at a time above the toolbar
   var hints = [
-    ["news", () => s.built > 0, "star", "What's new", "See what changed in version 7.1.", "News"],
+    ["news", () => s.built > 0, "star", "What's new", "See what changed in version 8.0.", "News"],
     ["boss", () => count() >= 5, "star", "Put your Boss to work", "Tap a room, then send the Boss there for more income.", "Rooms"],
     ["team", () => lv() >= 4, 1, "Train your team", "Better doctors and nurses treat patients faster.", "Team"],
     ["cars", () => lv() >= 5 && count(5), 5, "Buy an ambulance", "Answer calls around town and earn extra coins.", "Ambulances"],
@@ -9074,25 +10060,27 @@ nav button {
     if (v) return card(s.rooms[sim.outage.i].t, v[0], "15% less income until you fix it.", btn("Repair", "Fix"));
     const d = sim.dis;
     if (d && !d.on) return card(storms[d.k][3], storms[d.k][0], "Starts in " + Math.max(0, Math.ceil(d.start - sim.clock)) + "s \xB7 Prepared " + ready3() + " / 3", btn("Disaster", "Prepare"));
+    if (sim.audit && lv() >= 4 && (sim.auditEnd > sim.clock || auditLeft() <= 60)) return card("star", "Hospital inspection", sim.auditEnd > sim.clock ? "The inspector is here!" : "Starts in " + auditLeft() + "s \xB7 Score now " + auditScore(), btn("Inspection", "Prepare"));
     const q = sim.call, story = storyDue(), hint = !q && !story && hintNow();
-    if (q) return card(5, "Ambulance call", callPlaces[q.k] + " \xB7 " + Math.max(0, Math.ceil(q.end - sim.clock)) + "s left", btn("sendCar", freeCars() ? "Send" : "Busy", "", !freeCars()));
+    if (q) return card(5, "Ambulance call", callPlaces[q.k] + " \xB7 " + Math.max(0, Math.ceil(q.end - sim.clock)) + "s left", btn("sendCar", freeCars() ? "Send" : "Busy", "", !freeCars()) + (freeCars() ? btn("drive", "Drive") : ""));
     if (story) return card(2, stories[s.story.k].name, "is here to see you, Boss!", btn("Story", "Open"));
     if (hint) return card(hint[2], hint[3], hint[4], btn("hintGo", "Show me") + btn("hintNo", "\u2715"));
+    if (copyDue()) return card("Floor", "Save a backup", "Clearing your browser deletes this hospital.", btn("Backup", "Back up") + btn("copyLater", "\u2715"));
     return "";
   }
   function newsPanel() {
     return [
-      [33, "Server Room", "A Supply room that adds income to the whole hospital."],
-      [12, "Breakdowns", "Supply rooms can overheat or burst. Tap them to fix."],
-      [5, "Ambulance garage", "On the left side. Ambulances drive in and out."],
-      [1, "Patient care", "Tap a patient with a ? and choose the right room."],
-      [3, "Pharmacy game", "Match medicines to patients. Open it from a Pharmacy."],
-      ["drop", "Disaster days", "Prepare for a typhoon, fire or dengue season and get a score."],
-      ["Floor", "Staff dormitory", "Rested staff treat patients faster."],
-      [30, "Shops", "Food Court, Gift Shop and Mini Mart earn from visitors."],
-      [12, "Growing machines", "Machines change at levels 4, 7 and 10, and patients use them."],
-      ["Upgrade", "Smart upgrade", "Upgrade your cheapest rooms first, up to a limit you choose."],
-      ["coin", "Parking extras", "Car chargers, motorcycles and VIP parking."]
+      ["star", "Cleaner screen", "Messages take turns at the top and no longer cover buttons."],
+      ["bolt", "Smoother game", "Rooms are drawn less often, so tall hospitals run faster."],
+      [33, "New repair games", "Fill the fuel tank, connect pipes and remember the restart code."],
+      [14, "Maintenance crew", "Technicians fix broken rooms for you."],
+      [5, "Ambulance driver", "Drive to the patient yourself. Avoid traffic and collect coins."],
+      [2, "New patient stories", "Four new people. Your choices change what happens next."],
+      ["Goals", "Hospital inspection", "An inspector scores your hospital every 7 game days."],
+      [34, "Medical School", "Train students to become your own doctors and nurses."],
+      [35, "Blood Bank", "Hold donation days and save blood for emergencies."],
+      [15, "Garden and themes", "Choose plants for your roof garden and a theme for each room."],
+      ["Floor", "Backup reminder", "The game reminds you to save a copy of your progress."]
     ].map(([pic, title, text]) => row(icon(pic, 30) + " <b>" + title + "</b><br>" + text)).join("") + btn("close", "Continue", "buy");
   }
   // Ambulances
@@ -9133,7 +10121,7 @@ nav button {
   }
   function fleetPanel() {
     const f = fleet(), price = (n) => free() ? "Free" : icon("coin", 18) + fmt(n);
-    return row("Ambulances answer calls around town. Each trip pays coins and brings an emergency patient.<br><b>" + f.n + " / 4</b> ambulances \xB7 " + (s.calls || 0) + " calls answered") + (sim.trips || []).map((q) => row(icon(5, 26) + " " + callPlaces[q.k] + " \xB7 " + Math.max(0, Math.ceil(q.end - sim.clock)) + "s left")).join("") + (sim.call ? btn("sendCar", "Send to: " + callPlaces[sim.call.k], "buy", !freeCars()) : "") + btn("car", f.n >= 4 ? "MAX" : "Buy an ambulance \xB7 " + price(carPrice()), "buy blue", f.n >= 4) + (f.n ? btn("engine", "Speed \xB7 Lv " + f.v + " \xB7 " + (f.v >= 5 ? "MAX" : price(enginePrice())), "buy blue", f.v >= 5) : "");
+    return row("Ambulances answer calls around town. Each trip pays coins and brings an emergency patient.<br><b>" + f.n + " / 4</b> ambulances \xB7 " + (s.calls || 0) + " calls answered") + (sim.trips || []).map((q) => row(icon(5, 26) + " " + callPlaces[q.k] + " \xB7 " + Math.max(0, Math.ceil(q.end - sim.clock)) + "s left")).join("") + (sim.call && freeCars() ? btn("drive", "Drive there yourself<small>A short driving game with bonus coins</small>", "buy choice") : "") + (sim.call ? btn("sendCar", "Send to: " + callPlaces[sim.call.k], "buy", !freeCars()) : "") + btn("car", f.n >= 4 ? "MAX" : "Buy an ambulance \xB7 " + price(carPrice()), "buy blue", f.n >= 4) + (f.n ? btn("engine", "Speed \xB7 Lv " + f.v + " \xB7 " + (f.v >= 5 ? "MAX" : price(enginePrice())), "buy blue", f.v >= 5) : "");
   }
   // Patient stories: three visits, two choices each
   var stories = [
@@ -9147,12 +10135,43 @@ nav button {
       ["Maya needs to stay for two nights. She misses her dog.", ["Let the dog visit", 0.5, 1], ["Give her a toy dog", 0.2, 0]],
       ["Maya is healthy! She says she wants to be a doctor.", ["Give her a small white coat", 0.5, 1], ["Give her a sticker", 0, 0]]
     ] },
+    { name: "Coach Ben", scenes: [
+      ["Coach Ben hurt his knee before the big game.", ["Give him the best treatment", 1, 1], ["Tell him to rest at home", 0, 0]],
+      { kind: ["His knee is stronger. He asks if he can play on Sunday.", ["Say no and teach him safe exercises", 0, 1], ["Let him play", 0, 0]], plain: ["His knee is worse because he kept running.", ["Start again with a full treatment", 1, 1], ["Give him a bandage", 0.2, 0]] },
+      { kind: ["The team won! Coach Ben wants to bring the kids for check-ups.", ["Give every kid a free check-up", 1, 1], ["Give them a discount", 0.3, 0]], plain: ["Coach Ben watches the game from a wheelchair.", ["Take him to the court yourself", 0.3, 1], ["Wish him luck", 0, 0]] }
+    ], ends: ["Coach Ben stopped playing, but he still visits.", "Coach Ben named his team after your hospital!"] },
+    { name: "Ate Joy", scenes: [
+      ["Ate Joy is expecting a baby and works two jobs. She is very tired.", ["Give her a free check-up every week", 1, 1], ["Tell her to sleep more", 0, 0]],
+      { kind: ["The check-up finds a small problem early.", ["Ask the best doctor to help", 1, 1], ["Wait one more week", 0, 0]], plain: ["Ate Joy arrives at night with strong pain.", ["Call the whole team", 1, 1], ["Ask her to wait for the morning", 0, 0]] },
+      { kind: ["A healthy baby girl! Ate Joy asks you to choose her name.", ["Name her Hope", 0, 1], ["Let the family choose", 0, 1]], plain: ["The baby came early but is growing well.", ["Let Ate Joy stay beside her baby", 0.5, 1], ["Ask her to visit in the afternoon", 0, 0]] }
+    ], ends: ["Ate Joy and her baby are safe at home.", "The baby took her first steps in your lobby!"] },
+    { name: "Mr. Reyes", scenes: [
+      ["Mr. Reyes is angry. He waited a long time and wants to complain.", ["Listen and say sorry", 0, 1], ["Ask the guard to help", 0, 0]],
+      { kind: ["He comes back calm. He is a builder and has an idea for shorter lines.", ["Try his idea", 0.5, 1], ["Thank him and say no", 0, 0]], plain: ["He wrote a bad story about you in the newspaper.", ["Invite him for a tour", 0.3, 1], ["Ignore it", 0, 0]] },
+      { kind: ["The lines are shorter! Mr. Reyes brings his mother to your hospital.", ["Show them around yourself", 0, 1], ["Ask a nurse to help them", 0, 0]], plain: ["Mr. Reyes needs help now. His hand is hurt.", ["Treat him like anyone else", 0, 1], ["Remind him of the newspaper", 0, 0]] }
+    ], ends: ["Mr. Reyes still goes to another hospital.", "Mr. Reyes tells everyone this is the best hospital in town!"] },
+    { name: "Dante", scenes: [
+      ["Dante sleeps in your waiting room. He says he has no home.", ["Give him a warm meal and a bed", 0.5, 1], ["Call the town office", 0, 0]],
+      { kind: ["Dante helps the nurses carry boxes. He wants a job.", ["Give him a job after school", 1, 1], ["Say he is too young", 0, 0]], plain: ["Dante ran away from the town office. He is back.", ["Ask him what he needs", 0, 1], ["Call the office again", 0, 0]] },
+      { kind: ["Dante finished school! He wants to study nursing.", ["Pay for his first year", 2, 1], ["Write him a letter", 0, 1]], plain: ["Dante found his aunt. They come to say goodbye.", ["Give them bus money", 0.5, 1], ["Wave goodbye", 0, 0]] }
+    ], ends: ["Dante is safe with his family.", "Nurse Dante starts work at your hospital today!"] },
     { name: "Lola Nena", scenes: [
       ["Lola Nena forgets her medicine. She lives alone.", ["Send a nurse every morning", 1, 1], ["Write a big note for her", 0, 0]],
       ["She remembers now, but she feels lonely in her house.", ["Invite her to the garden club", 0, 1], ["Give her a radio", 0.3, 0]],
       ["Lola Nena turned 90! Her family wants to thank you.", ["Hold the party here", 1, 1], ["Send flowers", 0.2, 0]]
     ] }
   ];
+  // A later visit can change with the last choice
+  var sceneOf = (q) => {
+    const v = stories[q.k].scenes[q.c];
+    return Array.isArray(v) ? v : q.last ? v.kind : v.plain;
+  };
+  function bookPanel() {
+    return row("Patients come back several times. Your choices change what happens next.") + stories.map((v, k) => {
+      const n = s.book?.[k];
+      return row(icon(2, 30) + " <b>" + v.name + "</b><br>" + (n == null ? "Not finished yet" : "\u2605".repeat(n) + "\u2606".repeat(3 - n) + (v.ends ? "<br>" + v.ends[+(n > 1)] : "")));
+    }).join("") + btn("Goals", "Back to Goals", "buy blue");
+  }
   var storyResult = "";
   function storyDue() {
     if (tourStep() >= 0 || lv() < 3) return false;
@@ -9161,22 +10180,24 @@ nav button {
   }
   function storyPanel() {
     if (storyResult || !storyDue()) return row('<div class="big">' + (storyResult || "Nobody is waiting.") + "</div>") + btn("close", "Continue", "buy");
-    const q = s.story, v = stories[q.k], [text, ...options] = v.scenes[q.c], u = eventUnit();
+    const q = s.story, v = stories[q.k], [text, ...options] = sceneOf(q), u = eventUnit();
     return row(icon(2, 42) + '<div class="big">' + v.name + "</div><b>Visit " + (q.c + 1) + " / 3</b><br>" + text) + options.map(([name, price], i) => btn("tale " + i, name + " \xB7 " + (price && !free() ? icon("coin", 18) + fmt(price * u) : "Free"), "buy " + (i ? "blue" : ""))).join("") + "<p>Kind choices lead to a better ending.</p>";
   }
   function tellStory(i) {
     if (!storyDue()) return;
-    const q = s.story, pick2 = stories[q.k].scenes[q.c][i + 1], price = free() || !pick2 ? 0 : pick2[1] * eventUnit();
+    const q = s.story, pick2 = sceneOf(q)[i + 1], price = free() || !pick2 ? 0 : pick2[1] * eventUnit();
     if (!pick2) return;
     if (s.cash < price) return notify("Need more coins");
     if (price) book("Projects", price);
     q.score += pick2[2];
+    q.last = pick2[2];
     q.c++;
     q.at = sim.clock + 170;
     if (q.c > 2) {
-      storyResult = (q.score > 1 ? "A happy ending!" : "The story ends here.") + " \xB7 " + gainCoins((1 + 2 * q.score) * eventUnit()) + " \xB7 " + gainGems(1 + q.score);
+      s.book = { ...s.book, [q.k]: Math.max(s.book?.[q.k] || 0, q.score) };
+      storyResult = (q.score > 1 ? "A happy ending!" : "The story ends here.") + (stories[q.k].ends ? "<br>" + stories[q.k].ends[+(q.score > 1)] + "<br>" : " \xB7 ") + gainCoins((1 + 2 * q.score) * eventUnit()) + " \xB7 " + gainGems(1 + q.score);
       s.tales = (s.tales || 0) + 1;
-      s.story = { k: (q.k + 1) % stories.length, c: 0, score: 0, at: sim.clock + 300 };
+      s.story = { k: (q.k + 1) % stories.length, last: 0, c: 0, score: 0, at: sim.clock + 300 };
     } else storyResult = pick2[2] ? "You made their day." : "Thank you, Boss.";
     xp(4);
     show("Story", true);
@@ -9259,17 +10280,18 @@ nav button {
   var decorParts = {
     w: ["", "#f0a6b6", "#f2c879", "#9fd8a8", "#8fc4ee", "#b9a5e8", "#e8e2d4"],
     f: ["", "#c99a6b", "#8fb6c9", "#e6c8a0", "#b5a4d6", "#9cc4a2", "#6f7f96"],
-    x: ["None", "Plant", "Lamp", "Aquarium", "Painting"]
+    x: ["None", "Plant", "Lamp", "Aquarium", "Painting", "Sofa", "Bookshelf", "Television", "Toy box"]
   };
   function decorPanel() {
     const r = s.rooms[focus];
     if (!open(r)) return btn("close", "Continue", "buy");
     const at = r.look || {}, price = free() ? "Free" : icon("coin", 16) + 150;
     const colors = (k, title) => row("<b>" + title + '</b><div class="flex">' + decorParts[k].map((v, i) => '<button aria-label="' + title + " " + (i + 1) + '" data-a="look' + k + " " + i + '" style="flex:1;height:41px;color:#14283f;background:' + (v || "repeating-linear-gradient(45deg,#dfe7ef 0 6px,#aebdcd 6px 12px)") + '">' + (i === (at[k] || 0) ? "\u2714" : "") + "</button>").join("") + "</div>");
-    return row(icon(r.t, 32) + " <b>" + data[r.t][0] + "</b> \xB7 " + levelLabel(focus) + "<br>Each change costs " + price + ". The first choice is the original look.") + colors("w", "Walls") + colors("f", "Floor") + row('<b>Decor</b><div class="grid quick">' + decorParts.x.map((v, i) => btn("lookx " + i, v, i === (at.x || 0) ? "green" : "blue")).join("") + "</div>") + btn("close", "View hospital", "buy");
+    return row(icon(r.t, 32) + " <b>" + data[r.t][0] + "</b> \xB7 " + levelLabel(focus) + "<br>Each change costs " + price + ". The first choice is the original look. A theme costs 300.") + themePanel() + colors("w", "Walls") + colors("f", "Floor") + row('<b>Decor</b><div class="grid quick">' + decorParts.x.map((v, i) => btn("lookx " + i, v, i === (at.x || 0) ? "green" : "blue")).join("") + "</div>") + btn("close", "View hospital", "buy");
   }
   function drawDecor(r, u, y, w) {
     const k = r.look?.x;
+    if (k > 4) furniture8(k, u, y);
     if (k === 1) {
       R(u + 3, y + 29, 6, 6, "#c46f45");
       R(u + 3, y + 29, 6, 1, "#e39463");
@@ -9326,7 +10348,7 @@ nav button {
   var roofParts = [["garden", "Roof garden", "+5% total income", 6e3], ["pad", "Helipad", "A VIP lands every 2 minutes", 9e3], ["sign", "Big light sign", "+15% patients", 7500]];
   var roofHas = (k) => k === "pad" ? !!sim.pad : !!s.roof?.[k];
   function roofPanel() {
-    return row("<b>Roof</b>" + roofParts.map(([k, name, text, price], i) => roofHas(k) ? "<br>" + name + " \xB7 <em>" + text + "</em>" : btn("roof " + i, name + " \xB7 " + (free() ? "Free" : icon("coin", 18) + fmt(price)) + "<small>" + text + "</small>", "buy choice blue")).join(""));
+    return row("<b>Roof</b>" + roofParts.map(([k, name, text, price], i) => roofHas(k) ? "<br>" + name + " \xB7 <em>" + text + "</em>" : btn("roof " + i, name + " \xB7 " + (free() ? "Free" : icon("coin", 18) + fmt(price)) + "<small>" + text + "</small>", "buy choice blue")).join("") + (roofHas("garden") ? btn("Garden", "Design the garden", "buy blue") : ""));
   }
   function roofStep() {
     if (!sim.pad || tourStep() >= 0) return;
@@ -9338,17 +10360,7 @@ nav button {
   }
   function drawRoof() {
     if (s.floorJob && !s.floorJob.east && s.floorJob.target >= 0) return;
-    if (roofHas("garden")) {
-      const x0 = zoom > 1.6 && pan < 90 ? 196 : 76;
-      R(x0, roof - 10, 92, 5, "#8a5a3c");
-      R(x0, roof - 11, 92, 2, "#57b36c");
-      for (let j = 0; j < 7; j++) {
-        const x = x0 + 3 + j * 13, h = 6 + j * 5 % 7;
-        R(x, roof - 10 - h, 7, h, j % 2 ? "#2f9d6a" : "#45b87c");
-        R(x + 2, roof - 12 - h, 4, 3, "#6fd394");
-        R(x + 1 + j % 4, roof - 8 - h, 2, 2, ["#ff7eb0", "#ffce34", F][j % 3]);
-      }
-    }
+    if (roofHas("garden")) drawGarden(zoom > 1.6 && pan < 90 ? 196 : 76);
     if (roofHas("sign")) {
       const on2 = ["#ffce34", "#ff7eb0", "#54caff"], x0 = (zoom > 1.6 && pan < 90 ? sim.pad ? 0 : -45 : 130) + 52;
       for (let j = 0; j < 24; j++) {
@@ -9372,25 +10384,30 @@ nav button {
   }
   // Light graphics: a finished room is drawn once a second and reused in between
   var pics = new Map();
+  var load = 0.016, tired = 0, lastScale = 0, doorStep = 1;
+  // Slow devices redraw each room less often. Light graphics redraws once a second.
+  var roomGap = () => s.low ? 1 : clamp(load * 5, 0.08, 0.6);
   function roomFast(i, x, y) {
-    const r = s.rooms[i];
-    if (!s.low || !open(r) || pick >= 0 || move >= 0) return room(i, x, y);
-    const w = pitch * (r.span || 1), sx = canvas.width / world() * zoom, sy = canvas.height / H;
-    const key2 = [r.t, r.l, r.reno, r.span, sx.toFixed(3), r.look?.w, r.look?.f, lang, s.city].join();
+    const r = s.rooms[i], w = pitch * (r?.span || 1), sx = canvas.width / world() * zoom, sy = canvas.height / H;
+    if (!open(r) || pick >= 0 || move >= 0 || !s.low && zooming) return room(i, x, y);
+    const gap = roomGap(), key2 = [r.t, r.l, r.reno, r.span, sx.toFixed(3), r.look?.w, r.look?.f, r.look?.th, r.age >= 600, lang, s.city].join();
     let q = pics.get(i);
-    if (!q || q.key !== key2 || t - q.at > 1 || t < q.at) {
+    if (!q || q.key !== key2 || t - q.at >= gap || t < q.at - 1 || prev - q.real > 600) {
       if (pics.size > 120) pics.clear();
       const pic = q?.pic || document.createElement("canvas"), screen = c;
       pic.width = Math.ceil((w + 1) * sx);
       pic.height = Math.ceil(44 * sy);
       c = pic.getContext("2d");
       c.setTransform(sx, 0, 0, sy, 0, 0);
+      c.imageSmoothingEnabled = false;
+      doorStep = Math.min(8, gap * 60);
       try {
         room(i, 0, 0);
       } finally {
         c = screen;
+        doorStep = 1;
       }
-      q = { key: key2, at: t - i % 9 / 20, pic };
+      q = { key: key2, at: t - (q ? 0 : i % 9 / 9 * gap), real: prev, pic };
       pics.set(i, q);
     }
     c.drawImage(q.pic, x, y, q.pic.width / sx, q.pic.height / sy);
@@ -9528,7 +10545,7 @@ nav button {
   }
   function backupPanel() {
     if (incoming) return row("<b>Replace the progress on this device?</b>" + Object.entries(incoming.saves).map(([k, v]) => "<br>" + (v.city ? cities[v.city]?.[0] || "Cebu" : campaigns[v.play || 0]) + " \xB7 Level " + Math.min(50, 1 + Math.floor(v.xp / 30)) + " \xB7 " + fmt(v.cash) + " coins").join("") + "<br>Your current hospitals will be overwritten.") + btn("restoreYes", "Replace my progress", "buy red") + btn("restoreNo", "Keep what I have", "buy blue");
-    return row("Your progress lives only in this browser. Keep a copy, or use it to move to another phone.") + btn("backupCopy", "Copy backup code", "buy") + btn("backupFile", "Download backup file", "buy blue") + row('<b>Load a backup</b><br><label>Paste your code here<textarea id="backupText" rows="3" spellcheck="false" autocomplete="off"></textarea></label>' + btn("backupRead", "Load code", "buy blue") + '<label>Or choose a file<input id="backupPick" type="file" accept=".txt,text/plain"></label>');
+    return row("Your progress lives only in this browser. Keep a copy, or use it to move to another phone.<br>" + copyText()) + btn("backupCopy", "Copy backup code", "buy") + btn("backupFile", "Download backup file", "buy blue") + row('<b>Load a backup</b><br><label>Paste your code here<textarea id="backupText" rows="3" spellcheck="false" autocomplete="off"></textarea></label>' + btn("backupRead", "Load code", "buy blue") + '<label>Or choose a file<input id="backupPick" type="file" accept=".txt,text/plain"></label>');
   }
   function loadBackup(code) {
     incoming = readBackup(code);
@@ -9558,23 +10575,28 @@ nav button {
     const code = backupCode();
     try {
       await navigator.clipboard.writeText(code);
+      keepSafe();
       notify("Backup code copied!");
     } catch {
       const el = $("#backupText");
       if (!el) return;
       el.value = code;
       el.select();
-      notify(document.execCommand("copy") ? "Backup code copied!" : "Copy the code from the box");
+      const done = document.execCommand("copy");
+      if (done) keepSafe();
+      notify(done ? "Backup code copied!" : "Copy the code from the box");
     }
   }
   function saveBackupFile() {
     const url = URL.createObjectURL(new Blob([backupCode()], { type: "text/plain" }));
     Object.assign(document.createElement("a"), { href: url, download: "pixel-hospital-backup.txt" }).click();
     setTimeout(() => URL.revokeObjectURL(url), 5e3);
+    keepSafe();
     notify("Backup saved to your downloads");
   }
   // Buttons added in 6.0
   function action6(a, i) {
+    if (action8(a, i)) return true;
     const pay2 = (n) => !free() && s.cash < n ? (notify("Need more coins"), false) : (book("Projects", n), true);
     const seen = (k) => s.hints = [...new Set([...s.hints || [], k])];
     if (a === "hintGo" || a === "hintNo") {
@@ -9584,7 +10606,7 @@ nav button {
         if (a === "hintGo") show(q[5]);
         else hud();
       }
-    } else if (["Story", "Ambulances", "Ranking", "Decorate", "Backup", "Parking", "Dormitory", "Garage", "Disaster"].includes(a)) {
+    } else if (["Story", "Ambulances", "Ranking", "Decorate", "Backup", "Parking", "Dormitory", "Garage", "Disaster", "Storybook"].includes(a)) {
       storyResult = "";
       incoming = null;
       show(a);
@@ -9663,7 +10685,7 @@ nav button {
     else if (/^look[wfx]$/.test(a)) {
       const r = s.rooms[focus], k = a[4];
       if (open(r) && decorParts[k][i] != null && (r.look?.[k] || 0) !== i && pay2(150)) {
-        r.look = { ...r.look, [k]: i };
+        r.look = { ...r.look, [k]: i, ...k === "x" ? {} : { th: 0 } };
         show("Decorate", true);
       }
     } else if (a === "roof") {
@@ -9834,6 +10856,10 @@ nav button {
     ["Sharp eye", "Choose the right room # times", 25, () => s.rightCare || 0, 1],
     ["Pill master", "Give # right medicines", 40, () => s.pills || 0, 3],
     ["Repair hero", "Fix # breakdowns", 10, () => s.fixed || 0, 33],
+    ["Safe driver", "Finish # drives without a hit", 5, () => s.clean5 || 0, 5],
+    ["Top marks", "Get # points in an inspection", 90, () => s.audits?.best || 0, "star"],
+    ["Teacher", "Graduate # students", 5, () => s.grads || 0, 34],
+    ["Life saver", "Use # bags of blood", 25, () => s.bloodUsed || 0, 35],
     ["Storm ready", "Get # stars in a disaster", 3, () => s.storms?.top ? 3 : s.storms?.best >= 55 ? 2 : s.storms?.best >= 25 ? 1 : 0, "drop"]
   ];
   var badgeAt = (v) => Math.floor(v[3]() || 0);
@@ -9945,14 +10971,32 @@ nav button {
     $("#bossTitle").firstChild.data = bossName();
   });
   // Celebration
+  // Notices take turns in a thin strip over the resource bar, so they never cover buttons
+  var parties = [];
+  function noticeTop() {
+    const box = $("#sub").getBoundingClientRect(), home = main.getBoundingClientRect();
+    main.style.setProperty("--notice", (box.height ? box.top - home.top : 10) + "px");
+  }
   function party(title, text) {
+    if (parties.some((v) => v[0] === title && v[1] === text)) return;
+    parties.push([title, text]);
+    if (parties.length > 6) parties.splice(1, 1);
+    if (parties.length === 1) partyShow();
+  }
+  function partyShow() {
     const box = $("#party"), colors = ["#ffce34", "#ff465e", "#37dd94", "#288cff", "#ad79ff"];
-    box.innerHTML = '<div class="banner"><b>' + title + "</b>" + text + "</div>" + Array.from(
-      { length: 36 },
-      (_, i) => '<i style="left:' + (i * 37 % 100) + "%;background:" + colors[i % 5] + ";--dx:" + (i * 53 % 90 - 45) + "px;animation-duration:" + (1.6 + i * 29 % 12 / 10) + "s;animation-delay:" + i * 17 % 7 / 10 + 's"></i>'
-    ).join("");
+    if (!parties.length) return void (box.innerHTML = "");
+    const [title, text] = parties[0];
+    noticeTop();
+    box.innerHTML = '<div class="banner"><b>' + title + "</b><span>" + text + "</span></div>" + (mode || s.low ? "" : Array.from(
+      { length: 18 },
+      (_, i) => '<i style="left:' + (i * 37 % 100) + "%;background:" + colors[i % 5] + ";--dx:" + (i * 53 % 90 - 45) + "px;animation-duration:" + (1.4 + i * 29 % 12 / 10) + 's"></i>'
+    ).join(""));
     clearTimeout(partyTimer);
-    partyTimer = setTimeout(() => box.innerHTML = "", 3600);
+    partyTimer = setTimeout(() => {
+      parties.shift();
+      partyShow();
+    }, parties.length > 2 ? 1800 : 2800);
     if (audio) [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => sound(f), i * 110));
   }
   var partyTimer;
@@ -10000,7 +11044,7 @@ nav button {
     addEventListener("appinstalled", () => installer = null);
   }
   function settingsExtra() {
-    return btn("Boss", "Customize your character", "buy blue") + row('<label>Volume<input id="volume" type="range" min="0" max="100" value="' + Math.round(volume() * 100) + '"></label>') + btn("decor", "Holiday decorations \xB7 " + (s.decor === false ? "Off" : "On"), "buy blue") + btn("Backup", "Save backup", "buy blue") + btn("low", "Graphics \xB7 " + (s.low ? "Light" : "Full"), "buy blue") + btn("language", "Language \xB7 " + (lang === "tl" ? "Tagalog" : "English"), "buy blue") + btn("music", "Music \xB7 " + (s.music === false ? "Off" : "On"), "buy") + (installer ? btn("install", "Install on this device", "buy blue") : matchMedia("(display-mode: standalone)").matches || !/^http/.test(location.protocol) ? "" : row("To install, open your browser menu and choose Add to Home Screen. The game also works offline after your first visit."));
+    return btn("Boss", "Customize your character", "buy blue") + row('<label>Volume<input id="volume" type="range" min="0" max="100" value="' + Math.round(volume() * 100) + '"></label>') + btn("decor", "Holiday decorations \xB7 " + (s.decor === false ? "Off" : "On"), "buy blue") + btn("Backup", "Save backup<small>" + copyText() + "</small>", "buy blue") + btn("low", "Graphics \xB7 " + (s.low ? "Light" : "Full"), "buy blue") + btn("language", "Language \xB7 " + (lang === "tl" ? "Tagalog" : "English"), "buy blue") + btn("music", "Music \xB7 " + (s.music === false ? "Off" : "On"), "buy") + (installer ? btn("install", "Install on this device", "buy blue") : matchMedia("(display-mode: standalone)").matches || !/^http/.test(location.protocol) ? "" : row("To install, open your browser menu and choose Add to Home Screen. The game also works offline after your first visit."));
   }
   function moreAction(a, i) {
     const pay2 = (n) => !free() && s.cash < n ? (notify("Need more coins"), false) : (book("Projects", n), true);
@@ -10345,6 +11389,7 @@ nav button {
       "Event",
       "Achievements",
       "Ambulances",
+      "Inspection",
       "Ranking",
       "Room",
       "Operations",
@@ -10397,7 +11442,7 @@ nav button {
   function resize() {
     scale = main.clientWidth / world() * zoom;
     H = main.clientHeight / scale;
-    let d = Math.min(s.low ? 1.5 : 3, devicePixelRatio || 1);
+    let d = Math.min(s.low || tired > 3 ? 1.5 : 3, devicePixelRatio || 1);
     canvas.width = main.clientWidth * d;
     canvas.height = main.clientHeight * d;
     c.setTransform(
@@ -10670,7 +11715,31 @@ nav button {
     const f = Math.floor(z), part = z - f;
     return f % 2 ? 18 + 60 * part : 78 - 60 * part;
   }
+  var shafts = new Map();
   function shaft(f, y, east) {
+    const sx = canvas.width / world() * zoom, sy = canvas.height / H, size = sx.toFixed(3) + sy.toFixed(3);
+    if (zooming) stairs(f, y, east);
+    else {
+      const id = f + (east ? "e" : ""), key2 = [size, f === (east ? sim.east : s.floors) - 1, stairX(f), lang].join();
+      let q = shafts.get(id);
+      if (q?.key !== key2) {
+        const pic = q?.pic || document.createElement("canvas"), screen = c;
+        pic.width = Math.ceil(125 * sx);
+        pic.height = Math.ceil(60 * sy);
+        c = pic.getContext("2d");
+        c.setTransform(sx, 0, 0, sy, 0, 0);
+        try {
+          stairs(f, 14, east);
+        } finally {
+          c = screen;
+        }
+        shafts.set(id, q = { key: key2, pic });
+      }
+      c.drawImage(q.pic, 0, y - 14, q.pic.width / sx, q.pic.height / sy);
+    }
+    drawRails(104, y, f, east);
+  }
+  function stairs(f, y, east) {
     const below = f < 0, top = f === (east ? sim.east : s.floors) - 1;
     const rail = below ? "#ecf6ff" : "#f9ecd2", edge = below ? "#adc0da" : "#c4b99f", shade = below ? "#71839e" : "#897f74";
     R(9, y, 76, 45, below ? "#53647e" : "#525c65");
@@ -10715,7 +11784,6 @@ nav button {
     label(below ? "B" + -f : String(f + 1), 14, y + 9, 7, "#192639");
     R(6, y + 41, 118, 4, below ? "#778399" : "#827d80");
     R(6, y + 41, 118, 1, "#c0bdbe");
-    drawRails(104, y, f, east);
   }
   function drawRails(x, y, f, east) {
     const n = east ? 2 : x === extraLift ? 1 : 0, range2 = sim.lifts[n], connected = range2 && range2.lo <= f && f <= range2.hi;
@@ -11038,7 +12106,9 @@ nav button {
         "#f0a45c",
         "#ef8fb4",
         "#5cba98",
-        "#7f95c4"
+        "#7f95c4",
+        "#d9b36a",
+        "#e58a98"
       ][k];
       R(0, 0, 63, 42, decorParts.w[r.look?.w || 0] || sim.style.wall || col);
       R(0, 0, 63, 25, "#ffffff96");
@@ -11046,7 +12116,8 @@ nav button {
       R(19, 1, 24, 2, F);
       R(0, 32, 63, 10, decorParts.f[r.look?.f || 0] || sim.style.tile || "#afc3d3");
       R(0, 32, 63, 1, F);
-      for (let j = 0; j < 6; j++) R(11 * j, 33, 1, 9, "#819ab455");
+      if (themes[r.look?.th || 0]?.[1]) themeWall(r.look.th, 63);
+      else for (let j = 0; j < 6; j++) R(11 * j, 33, 1, 9, "#819ab455");
       R(4, 6, 16, 15, "#6796af");
       R(5, 7, 14, 13, "#96d9fc");
       R(11, 7, 1, 13, F);
@@ -11085,6 +12156,8 @@ nav button {
         shopArt(k, r.l, 48);
       } else if (k === 33) {
         serverArt(r.l);
+      } else if (k === 35) {
+        bloodArt(r.l);
       } else if (k >= 24 && k !== 25) {
         office(k, r.l, open(r) && !r.preview);
       } else {
@@ -11200,7 +12273,7 @@ nav button {
       R(3, 27, 4, 7, "#368d89");
       R(3, 33 - sim.garbage * 0.06, 4, 1 + sim.garbage * 0.06, "#ffd463");
     }
-    if (![3, 6, 7, 10, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33].includes(k)) for (let j of [41, 52]) {
+    if (![3, 6, 7, 10, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35].includes(k)) for (let j of [41, 52]) {
       R(j, 30, 8, 6, "#5484ac");
       R(j, 36, 1, 4, D);
       R(j + 6, 36, 1, 4, D);
@@ -11208,7 +12281,7 @@ nav button {
     let entering = sim.visitors.some(
       (p) => p.goal === i && Math.abs(p.x - (origin(i) + 39)) < 10 && Math.abs(p.z - fl(i)) < 0.05
     );
-    r.door = clamp((r.door || 0) + (entering ? 0.12 : -0.07), 0, 1);
+    r.door = clamp((r.door || 0) + (entering ? 0.12 : -0.07) * doorStep, 0, 1);
     if (r.door) R(49, 8, 11 * r.door, 24, "#4d7288");
     if (hour() >= 19 || hour() < 7) {
       R(0, 0, 63, 33, "#fff2a32a");
@@ -11384,6 +12457,7 @@ nav button {
       }
     }
     drawBoss();
+    drawInspector();
     drawPops();
   }
   function overlays() {
@@ -11989,7 +13063,8 @@ nav button {
     R(0, 30, w, 2, "#507293");
     R(0, 32, w, 9, decorParts.f[r.look?.f || 0] || sim.style.tile || "#b8cfdc");
     R(0, 32, w, 1, F);
-    for (let x = 3; x < w; x += 12) R(x, 33, 1, 7, "#7394af4d");
+    if (themes[r.look?.th || 0]?.[1]) themeWall(r.look.th, w);
+    else for (let x = 3; x < w; x += 12) R(x, 33, 1, 7, "#7394af4d");
     for (let x of [11, w - 29]) {
       R(x, 1, 18, 3, "#8baabb");
       R(x, 1, 18, 2, F);
@@ -12014,7 +13089,8 @@ nav button {
         9: "ICU",
         11: "MATERNITY",
         10: "MRI",
-        6: "X-RAY"
+        6: "X-RAY",
+        34: "SCHOOL"
       }[k] || data[k][0].toUpperCase().slice(0, 11),
       w / 2,
       7,
@@ -12025,7 +13101,7 @@ nav button {
     label("L" + r.l, w - 8, 6, 6);
     if (!r.preview && growth()) {
       R(0, 0, 27, 7, D);
-      label("+" + fmt(earn(i)), 13, 6, 6, "#fff19c");
+      label("+" + (data[k][3] ? fmt(earn(i)) : perkTag(k, r.l)), 13, 6, 6, "#fff19c");
     }
     const windowWidth = r.span === 3 ? 40 : 23;
     R(4, 9, windowWidth, 11, "#60839c");
@@ -12097,6 +13173,7 @@ nav button {
     } else {
       // The machine gets the right side, a control desk the left
       if (k === 30) shopArt(k, r.l, w - 15);
+      else if (k === 34) schoolArt(r.l, w - 15);
       else {
       R(3, 25, 23, 8, "#9db4c4");
       R(2, 23, 25, 2, F);
@@ -12154,7 +13231,11 @@ nav button {
       "#ddffce"
     );
   }
+  var zooming = false;
   function scene() {
+    const size = zoom * canvas.width + H;
+    zooming = size !== lastScale;
+    lastScale = size;
     ground = H * 0.71 + cam;
     roof = ground - 45 * s.floors;
     let sky = c.createLinearGradient(0, 0, 0, H * 0.76);
@@ -12277,6 +13358,11 @@ nav button {
     if (s.low && now2 - prev < 30) return requestAnimationFrame(draw);
     let wall = clamp((now2 - prev) / 1e3, 0, 0.24);
     prev = now2;
+    load += (wall - load) * 0.05;
+    if (tired <= 3 && !document.hidden) {
+      tired = load > 0.045 ? tired + wall : 0;
+      if (tired > 3) resize();
+    }
     let dt = wall * pace;
     nowGame += dt * 1e3;
     t += dt;
@@ -12293,6 +13379,7 @@ nav button {
     if (mode === "Boss") bossPortrait();
     if (mode === "Medicine") medTick();
     if (mode === "Repair") repairTick(wall);
+    if (mode === "Drive") driveTick(wall);
     gainWatch();
     if (mode === "Surgery" && surg && $("#needle")) $("#needle").style.left = surgPos() * 100 + "%";
     if (ghost) {
