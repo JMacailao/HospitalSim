@@ -2613,9 +2613,9 @@ button.blue,
     for (let n = 0; n < 3; n++) {
       let range2 = sim.lifts[n];
       if (!range2) continue;
-      let key2 = ["car", "second", "eastCar"][n], car = sim[key2] ?? (sim[key2] = { z: 0, goal: range2.hi, stop: 1 });
+      let key2 = ["car", "second", "eastCar"][n], car = sim[key2] ?? (sim[key2] = { z: 0, goal: 0, stop: 0 });
       car.goal = clamp(car.goal, range2.lo, range2.hi);
-      carStep(car, dt, range2.lo, range2.hi);
+      carStep(car, dt, n);
     }
   }
   function selectBank(p, f) {
@@ -2836,6 +2836,44 @@ button.blue,
     R(303, -19, 128 * p, 3, "#69ffc7");
     worker(202, -5, false, r.worker);
     if (active()[0] === r) worker(245, -5, true, 0);
+    c.restore();
+  }
+  // Decorative tower crane. The working crane replaces it while a floor is built.
+  function roofCrane() {
+    const gold = "#ffbb28", edge = "#9d5128", x = 410;
+    c.save();
+    c.translate(0, roof - 6);
+    R(x - 6, -4, 22, 4, "#5c6b80");
+    R(x - 6, -4, 22, 1, "#b6bfce");
+    R(x, -60, 10, 56, "#9d512855");
+    R(x, -60, 2, 56, gold);
+    R(x + 8, -60, 2, 56, gold);
+    for (let n = 0; n < 7; n++)
+      for (let j = 0; j < 8; j += 2) R(x + 1 + (n % 2 ? 7 - j : j), -60 + n * 8 + j, 2, 2, gold);
+    for (let j = 0; j < 90; j += 3) R(x + 4 - j, -76 + j * 0.13, 2, 1, "#40526b");
+    for (let j = 0; j < 30; j += 3) R(x + 5 + j, -76 + j * 0.4, 2, 1, "#40526b");
+    R(x + 3, -76, 4, 14, gold);
+    R(204, -65, 244, 6, edge);
+    R(204, -65, 244, 1, gold);
+    R(204, -60, 244, 1, gold);
+    for (let n = 205; n < 444; n += 8)
+      for (let j = 0; j < 4; j++) {
+        R(n + j, -64 + j, 1, 1, gold);
+        R(n + j + 4, -61 - j, 1, 1, gold);
+      }
+    R(436, -60, 12, 10, D);
+    R(437, -59, 10, 2, "#5c6b80");
+    R(x - 11, -59, 11, 11, gold);
+    R(x - 10, -57, 8, 6, "#287099");
+    R(x - 10, -57, 3, 4, "#91dfff");
+    const hook = 292 + 72 * Math.sin(t * 0.22), drop = 5 + 2 * Math.sin(t * 0.37);
+    R(hook - 4, -59, 9, 3, D);
+    R(hook, -56, 1, drop, D);
+    R(hook - 2, -56 + drop, 5, 3, gold);
+    R(hook - 13, -53 + drop, 27, 4, "#384661");
+    R(hook - 13, -53 + drop, 27, 1, "#c8d4e6");
+    R(x + 3, -79, 4, 3, Math.sin(t * 3) > 0 ? red : "#8f3850");
+    R(203, -67, 3, 2, Math.sin(t * 3) > 0 ? red : "#8f3850");
     c.restore();
   }
   var grab = null;
@@ -3864,6 +3902,7 @@ button.blue,
       let riders = [...sim.visitors, ...sim.staff].filter(
         (v) => v.riding && v.bank === p.bank
       );
+      p.liftTo = clamp(f, range2.lo, range2.hi);
       if (!p.riding) {
         if (!p.waiting) {
           p.waiting = true;
@@ -4217,7 +4256,7 @@ button.blue,
   }
   var bottom = () => -45 * sim.deep - 165 - H * 0.15;
   function overview() {
-    const above = 45 * Math.max(s.floors, sim.east || 0) + 47, below = 135 + 45 * sim.deep;
+    const above = 45 * Math.max(s.floors, sim.east || 0) + 86, below = 135 + 45 * sim.deep;
     const freeHeight = Math.max(220, main.clientHeight - 355);
     magnify(
       Math.min(1, freeHeight * world() / main.clientWidth / (above + below))
@@ -4777,19 +4816,33 @@ button.blue,
     return true;
   }
   var approved = false;
-  function carStep(car, dt, lo, hi) {
+  // Lifts answer calls: they stop where someone boards or gets off and stay parked otherwise.
+  function carStep(car, dt, n) {
     if (car.stop > 0) {
       car.stop -= dt;
       return;
     }
-    if (car.goal === car.z) car.goal = car.z === lo ? hi : lo;
-    if (car.z === car.goal) return;
-    let d = Math.sign(car.goal - car.z), end = d > 0 ? Math.floor(car.z) + 1 : Math.ceil(car.z) - 1;
-    car.z += d * Math.min(dt * 1.5, Math.abs(end - car.z));
-    if (Math.abs(car.z - end) < 1e-3) {
-      car.z = end;
-      car.stop = 1.1;
+    const people = [...sim.visitors, ...sim.staff].filter((p) => p.bank === n);
+    const riders = people.filter((p) => p.riding), full = riders.length >= 3;
+    const queue = full ? [] : people.filter((p) => p.waiting);
+    if (Number.isInteger(car.z)) {
+      const door = liftX({ bank: n });
+      if (riders.some((p) => p.liftTo === car.z) || queue.some((p) => p.z === car.z && Math.abs(p.x - door) < 0.3)) {
+        car.stop = 1.1;
+        return;
+      }
+      const calls = [...riders.map((p) => p.liftTo), ...queue.map((p) => p.z)].filter((z) => z != null && z !== car.z);
+      if (!calls.length) {
+        car.goal = car.z;
+        return;
+      }
+      if (!calls.some((z) => (z - car.z) * (car.dir || 1) > 0)) car.dir = -(car.dir || 1);
+      const ahead = calls.filter((z) => (z - car.z) * (car.dir || 1) > 0);
+      car.goal = (car.dir || 1) > 0 ? Math.min(...ahead) : Math.max(...ahead);
     }
+    const d = Math.sign(car.goal - car.z) || 1, end = d > 0 ? Math.floor(car.z) + 1 : Math.ceil(car.z) - 1;
+    car.z += d * Math.min(dt * 1.5, Math.abs(end - car.z));
+    if (Math.abs(car.z - end) < 1e-3) car.z = end;
   }
   function travelCampus(p, i, dt) {
     let target2 = i < 0 ? 0 : levelOf(i).x;
@@ -7038,6 +7091,7 @@ button.blue,
       R(17, roof - 17, 28, 2, F);
       for (let n = 0; n < 5; n++) R(20 + 5 * n, roof - 13, 2, 6, "#46617c");
       if (!active().length) worker(392, roof - 6, true, 0);
+      roofCrane();
       R(443, roof - 25, 2, 19, D);
       R(439, roof - 18, 10, 1, D);
       R(442, roof - 26, 4, 3, Math.sin(t * 4) > 0 ? red : F);
