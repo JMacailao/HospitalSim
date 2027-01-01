@@ -2575,7 +2575,7 @@ button.blue,
       ordered: now2
     };
     assign(now2);
-    watchLift();
+    reveal(target2, liftX(s.liftJob) - 20, 40);
     notify(
       s.liftJob.ticket ? "Elevator queued #" + number(s.liftJob) : "Building " + liftFloor(target2)
     );
@@ -2732,7 +2732,7 @@ button.blue,
       l: 1
     };
     assign(now2);
-    watchFloor();
+    reveal(s.floorJob.target, east ? wingX : 0, towerWidth);
   }
   function watchFloor() {
     let r = s.floorJob;
@@ -2853,7 +2853,7 @@ button.blue,
     pick = k;
     slot = -1;
     preview = { i: idx, k };
-    visitSite(Math.floor(idx / 7));
+    reveal(fl(idx), origin(idx), pitch * w);
     showPlan();
   }
   function showPlan() {
@@ -4512,6 +4512,15 @@ button.blue,
     sim.layout.push({ x, z });
     s.rooms.push(...Array(7).fill(null));
   }
+  // Bring a building site on screen without touching the zoom. Moves only if needed.
+  function reveal(z, x, w) {
+    follow = cinema = null;
+    let view = world() / zoom;
+    if (x < pan || x + w > pan + view) pan = horizontal(x + w / 2 - view / 2);
+    let y = (0.71 * H + aim - rise(z) - 22) / H;
+    if (y < 0.3 || y > 0.72) aim = clamp(rise(z) + 22 - 0.2 * H, bottom(), maxCam());
+    show("");
+  }
   function visitSite(i) {
     let z = sim.layout[i].z, x = sim.layout[i].x;
     follow = cinema = null;
@@ -4754,7 +4763,7 @@ button.blue,
           expandWorld(wingX, 0);
           expandWorld(wingX, 1);
           resize();
-          visitSite(sim.layout.length - 1);
+          reveal(0, wingX, towerWidth);
           return true;
         }
         break;
