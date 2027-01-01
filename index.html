@@ -3598,6 +3598,27 @@ nav button {
   } catch {
   }
   var tagalog = {
+    "Parking building": "Gusaling paradahan",
+    "A building only for cars. Visitors pay to park, and easy parking brings more patients.": "Gusaling para lang sa mga sasakyan. Nagbabayad ang mga bisita sa pagparada, at mas maraming pasyente kapag madaling pumarada.",
+    "Decks # / #": "Palapag # / #",
+    "Cars # / #": "Sasakyan # / #",
+    "+#% patients per deck": "+#% pasyente bawat palapag",
+    "Building a deck": "Itinatayo ang palapag",
+    "All decks are built": "Tapos na ang lahat ng palapag",
+    "Add a deck": "Magdagdag ng palapag",
+    "Build the parking building": "Itayo ang gusaling paradahan",
+    "+# parking spaces": "+# paradahan",
+    "Parking deck open!": "Bukas na ang paradahan!",
+    "total income": "kabuuang kita",
+    "patients": "pasyente",
+    "Build a parking building": "Magtayo ng gusaling paradahan",
+    "Easy parking brings more patients and extra coins.": "Mas maraming pasyente at barya kapag madaling pumarada.",
+    "Build a separate building only for cars, up to # decks.": "Magtayo ng hiwalay na gusali para sa mga sasakyan, hanggang # palapag.",
+    "New machines": "Mga bagong makina",
+    "Every room now has its own moving equipment.": "May sariling gumagalaw na kagamitan na ang bawat silid.",
+    "Parking": "Paradahan",
+    "PARKING": "PARADAHAN",
+    "NOW": "BILANG",
     "Closed": "Sarado",
     "Equipment worn out": "Sira na ang kagamitan",
     "# room is closed": "# silid ang sarado",
@@ -5097,7 +5118,7 @@ nav button {
   }
   // Every Marketing Office level brings 20% more patients, up to three times the usual rate.
   var marketing = () => Math.min(10, s.rooms.reduce((n, r) => n + (open(r) && r.t === 24 ? r.l : 0), 0));
-  var arrivalGap = () => Math.max(1.5, (isNight() ? 1.5 : 1) / (1 + 0.08 * study(9)) / (wk(1) ? 1.5 : 1) / (roofHas("sign") ? 1.15 : 1) * (issue(5) ? 2 : Math.max(3, 8 - rank() * 0.75 - (sim.parking ? 1 : 0))) / (1 + 0.2 * marketing() + [0.5, 1, 0][adOn() ? sim.ad.k : 2] + (buzzing() ? 0.5 : 0)));
+  var arrivalGap = () => Math.max(1.5, (isNight() ? 1.5 : 1) / (1 + 0.08 * study(9)) / (wk(1) ? 1.5 : 1) / (roofHas("sign") ? 1.15 : 1) / (1 + 0.04 * parkDecks()) * (issue(5) ? 2 : Math.max(3, 8 - rank() * 0.75 - (sim.parking ? 1 : 0))) / (1 + 0.2 * marketing() + [0.5, 1, 0][adOn() ? sim.ad.k : 2] + (buzzing() ? 0.5 : 0)));
   function simulate(dt) {
     let m = sim;
     m.clock += dt;
@@ -5110,6 +5131,7 @@ nav button {
     rushStep();
     fleetStep();
     roofStep();
+    parkStep();
     sim.crowd = (sim.crowd || 0) - Math.sign(sim.crowd || 0) * Math.min(Math.abs(sim.crowd || 0), dt / 30);
     repair(dt);
     economicStep(dt);
@@ -6401,7 +6423,7 @@ nav button {
     if (bossAt(i)) m *= wk(2) ? 2 : 1.5;
     return Math.round(data[r.t][3] * 1.42 ** ((l || r.l) - 1) * m);
   }
-  var rate = () => (sim.accredited ? 1.15 : 1) * speedFactor() * (issue(1) && !paper() ? 0.45 : issue(0) ? 0.75 : 1) * moodNow() * (1 + 0.04 * levels(28, 10)) * (1 + 0.04 * study(5)) * cityBonus() * (roofHas("garden") ? 1.05 : 1) * s.rooms.reduce((a, r, i) => a + earn(i), 0);
+  var rate = () => (sim.accredited ? 1.15 : 1) * speedFactor() * (issue(1) && !paper() ? 0.45 : issue(0) ? 0.75 : 1) * moodNow() * (1 + 0.04 * levels(28, 10)) * (1 + 0.04 * study(5)) * cityBonus() * (roofHas("garden") ? 1.05 : 1) * (1 + 0.02 * parkDecks()) * s.rooms.reduce((a, r, i) => a + earn(i), 0);
   var cost = (i) => Math.round((wk(3) ? 0.8 : 1) * (1 - 0.06 * study(1)) * data[s.rooms[i].t][2] * 0.35 * 1.65 ** (s.rooms[i].l - 1));
   var floorPrice = () => Math.round(1200 * 1.35 ** (s.floors - 3));
   var goals = [
@@ -6553,11 +6575,11 @@ nav button {
       h += row(
         icon("Boost", 46) + "<h2>Double room income</h2>" + fmt(rate()) + " \u2192 <em>" + fmt(2 * rate()) + "/min</em>" + btn("double", "2 minutes \xB7 " + icon("gem", 20) + " 2", "buy")
       );
-    if (m === "Floor") h += floorMenu() + liftPanel() + roofPanel();
+    if (m === "Floor") h += floorMenu() + liftPanel() + row("<b>Parking building</b>" + btn("Parking", (hasPark() ? "Decks " + parkDecks() + " / 6" : "Build") + "<small>+2% total income \xB7 +4% patients per deck</small>", "buy choice blue")) + roofPanel();
     if (m === "Floor")
       h += btn("shaftView", "View stairs & elevator", "buy blue") + hub(m);
     if (m === "Settings")
-      h += '<div class="row">Pixel Hospital Tycoon \xB7 6.0.1<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : s.xp % 30 + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
+      h += '<div class="row">Pixel Hospital Tycoon \xB7 6.1<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : s.xp % 30 + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
     if (m === "Reset") h += btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
@@ -6584,7 +6606,7 @@ nav button {
     }
     if (m === "Event") h += eventPanel();
     if (m === "Achievements") h += badgePanel();
-    const more = { News: newsPanel, Ambulances: fleetPanel, Story: storyPanel, Ranking: rankPanel, Surgery: surgeryPanel, Decorate: decorPanel, Backup: backupPanel }[m];
+    const more = { News: newsPanel, Ambulances: fleetPanel, Story: storyPanel, Ranking: rankPanel, Surgery: surgeryPanel, Decorate: decorPanel, Backup: backupPanel, Parking: parkPanel }[m];
     if (more) h += more();
     if (m === "Team") h += teamPanel();
     if (m === "Cities") h += cityPanel();
@@ -7106,16 +7128,713 @@ nav button {
   // Signs inside the hospital follow the menu language
   var signs = {};
   var signText = (v) => lang === "tl" && typeof v === "string" ? signs[v] ?? (Object.keys(signs).length > 400 && (signs = {}), signs[v] = trText(v.replace(/\s+\xB7\s+/g, " \xB7 "))) : v;
+  // ---- 6.1: real equipment in every room
+  function disc(x, y, r, col) {
+    // Overlapping bars leave no seams when the picture is scaled
+    for (let j = 1; j <= r; j++) {
+      const w = Math.round(Math.sqrt(r * r - (j - 0.5) * (j - 0.5)));
+      R(x - w, y - j, 2 * w, 2 * j, col);
+    }
+  }
+  function spin(x, y, speed, draw) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(t * speed);
+    draw();
+    c.restore();
+  }
+  function dial(x, y, k = 0) {
+    disc(x, y, 4, D);
+    disc(x, y, 3, F);
+    c.save();
+    c.translate(x, y);
+    c.rotate(-0.9 + Math.sin(t * 2 + k) * 0.5);
+    R(-0.5, -3, 1, 3, red);
+    c.restore();
+  }
+  // Upright cylinder with a light and a dark side
+  function drum(x, y, w, h, [lite, mid, dark]) {
+    R(x + 2, y, w - 4, 1, lite);
+    R(x + 1, y + 1, w - 2, 1, mid);
+    R(x, y + 2, w, h - 4, mid);
+    R(x + 1, y + h - 2, w - 2, 1, dark);
+    R(x + 2, y + h - 1, w - 4, 1, dark);
+    R(x + 2, y + 2, 2, h - 4, lite);
+    R(x + w - 3, y + 2, 3, h - 4, dark);
+  }
+  var steel = ["#dfe9f1", "#a9bac8", "#71859a"];
+  function puff(x, y, k, col = "255,255,255", size = 2) {
+    const q = (t * 0.55 + k) % 1;
+    R(x + Math.sin(q * 5 + k * 9) * 1.5, y - q * 9, size + q * 2, size + q * 2, `rgba(${col},${0.65 * (1 - q)})`);
+  }
+  function pulse(x, y, w, col, k = 0) {
+    for (let j = 0; j < w; j++) R(x + j, y - [0, 0, 1, -1, 4, -2, 0, 0][(j + Math.floor(t * 6) + k) % 8], 1, 1, col);
+  }
+  function bench(x, w, top = "#eef3f6", body = "#9db4c4") {
+    R(x, 25, w, 8, body);
+    R(x, 25, w, 1, "#00000030");
+    R(x - 1, 23, w + 2, 2, top);
+    for (let j = 1; j < w - 4; j += 9) {
+      R(x + j, 27, 7, 5, "#ffffff45");
+      R(x + j + 3, 28, 2, 1, D);
+    }
+  }
+  // Small machine that stands beside a bed
+  function bedside(k, x) {
+    if (k === 9 || k === 8) {
+      R(x, 20, 9, 11, "#dbe5ec");
+      R(x + 7, 20, 2, 11, "#a3b5c4");
+      R(x + 1, 15, 7, 5, D);
+      pulse(x + 2, 18, 5, k === 9 ? "#64ffac" : "#ffd04f");
+      const h = 3 + Math.round(1.5 + 1.5 * Math.sin(t * 2.4));
+      R(x + 2, 22, 4, 7, "#35506a");
+      for (let j = 0; j < h; j++) R(x + 2, 28 - j, 4, 1, j % 2 ? "#4cd8ee" : "#2ba3bd");
+      R(x - 2, 21, 2, 1, "#7f95a8");
+      R(x - 3, 21, 1, 4, "#7f95a8");
+      R(x + 1, 31, 2, 2, D);
+      R(x + 6, 31, 2, 2, D);
+    } else if (k === 11) {
+      R(x, 27, 10, 4, "#f7b8cf");
+      R(x + 1, 21, 8, 6, "#bfeefa");
+      R(x + 2, 20, 6, 1, "#e9fbff");
+      R(x + 2, 25, 6, 2, F);
+      R(x + 2, 23 + Math.sin(t * 2) * 0.4, 3, 3, "#d79a73");
+      R(x + 1, 22, 1, 4, F);
+      R(x + 1, 31, 1, 2, D);
+      R(x + 8, 31, 1, 2, D);
+    } else if (k === 5) {
+      R(x, 21, 9, 10, red);
+      for (let j = 0; j < 3; j++) R(x + 1, 23 + 3 * j, 7, 1, "#ffc2c8");
+      R(x + 1, 16, 7, 5, D);
+      R(x + 2, 17, 5, 3, Math.sin(t * 5) > 0 ? "#ffe14f" : "#a8852b");
+      R(x + 1, 31, 2, 2, D);
+      R(x + 6, 31, 2, 2, D);
+    } else {
+      R(x, 21, 9, 12, "#6991a7");
+      R(x, 20, 9, 2, F);
+      R(x + 1, 23, 7, 3, "#fff3cc");
+      R(x + 1, 27, 7, 3, "#f5dec6");
+      R(x + 2, 17, 5, 3, "#48be93");
+      R(x + 3, 15, 1, 3, "#ff7eb0");
+    }
+  }
+  function equipment(k, l) {
+    const lights = (x, y, n = 5) => {
+      for (let j = 0; j < n; j++) R(x + j * 2, y, 1, 1, j < l ? "#6dffb0" : "#6b7c90");
+    };
+    if (k === 12) {
+      // Diesel generator: flywheel, pistons, exhaust
+      R(39, 7, 3, 9, "#56677c");
+      R(38, 12, 5, 3, "#7d90a4");
+      R(39, 7 + Math.sin(t * 9) * 0.6, 5, 1, D);
+      for (let j = 0; j < 3; j++) puff(39, 6, j / 3, "90,98,112");
+      for (let j = 0; j < 4; j++) {
+        const y = 12 + Math.sin(t * 9 + j * 1.6) * 1.4;
+        R(18 + j * 5, y, 3, 6, "#c6d3de");
+        R(18 + j * 5, y, 3, 1, F);
+        R(17 + j * 5, 15, 5, 3, "#5c6e84");
+      }
+      R(17, 17, 29, 1, "#ffd873");
+      R(16, 18, 31, 11, "#efae2e");
+      R(16, 27, 31, 2, "#bb7d17");
+      R(18, 19, 12, 8, D);
+      dial(22, 23);
+      R(27, 20, 2, 2, Math.sin(t * 6) > 0 ? "#6dffb0" : "#1f7c55");
+      R(27, 23, 2, 2, red);
+      for (let j = 0; j < 4; j++) R(33, 19 + j * 2, 7, 1, "#8f5e10");
+      for (let j = 0; j < 4; j++) R(44 - j, 20 + j, 2, 1, D);
+      for (let j = 0; j < 4; j++) R(44 - j, 23 + j, 2, 1, D);
+      disc(10, 24, 8, D);
+      disc(10, 24, 7, "#8fa2b5");
+      disc(10, 24, 5, "#4d5f74");
+      spin(10, 24, 7, () => {
+        R(-6, -1, 12, 2, "#dfe9f1");
+        R(-1, -6, 2, 12, "#dfe9f1");
+      });
+      disc(10, 24, 2, "#ffce34");
+      for (let j = 0; j < 11; j++) R(3 + j * 4, 30, 4, 3, j % 2 ? "#ffce34" : D);
+      lights(33, 28);
+    } else if (k === 13) {
+      // Water station: glass tank, pump and valve wheel
+      R(5, 31, 3, 2, D);
+      R(17, 31, 3, 2, D);
+      drum(3, 8, 19, 23, ["#d9f3ff", "#5fa9d6", "#2f77a8"]);
+      R(6, 12, 11, 16, D);
+      R(7, 13, 9, 14, "#dff6ff");
+      const top = 18 - Math.min(4, l);
+      for (let j = 0; j < 9; j++) {
+        const y = top + Math.round(Math.sin(t * 3 + j * 0.8));
+        R(7 + j, y, 1, 27 - y, "#36a3ea");
+        R(7 + j, y, 1, 1, "#b4ecff");
+      }
+      for (let j = 0; j < 3; j++) R(8 + j * 3, 26 - (t * 5 + j * 4) % 8, 1, 1, F);
+      R(22, 11, 15, 3, "#7d93a7");
+      R(22, 11, 15, 1, "#d3e0ea");
+      R(34, 11, 3, 11, "#7d93a7");
+      R(34, 12, 1, 10, "#d3e0ea");
+      for (const [x, y] of [[23, 10], [30, 10]]) R(x, y, 2, 5, "#56697d");
+      R(22, 26, 7, 3, "#7d93a7");
+      R(22, 26, 7, 1, "#d3e0ea");
+      disc(27, 17, 4, "#b92f46");
+      disc(27, 17, 2, "#bcd9e8");
+      spin(27, 17, 0.8, () => {
+        R(-4, -0.5, 8, 1, red);
+        R(-0.5, -4, 1, 8, red);
+      });
+      dial(42, 13, 1);
+      R(41, 17, 1, 6, "#7d93a7");
+      R(37, 22, 10, 9, "#1f9d86");
+      R(37, 22, 10, 1, "#7be0cb");
+      for (let j = 0; j < 4; j++) R(39 + j * 2, 24, 1, 5, "#12695a");
+      disc(33, 26, 6, D);
+      disc(33, 26, 5, "#a8bccb");
+      spin(33, 26, 6, () => {
+        for (let j = 0; j < 3; j++) {
+          c.rotate(Math.PI / 3);
+          R(-4, -0.5, 8, 1, "#31546d");
+        }
+      });
+      disc(33, 26, 1, F);
+      R(27, 31, 20, 2, D);
+      const q = t * 0.9 % 1;
+      R(24, 29 + q * 4, 1, 2, `rgba(70,180,240,${1 - q})`);
+    } else if (k === 25) {
+      // Utility room: transformer, boiler, fan and breaker panel
+      for (const x of [5, 9, 13]) {
+        R(x, 8, 2, 5, "#e8eef3");
+        R(x, 10, 2, 1, "#8fa1b2");
+      }
+      R(3, 13, 14, 1, "#b6c6d4");
+      R(3, 14, 14, 17, "#64788e");
+      for (let j = 0; j < 6; j++) R(4 + j * 2, 16, 1, 13, "#42546a");
+      R(6, 19, 8, 7, "#ffce34");
+      for (let j = 0; j < 3; j++) {
+        R(10 - j, 20 + j, 2, 1, D);
+        R(10 - j, 23 + j, 2, 1, D);
+      }
+      if (Math.sin(t * 5) > 0.5) R(6 + Math.floor(t * 9) % 3 * 4, 7, 1, 2, "#fff7a8");
+      drum(20, 9, 12, 22, ["#ffc79a", "#df7e42", "#a95223"]);
+      R(20, 15, 12, 1, "#8d4319");
+      R(20, 24, 12, 1, "#8d4319");
+      dial(26, 19, 2);
+      R(23, 26, 6, 4, D);
+      R(24, 27 + Math.sin(t * 9) * 0.5, 4, 3, "#ff9f2e");
+      R(25, 28, 2, 2, "#fff08a");
+      R(32, 12, 6, 2, "#7d93a7");
+      R(25, 7, 2, 3, "#7d93a7");
+      R(35, 9, 12, 12, "#40536a");
+      disc(41, 15, 5, "#a9bac8");
+      disc(41, 15, 4, D);
+      spin(41, 15, 8, () => {
+        R(-4, -1, 8, 2, "#dfe9f1");
+        R(-1, -4, 2, 8, "#dfe9f1");
+      });
+      disc(41, 15, 1, red);
+      R(35, 22, 12, 9, "#dfe7ef");
+      for (let j = 0; j < 5; j++) R(36 + j * 2, j < l ? 24 : 26, 1, 3, j < l ? "#21b877" : "#8fa1b2");
+      R(3, 31, 44, 2, D);
+    } else if (k === 14) {
+      // Crew office: tool wall, drill press and grinder
+      R(3, 7, 27, 13, "#c89661");
+      for (let j = 0; j < 24; j++) R(5 + j % 8 * 3, 9 + Math.floor(j / 8) * 4, 1, 1, "#8d6338");
+      R(6, 10, 2, 8, "#a9bac8");
+      R(5, 8, 4, 3, "#a9bac8");
+      R(6, 8, 2, 1, "#c89661");
+      R(13, 11, 2, 7, "#8d4f2a");
+      R(11, 9, 6, 3, "#56677c");
+      R(20, 10, 8, 3, "#dfe9f1");
+      for (let j = 0; j < 4; j++) R(20 + j * 2, 13, 1, 1, "#dfe9f1");
+      R(18, 9, 3, 4, red);
+      bench(3, 27, "#d79b62", "#8d5f3c");
+      R(6, 18, 9, 5, red);
+      R(6, 20, 9, 1, "#8f2338");
+      R(9, 17, 3, 1, D);
+      disc(22, 20, 3, "#8fa2b5");
+      spin(22, 20, 12, () => R(-3, -0.5, 6, 1, D));
+      for (let j = 0; j < 4; j++) {
+        const q = (t * 2.5 + j / 4) % 1;
+        R(25 + q * 6, 19 - Math.sin(q * 3) * 3 + j, 1, 1, q < 0.5 ? "#fff2a8" : "#ff9f2e");
+      }
+      R(43, 9, 3, 22, "#56677c");
+      R(35, 9, 9, 7, "#2f8f7d");
+      R(35, 9, 9, 1, "#7be0cb");
+      const d = 1.5 + 1.5 * Math.sin(t * 2);
+      R(38, 16, 3, 2 + d, "#a9bac8");
+      R(39, 18 + d, 1, 4, D);
+      R(34, 24, 11, 2, "#a9bac8");
+      R(36, 22, 6, 2, "#c98f58");
+      R(33, 31, 14, 2, D);
+    } else if (k === 6) {
+      // X-ray: ceiling arm, beam, table and light box
+      R(5, 8, 15, 15, D);
+      R(6, 9, 13, 13, "#16344f");
+      R(12, 10, 1, 11, "#c8f1ff");
+      for (let j = 0; j < 4; j++) R(9 + (j > 2 ? 1 : 0), 11 + j * 2, j > 2 ? 5 : 7, 1, "#c8f1ffc0");
+      R(9, 19, 7, 1, "#c8f1ff");
+      R(22, 7, 25, 2, "#7d93a7");
+      const x = 31 + Math.round(3 * Math.sin(t * 0.7));
+      R(x, 9, 2, 4, "#a9bac8");
+      R(x - 4, 12, 10, 5, F);
+      R(x - 4, 16, 10, 1, "#8fa2b5");
+      R(x - 2, 17, 6, 1, D);
+      if (Math.sin(t * 1.4) > 0)
+        for (let j = 0; j < 7; j++) R(x - 1 - j * 0.5, 18 + j, 4 + j, 1, "#8dffdf55");
+      R(24, 23, 9, 3, "#4a7fb0");
+      R(33, 23, 11, 3, "#8fc0e6");
+      R(21, 23, 4, 3, "#d79a73");
+      R(19, 26, 28, 2, F);
+      R(19, 28, 28, 1, "#8fa2b5");
+      R(24, 29, 3, 4, "#7d93a7");
+      R(39, 29, 3, 4, "#7d93a7");
+      R(4, 26, 11, 7, "#dbe5ec");
+      R(5, 27, 9, 2, D);
+      lights(5, 31);
+    } else if (k === 10) {
+      // MRI: round scanner with a sliding bed
+      disc(32, 20, 13, "#8fa2b5");
+      disc(31, 20, 13, F);
+      disc(31, 20, 11, "#e3ecf3");
+      disc(31, 20, 8, "#4b9fd1");
+      disc(31, 20, 7, D);
+      disc(31, 20, 5, "#1b3350");
+      spin(31, 20, 2.5, () => {
+        R(-7, -1, 2, 2, "#8ff0ff");
+        R(5, -1, 2, 2, "#8ff0ff");
+      });
+      R(25, 31, 13, 2, "#8fa2b5");
+      const x = 4 + Math.round(5 + 5 * Math.sin(t * 0.6));
+      R(x, 21, 21, 2, F);
+      R(x, 23, 21, 1, "#8fa2b5");
+      R(x + 13, 18, 4, 3, "#d79a73");
+      R(x + 3, 18, 10, 3, "#7bb6e4");
+      R(5, 24, 14, 7, "#c5d3de");
+      R(5, 24, 14, 1, "#8fa2b5");
+      R(7, 26, 10, 1, "#4b9fd1");
+      R(4, 31, 17, 2, D);
+      lights(27, 9);
+    } else if (k === 3) {
+      // Pharmacy: bottle shelves and a dispensing robot
+      R(4, 7, 24, 16, "#e9f3ee");
+      for (let n = 0; n < 2; n++) {
+        R(4, 13 + n * 7, 24, 1, "#7fa896");
+        for (let j = 0; j < 6; j++) {
+          const x = 5 + j * 4, y = 9 + n * 7;
+          R(x, y, 3, 4, ["#f0963b", "#4bb3e6", "#f26d8d", "#8b78d8", "#3fbf8b"][(j + n * 2) % 5]);
+          R(x, y - 1, 3, 1, F);
+          R(x + 1, y + 1, 1, 2, "#ffffffb0");
+        }
+      }
+      R(31, 9, 16, 24, "#2f8f74");
+      R(31, 9, 16, 1, "#8ee8c8");
+      R(33, 11, 12, 12, "#123c39");
+      for (let j = 0; j < 9; j++) R(34 + j % 3 * 4, 12 + Math.floor(j / 3) * 4, 2, 2, ["#ff7eb0", "#ffce34", "#54caff"][j % 3]);
+      const x = 34 + Math.round(4 + 4 * Math.sin(t * 1.3));
+      R(33, 21, 12, 1, "#a9bac8");
+      R(x, 17, 2, 4, F);
+      R(34, 25, 10, 4, D);
+      R(36, 25 + t * 3 % 3, 2, 1, "#ffce34");
+      lights(34, 31);
+      bench(3, 26, F, "#57b394");
+      R(7, 19, 4, 4, "#f0963b");
+      R(7, 18, 4, 1, F);
+      R(15, 21, 7, 2, "#7d93a7");
+      R(17, 18, 3, 3, "#dfe9f1");
+    } else if (k === 4) {
+      // Laboratory: microscope, centrifuge, flask and tubes
+      R(4, 8, 20, 11, D);
+      R(5, 9, 18, 9, "#14392f");
+      for (let j = 0; j < 8; j++) R(6 + j * 2, 17 - (2 + 2.5 * (1 + Math.sin(t * 1.5 + j))), 1, 2 + 2.5 * (1 + Math.sin(t * 1.5 + j)), j % 2 ? "#64ffac" : "#54caff");
+      bench(3, 44, F, "#8b9fd0");
+      R(6, 21, 8, 2, D);
+      R(11, 14, 2, 7, "#dfe9f1");
+      R(7, 13, 5, 2, "#dfe9f1");
+      R(6, 11, 2, 5, D);
+      R(7, 18, 5, 1, "#8fa2b5");
+      R(7, 16, 1, 2, "#8ff0ff");
+      R(17, 20, 9, 3, "#c98f58");
+      for (let j = 0; j < 4; j++) {
+        R(18 + j * 2, 16, 1, 5, F);
+        R(18 + j * 2, 18, 1, 3, [red, "#54caff", "#ffce34", "#37dd94"][j]);
+      }
+      R(30, 13, 2, 4, "#dff6ff");
+      R(29, 17, 4, 2, "#dff6ff");
+      R(28, 19, 6, 4, "#b56fe0");
+      R(28, 19, 6, 1, "#e3b9ff");
+      for (let j = 0; j < 2; j++) puff(30, 13, j / 2, "190,120,240", 1);
+      R(36, 18, 11, 5, "#dfe9f1");
+      R(36, 18, 11, 1, F);
+      disc(41, 16, 4, "#7d93a7");
+      disc(41, 16, 3, D);
+      spin(41, 16, 14, () => {
+        R(-3, -0.5, 6, 1, "#8ff0ff");
+        R(-0.5, -3, 1, 6, "#ff7eb0");
+      });
+      lights(37, 21, 4);
+    } else if (k === 7) {
+      // Cafeteria: coffee machine, cakes and drinks fridge
+      R(4, 8, 24, 9, "#3b2b2a");
+      R(5, 9, 22, 7, "#4f3a36");
+      for (let j = 0; j < 3; j++) {
+        R(7, 10 + 2 * j, 9, 1, "#ffe9b8");
+        R(21, 10 + 2 * j, 4, 1, "#ffce34");
+      }
+      bench(3, 29, "#ffe2ac", "#b06a3c");
+      R(5, 17, 13, 6, "#c93d4e");
+      R(5, 17, 13, 1, "#ff9aa5");
+      R(7, 19, 9, 2, D);
+      R(8, 19, 1, 1, "#6dffb0");
+      R(8, 21, 2, 2, F);
+      R(13, 21, 2, 2, F);
+      for (let j = 0; j < 3; j++) puff(8 + j % 2 * 5, 17, j / 3);
+      R(21, 18, 9, 5, "#dff6ffb0");
+      R(22, 20, 3, 3, "#ffb3c7");
+      R(26, 20, 3, 3, "#8a5a3c");
+      R(22, 19, 3, 1, F);
+      R(26, 19, 3, 1, "#ffce34");
+      R(35, 8, 12, 25, "#2b6fb5");
+      R(36, 9, 10, 2, "#ffce34");
+      R(36, 12, 10, 18, "#d6f2ff");
+      for (let n = 0; n < 3; n++) {
+        for (let j = 0; j < 4; j++) R(37 + j * 2, 13 + n * 6, 1, 4, [red, "#37c98a", "#ffae3b", "#8b78d8"][(j + n) % 4]);
+        R(36, 17 + n * 6, 10, 1, "#7fa9c4");
+      }
+      R(45, 14, 1, 7, F);
+    } else if (k === 0) {
+      // Reception: curved desk, queue screen and flowers
+      R(23, 9, 23, 11, D);
+      R(24, 10, 21, 9, "#17455a");
+      label("NOW", 30, 16, 5, "#8ff0ff");
+      label(String(1 + Math.floor(t / 4) % 99), 40, 17, 7, "#ffce34");
+      R(4, 23, 32, 2, F);
+      R(3, 24, 34, 1, "#bfe4dd");
+      R(4, 25, 32, 8, "#2f9d8d");
+      R(4, 25, 2, 8, "#67cdbd");
+      R(33, 25, 3, 8, "#1f7468");
+      cross(15, 25, F);
+      R(8, 16, 10, 7, D);
+      R(9, 17, 8, 4, "#79cafa");
+      R(9, 18, 5, 1, F);
+      R(21, 21, 5, 2, D);
+      R(21, 20, 2, 1, D);
+      R(25, 20, 2, 1, D);
+      R(29, 21, 4, 2, "#ffce34");
+      R(30, 20, 2, 1, "#ffe9a0");
+      R(40, 24, 6, 9, "#c96f4a");
+      R(41, 19, 1, 5, "#2f9d6a");
+      R(44, 18, 1, 6, "#2f9d6a");
+      disc(41, 18, 2, "#ff7eb0");
+      disc(44, 16, 2, "#ffce34");
+    } else if (k === 1) {
+      // Clinic: exam table, lamp, eye chart and pressure monitor
+      R(23, 9, 10, 13, F);
+      for (let j = 0; j < 4; j++) for (let n = 0; n <= j; n++) R(28 - j + n * 2, 10 + j * 3, 1, 2, D);
+      R(4, 24, 27, 4, "#3f8fd0");
+      R(4, 24, 27, 1, "#a6d6f8");
+      R(3, 20, 9, 4, "#3f8fd0");
+      R(4, 19, 7, 2, F);
+      R(7, 28, 3, 4, "#8fa2b5");
+      R(25, 28, 3, 4, "#8fa2b5");
+      R(5, 32, 25, 1, D);
+      R(13, 27, 12, 1, F);
+      R(37, 13, 1, 19, "#7d93a7");
+      R(34, 32, 8, 1, D);
+      R(33, 11, 10, 8, D);
+      R(34, 12, 8, 6, "#103b34");
+      pulse(34, 16, 8, "#64ffac");
+      R(38, 19, 3, 4, "#35506a");
+      R(39, 23, 1, 5, "#35506a");
+      R(35, 28, 8, 3, "#35506a");
+      R(44, 8, 3, 2, "#7d93a7");
+      R(41, 8, 3, 1, "#7d93a7");
+    } else if (k === 15) {
+      // Healing garden: trees and a fountain
+      tree(8, 33);
+      tree(54, 33);
+      R(20, 29, 23, 4, "#a9bac8");
+      R(20, 29, 23, 1, "#dfe9f1");
+      R(22, 28, 19, 2, "#4bb3e6");
+      R(30, 21, 3, 8, "#a9bac8");
+      R(26, 20, 11, 2, "#dfe9f1");
+      R(30, 16, 3, 4, "#a9bac8");
+      for (let j = 0; j < 12; j++) {
+        const q = (t * 0.8 + j / 6) % 1, side = j % 2 ? 1 : -1;
+        R(31 + side * q * 8, 15 - Math.sin(q * 3.1) * 4 + q * 13, 1, 2, "#9fe3ff");
+      }
+      for (let j = 0; j < 5; j++) R(16 + j * 7, 31, 2, 2, ["#ff7eb0", "#ffce34", F][j % 3]);
+    } else if (k === 16) {
+      // Staff lounge: sofa, vending machine and TV
+      R(5, 8, 18, 10, D);
+      R(6, 9, 16, 8, "#59b8e8");
+      R(6, 14, 16, 3, "#57b36c");
+      R(8 + t * 4 % 11, 12, 3, 3, F);
+      R(5, 21, 23, 7, "#8b5fc0");
+      R(5, 21, 23, 1, "#c3a1ea");
+      R(3, 23, 4, 8, "#7649ab");
+      R(26, 23, 4, 8, "#7649ab");
+      R(7, 27, 19, 4, "#a67ad8");
+      R(16, 22, 1, 8, "#7649ab");
+      R(4, 31, 2, 2, D);
+      R(27, 31, 2, 2, D);
+      R(33, 9, 14, 24, "#d53f57");
+      R(33, 9, 14, 1, "#ffa0ab");
+      R(35, 11, 7, 16, "#dff3ff");
+      for (let j = 0; j < 9; j++) R(36 + j % 3 * 2, 12 + Math.floor(j / 3) * 5, 1, 3, ["#ffae3b", "#37c98a", "#8b78d8"][(j + Math.floor(j / 3)) % 3]);
+      for (let j = 0; j < 2; j++) R(35, 16 + j * 5, 7, 1, "#8fa2b5");
+      R(43, 12, 3, 4, D);
+      R(44, 13, 1, 1, "#6dffb0");
+      R(36, 29, 6, 2, D);
+    } else if (k === 17) {
+      // Cardiology: treadmill test and heart screen
+      R(23, 8, 23, 12, D);
+      R(24, 9, 21, 10, "#33131f");
+      pulse(31, 15, 13, "#ff8fa3");
+      const b = Math.sin(t * 6) > 0.3 ? 1 : 0;
+      R(25 - b, 12 - b, 3 + b, 3 + b, red);
+      R(28, 12 - b, 3 + b, 3 + b, red);
+      R(26, 15, 4, 2, red);
+      R(27, 17, 2, 1, red);
+      R(4, 29, 26, 3, D);
+      for (let j = 0; j < 6; j++) R(5 + (j * 4 + 24 - t * 9 % 4) % 24, 29, 2, 1, "#8fa2b5");
+      R(6, 15, 2, 14, "#a9bac8");
+      R(4, 14, 7, 4, "#56677c");
+      R(5, 15, 3, 1, "#6dffb0");
+      R(8, 21, 9, 1, "#a9bac8");
+      R(3, 32, 28, 1, "#56677c");
+      R(36, 22, 10, 9, "#dbe5ec");
+      R(37, 23, 8, 3, "#35506a");
+      R(38, 27, 6, 2, F);
+      pulse(38, 28, 6, red);
+      R(37, 31, 2, 2, D);
+      R(43, 31, 2, 2, D);
+    } else if (k === 19) {
+      bench(24, 23, "#dfe9f1", "#56677c");
+      R(3, 29, 18, 4, "#35475f");
+      for (let j = 0; j < 4; j++) R(5 + j * 4, 30, 2, 1, Math.sin(t * 7 + j * 2) > 0 ? "#54caff" : "#26405c");
+    } else if (k === 20) {
+      // Cashier: register, card reader and cash machine
+      R(24, 9, 8, 7, "#1f9d86");
+      label("$", 28, 15, 6, "#ffe193");
+      bench(3, 29, "#fbd491", "#3f9b72");
+      R(6, 17, 11, 6, "#dfe9f1");
+      R(6, 21, 11, 2, "#8fa2b5");
+      R(7, 14, 8, 4, D);
+      R(8, 15, 6, 2, "#6dffb0");
+      for (let j = 0; j < 6; j++) R(8 + j % 3 * 3, 19 + Math.floor(j / 3) * 2, 2, 1, "#56677c");
+      R(21, 19, 4, 4, D);
+      R(22, 20, 2, 1, "#8ff0ff");
+      for (let j = 0; j < 3; j++) R(27, 21 - j, 4, 1, j % 2 ? "#ffe9a0" : "#ffce34");
+      R(35, 9, 12, 24, "#2b6fb5");
+      R(35, 9, 12, 1, "#9ccdf5");
+      R(37, 12, 8, 6, D);
+      R(38, 13, 6, 4, "#8ff0ff");
+      R(37, 20, 5, 4, "#dfe9f1");
+      R(43, 20, 2, 1, "#6dffb0");
+      R(37, 26, 8, 2, D);
+      const q = Math.min(1, t * 0.5 % 2);
+      R(38, 27, 6, 3 * q, "#7fd69a");
+    } else if (k === 21 || k === 22) {
+      // Restrooms: mirror, sink, dryer and a toilet
+      R(5, 8, 14, 11, "#8fa2b5");
+      R(6, 9, 12, 9, "#d6f2ff");
+      R(8, 10, 2, 6, F);
+      R(4, 22, 17, 3, F);
+      R(5, 25, 15, 1, "#a9bac8");
+      R(11, 26, 3, 6, "#c5d3de");
+      R(12, 18, 2, 4, "#a9bac8");
+      R(9, 18, 4, 1, "#a9bac8");
+      R(9, 19 + t * 4 % 3, 1, 2, "#54caff");
+      if (k === 21) {
+        R(24, 12, 7, 6, "#dfe9f1");
+        R(25, 16, 5, 1, D);
+        R(29, 13, 1, 1, "#6dffb0");
+      } else {
+        for (let j = 0; j < 2; j++) {
+          R(23 + j * 5, 9, 4, 23, j ? "#4b9fd1" : "#59b6a3");
+          R(24 + j * 5, 11, 2, 1, D);
+          R(24 + j * 5, 13, 2, 1, D);
+          R(26 + j * 5, 20, 1, 2, F);
+        }
+      }
+      R(34, 8, 13, 24, "#7aa7b8");
+      R(35, 9, 11, 23, "#a8cfdc");
+      R(37, 15, 7, 7, F);
+      R(37, 21, 7, 1, "#a9bac8");
+      R(36, 23, 9, 3, F);
+      R(38, 26, 5, 5, "#dfe9f1");
+      R(42, 16, 1, 1, "#8fa2b5");
+    } else if (k === 23) {
+      R(24, 7, 20, 3, F);
+    }
+  }
+  // ---- Parking building
+  var PARKW = 126;
+  var parkDecks = () => clamp(Math.floor(Number(s.park?.n)) || 0, 0, 6);
+  var hasPark = () => !!(parkDecks() || s.park?.end);
+  var campusEnd = () => sim.east ? wingX + towerWidth : sim.land ? 720 : sim.second ? extraLift + 25 : towerWidth;
+  var parkX = () => campusEnd() + 12;
+  var parkHigh = () => 26 * (parkDecks() + (s.park?.end ? 1 : 0)) + 30;
+  var parkPrice = (n = parkDecks()) => n ? Math.round(40 * Math.pow(1.9, n)) * 100 : 6e3;
+  var parkBusy = () => [0.25, 0.2, 0.2, 0.2, 0.2, 0.3, 0.45, 0.65, 0.85, 1, 1, 0.95, 0.9, 0.95, 1, 0.95, 0.85, 0.75, 0.7, 0.6, 0.5, 0.4, 0.35, 0.3][Math.floor(hour()) % 24];
+  var parkCars = () => Math.round(parkDecks() * 4 * parkBusy());
+  function buildPark() {
+    const n = parkDecks();
+    if (s.park?.end || n >= 6) return;
+    if (!free() && s.cash < parkPrice()) return notify("Need more coins");
+    const old = world();
+    book("Projects", parkPrice());
+    s.park = { n, end: gameTime() + 1e4 };
+    // A wider town keeps the same picture size
+    zoom = clamp(zoom * world() / old, 0.5, 4.2);
+    show("");
+    resize();
+    pan = horizontal(parkX() + PARKW / 2 - world() / zoom / 2);
+    aim = clamp(45 - H * 0.2, bottom(), maxCam());
+    sound();
+  }
+  function parkStep() {
+    if (!s.park?.end || gameTime() < s.park.end) return;
+    s.park = { n: Math.min(6, parkDecks() + 1) };
+    party(say2("Parking deck open!"), "+2% " + say2("total income") + " \xB7 +4% " + say2("patients"));
+    save();
+    if (mode === "Parking") show(mode, true);
+  }
+  function parkPanel() {
+    const n = parkDecks(), left = s.park?.end ? Math.max(0, Math.ceil((s.park.end - gameTime()) / 1e3)) : 0;
+    return row("<b>Parking building</b><br>A building only for cars. Visitors pay to park, and easy parking brings more patients.") + (n ? row("Decks " + n + " / 6 \xB7 Cars " + parkCars() + " / " + n * 4 + "<br><em>+" + 2 * n + "% total income</em> \xB7 <em>+" + 4 * n + "% patients</em>") : "") + (left ? row(icon("Upgrade", 26) + " Building a deck \xB7 " + left + "s left") : n >= 6 ? row("All decks are built") : btn("parkBuild", (n ? "Add a deck" : "Build the parking building") + " \xB7 " + (free() ? "Free" : icon("coin", 18) + fmt(parkPrice())) + "<small>+4 parking spaces \xB7 +2% total income \xB7 +4% patients</small>", "buy choice"));
+  }
+  function parkedCar(x, y, k, flip) {
+    const [col, dark] = [["#e8455a", "#a72a42"], ["#3f8fd0", "#27659c"], ["#ffbd2e", "#c98511"], ["#f2f6f9", "#a9bac8"], ["#37b98a", "#1f8060"], ["#8b6fd0", "#5f479c"], ["#4a5a70", "#2e3b4e"]][k % 7], van = k % 5 === 3;
+    c.save();
+    c.translate(x + (flip ? 20 : 0), y);
+    if (flip) c.scale(-1, 1);
+    if (van) {
+      R(1, -12, 16, 3, col);
+      R(0, -10, 19, 7, col);
+      R(2, -10, 4, 3, "#bfeaff");
+      R(7, -10, 4, 3, "#bfeaff");
+      R(13, -10, 4, 3, "#bfeaff");
+    } else {
+      R(5, -11, 9, 1, col);
+      R(4, -10, 11, 3, col);
+      R(5, -10, 4, 3, "#bfeaff");
+      R(10, -10, 4, 3, "#bfeaff");
+      R(1, -7, 18, 1, col);
+      R(0, -6, 20, 3, col);
+    }
+    R(0, -4, 20, 1, dark);
+    R(18, -6, 2, 1, "#fff2a8");
+    R(0, -6, 1, 1, "#ff6b6b");
+    for (const u of [3, 13]) {
+      R(u, -4, 4, 4, "#1b2536");
+      R(u + 1, -3, 2, 2, "#c6d3de");
+    }
+    c.restore();
+  }
+  function drawPark() {
+    if (!hasPark()) return;
+    const x0 = parkX(), n = parkDecks(), cars = parkCars(), dark = hour() >= 18 || hour() < 6;
+    if (x0 > pan + world() / zoom || x0 + PARKW + 30 < pan) return;
+    R(x0 - 3, ground - 2, PARKW + 16, 3, "#8d9db0");
+    for (let f = 0; f < n; f++) {
+      const y = ground - 26 * (f + 1);
+      R(x0, y, PARKW, 26, dark ? "#3b4962" : "#53647d");
+      R(x0, y + 3, PARKW, 2, "#00000030");
+      for (const u of [14, 45, 76]) {
+        R(x0 + u, y + 4, 12, 1, F);
+        if (dark) R(x0 + u - 3, y + 5, 18, 14, "#fff0a51e");
+      }
+      for (let j = 0; j < 5; j++) R(x0 + 3 + j * 24, y + 12, 1, 10, "#ffffff55");
+      for (let j = 0; j < 4; j++) {
+        const id = f * 4 + j;
+        if ((id * 7 + 3) % (n * 4) < cars) parkedCar(x0 + 5 + j * 24, y + 22, id * 3 + 1, id % 3 === 1);
+      }
+      // Ramp to the next deck
+      R(x0 + 100, y, 26, 26, dark ? "#2d384e" : "#42526a");
+      for (let j = 0; j < 22; j++) {
+        const u = f % 2 ? j : 21 - j;
+        R(x0 + 102 + u, y + 22 - j, 1, 3, "#b7c3d0");
+        if (j % 4 < 2) R(x0 + 102 + u, y + 22 - j, 1, 1, "#ffce34");
+      }
+      R(x0, y + 22, PARKW, 4, "#aab7c5");
+      R(x0, y + 22, PARKW, 1, "#dde5ec");
+      R(x0, y + 25, PARKW, 1, "#76869a");
+      for (const u of [0, 49, 98, 123]) {
+        R(x0 + u, y, 3, 26, "#c3cdd8");
+        R(x0 + u + 2, y, 1, 26, "#8292a6");
+      }
+      if (f) {
+        R(x0 + 3, y + 16, 95, 1, "#dde5ec");
+        for (let j = 0; j < 12; j++) R(x0 + 6 + j * 8, y + 16, 1, 6, "#dde5ec90");
+      }
+      R(x0 + 101, y + 3, 11, 7, "#ffce34");
+      label("P" + (f + 1), x0 + 106.5, y + 9, 6, D);
+    }
+    const top = ground - 26 * n;
+    if (n) {
+      // Gate, ticket booth and a car that comes and goes
+      const q = t % 12, go = q < 4 ? q / 4 : q > 7 && q < 11 ? 1 - (q - 7) / 4 : -1;
+      if (go >= 0) {
+        c.save();
+        c.beginPath();
+        c.rect(x0 + 101, ground - 26, 60, 30);
+        c.clip();
+        parkedCar(x0 + 138 - go * 62, ground - 2, 2 + Math.floor(t / 12) * 3, q < 4);
+        c.restore();
+      }
+      R(x0 + 124, ground - 12, 3, 11, red);
+      c.save();
+      c.translate(x0 + 126, ground - 10);
+      c.rotate(-1.35 * (go >= 0 ? clamp(Math.min(go * 5, (1 - go) * 5), 0, 1) : 0));
+      for (let j = 0; j < 4; j++) R(j * 3, -1, 3, 2, j % 2 ? red : F);
+      c.restore();
+    }
+    if (!s.park.end) {
+      R(x0 - 2, top - 3, PARKW + 4, 3, "#dde5ec");
+      for (let j = 0; j < 10; j++) R(x0 + 2 + j * 13, top - 8, 1, 5, "#8292a6");
+      R(x0, top - 8, PARKW, 1, "#8292a6");
+      for (const u of [8, 112]) {
+        R(x0 + u, top - 20, 2, 17, "#56677c");
+        R(x0 + u - 2, top - 21, 6, 2, dark ? "#fff2a8" : F);
+        if (dark) R(x0 + u - 6, top - 19, 14, 15, "#fff0a522");
+      }
+      R(x0 + 24, top - 10, 2, 7, "#56677c");
+      R(x0 + 94, top - 10, 2, 7, "#56677c");
+      R(x0 + 18, top - 27, 84, 18, D);
+      R(x0 + 19, top - 26, 82, 16, "#1f6fd1");
+      R(x0 + 21, top - 24, 13, 12, F);
+      label("P", x0 + 27.5, top - 14, 11, "#1f6fd1");
+      fit("PARKING", x0 + 67, top - 14, 10, 60);
+      return;
+    }
+    // New deck going up
+    const k = clamp(1 - (s.park.end - gameTime()) / 1e4, 0, 1), h = Math.round(26 * k);
+    for (const u of [0, 49, 98, 123]) R(x0 + u, top - h, 3, h, "#c3cdd8");
+    R(x0, top - h, Math.round(PARKW * Math.min(1, k * 1.4)), 4, "#aab7c5");
+    for (let j = 0; j < 6; j++) {
+      R(x0 - 4 + j * 26, top - 30, 1, 30, "#e0a33a");
+      if (j < 5) {
+        R(x0 - 4 + j * 26, top - 16, 26, 2, "#b97b35");
+        for (let u = 0; u < 13; u++) R(x0 - 4 + j * 26 + u * 2, top - 2 - u, 1, 1, "#e0a33a");
+      }
+    }
+    R(x0 - 4, top - 30, 131, 2, "#b97b35");
+    worker(x0 + 30 + 20 * Math.sin(t), top - 16, true, 2, false);
+    worker(x0 + 84, top - 16, false, 3, true);
+    R(x0 + 20, top - 44, 86, 9, D);
+    R(x0 + 21, top - 43, 84 * k, 7, "#ffce34");
+  }
+
   // ---- 6.0: hints, stories, ambulances, ranking, weekly challenge, surgery, decor, roof, backup
   var TOP = 10;
   var wk = (k) => s.week?.ch === k;
   // One small card at a time above the toolbar
   var hints = [
-    ["news", () => s.built > 0, "star", "What's new", "See what changed in version 6.0.", "News"],
+    ["news", () => s.built > 0, "star", "What's new", "See what changed in version 6.1.", "News"],
     ["boss", () => count() >= 5, "star", "Put your Boss to work", "Tap a room, then send the Boss there for more income.", "Rooms"],
     ["team", () => lv() >= 4, 1, "Train your team", "Better doctors and nurses treat patients faster.", "Team"],
     ["cars", () => lv() >= 5 && count(5), 5, "Buy an ambulance", "Answer calls around town and earn extra coins.", "Ambulances"],
     ["decor", () => lv() >= 6, 15, "Decorate your rooms", "Tap a room to change its walls, floor and decor.", "Rooms"],
+    ["park", () => lv() >= 4 && !hasPark(), "Floor", "Build a parking building", "Easy parking brings more patients and extra coins.", "Parking"],
     ["city", () => lv() >= 12, "Floor", "A new city is waiting", "Open a branch in Cebu.", "Cities"]
   ];
   var hintNow = () => sim.clock < 20 ? null : hints.find(([k, due]) => !s.hints?.includes(k) && due());
@@ -7135,6 +7854,8 @@ nav button {
   }
   function newsPanel() {
     return [
+      ["Floor", "Parking building", "Build a separate building only for cars, up to 6 decks."],
+      [12, "New machines", "Every room now has its own moving equipment."],
       ["star", "Higher levels", "Rooms now go up to level 10, with a new look at levels 7 and 10."],
       [5, "Ambulances", "Buy ambulances and answer calls around town."],
       [8, "Surgery", "Play a short game in the Operating Room for bonus coins."],
@@ -7633,7 +8354,7 @@ nav button {
         if (a === "hintGo") show(q[5]);
         else hud();
       }
-    } else if (["Story", "Ambulances", "Ranking", "Decorate", "Backup"].includes(a)) {
+    } else if (["Story", "Ambulances", "Ranking", "Decorate", "Backup", "Parking"].includes(a)) {
       storyResult = "";
       incoming = null;
       show(a);
@@ -7652,6 +8373,7 @@ nav button {
       if (mode) show(mode, true);
       else hud();
     } else if (a === "sendCar") sendCar();
+    else if (a === "parkBuild") buildPark();
     else if (a === "car") {
       if (fleet().n < 4 && pay2(carPrice())) {
         s.fleet = { ...fleet(), n: fleet().n + 1 };
@@ -8393,7 +9115,7 @@ nav button {
   var drag;
   var maxCam = () => Math.max(
     0,
-    45 * Math.max(s.floors, sim.east || 0) - H * 0.71 + 165 / scale + 45
+    Math.max(45 * s.floors, 45 * (sim.east || 0), hasPark() ? parkHigh() - 40 : 0) - H * 0.71 + 165 / scale + 45
   );
   function resize() {
     scale = main.clientWidth / world() * zoom;
@@ -9071,59 +9793,18 @@ nav button {
             2,
             "#64ffac"
           );
-      } else if (k === 15) {
-        tree(11, 32);
-        tree(49, 32);
-        R(21, 25, 20, 5, "#b37443");
-      } else if (k === 12 || k === 13 || k === 14) {
-        R(15, 9, 32, 24, D);
-        R(16, 10, 30, 20, col);
-        R(18, 11, 26, 2, F);
-        if (k === 12) {
-          for (let j = 0; j < 5; j++) R(19, 15 + j * 3, 10, 2, D);
-          for (let j = 0; j < 6; j++) R(37 - j, 15 + j, 5, 1, "#fff587");
-          for (let j = 0; j < 7; j++) R(36 - j, 20 + j, 5, 1, "#fff587");
+        if (k === 8) {
+          R(14, 4, 1, 6, "#7d93a7");
+          disc(14, 11, 4, "#dfe9f1");
+          R(11, 14, 7, 1, "#fff6c2");
         }
-        if (k === 13) {
-          R(21, 14, 20, 14, D);
-          R(22, 15, 18, 12, "#9decff");
-          R(22, 19 + Math.sin(t * 3), 18, 7, "#2782db");
-          R(25, 16, 2, 6, F);
-        }
-        if (k === 14) {
-          R(19, 15, 23, 13, "#ffdc94");
-          R(22, 17, 12, 8, F);
-          R(24, 19, 8, 4, "#689fc2");
-          R(37, 18, 3, 6, red);
-        }
-        R(44, 26, 2, 2, "#7affb5");
+        bedside(k, 37);
       } else if (k === 24) {
         campaign(r.l);
-      } else if (k > 24) {
+      } else if (k > 24 && k !== 25) {
         helperRoom(k, r.l, open(r) && !r.preview);
-      } else if (k === 10) {
-        R(19, 7, 25, 25, D);
-        R(20, 8, 23, 22, col);
-        R(23, 11, 17, 15, "#36516d");
-        R(25, 13, 13, 11, "#aee0ee");
-        R(30, 16, 4, 5, D);
       } else {
-        if (k === 3 || k === 4 || k === 7) {
-          for (let n = 0; n < 3; n++) {
-            R(22, 11 + n * 6, 23, 2, "#97674d");
-            for (let j = 0; j < 5; j++)
-              R(23 + j * 4, 7 + n * 6, 3, 4, [G, F, red, "#f6b748"][j % 4]);
-          }
-        } else {
-          R(26, 6, 13, 13, F);
-          cross(28, 8, k ? red : G);
-        }
-        R(3, 25, 28, 8, "#aa6b47");
-        R(3, 28, 28, 4, "#e6a665");
-        R(2, 24, 30, 2, "#fbd491");
-        R(7, 17, 11, 7, D);
-        R(8, 18, 9, 4, "#79cafa");
-        R(9, 19, 4, 1, F);
+        equipment(k, r.l);
       }
       R(50, 0, 13, 7, "#294661");
       label("L" + r.l, 56, 6, 6);
@@ -9151,7 +9832,7 @@ nav button {
     c.restore();
   }
   function world() {
-    return sim.east ? wingX + towerWidth : sim.land ? 720 : sim.second ? extraLift + 25 : towerWidth;
+    return campusEnd() + (hasPark() ? PARKW + 28 : 0);
   }
   function syncCrew() {
     let total = supply()[2] + active().length;
@@ -9182,26 +9863,6 @@ nav button {
       R(x, 28, w, 4, "#e6a665");
       R(x - 1, 24, w + 2, 2, "#fbd491");
     };
-    if (k === 25) {
-      R(3, 8, 44, 25, "#4a5f78");
-      R(5, 9, 13, 23, "#dfe7ef");
-      R(5, 9, 13, 2, F);
-      for (let j = 0; j < 4; j++) R(7, 13 + j * 5, 9, 3, j < l ? "#37dd94" : "#8a9bb0");
-      R(21, 12, 11, 20, "#3489ed");
-      R(21, 12, 3, 20, "#7fc0ff");
-      const level = 3 + Math.min(5, l) * 2.6;
-      R(25, 31 - level, 5, level + Math.sin(t * 3) * 0.6, "#bfe9ff");
-      R(32, 16, 8, 2, "#ffbb28");
-      R(39, 16, 2, 12, "#ffbb28");
-      R(18, 27, 4, 2, "#ffbb28");
-      c.save();
-      c.translate(40, 20);
-      c.rotate(t * 1.6);
-      R(-4, -1, 8, 2, red);
-      R(-1, -4, 2, 8, red);
-      c.restore();
-      if (Math.sin(t * 5) > 0.4) R(8, 10, 3, 2, "#ffce34");
-    }
     if (k === 26) {
       R(3, 4, 30, 18, D);
       for (let j = 0; j < 6; j++) {
@@ -9345,12 +10006,6 @@ nav button {
         R(x + 5, 14, 6, 1, F);
         R(x + 5, 17, 10, 1, F);
       }
-      R(21, 1, 21, 7, D);
-      label("DESKS", 31, 7, 6);
-    }
-    if (k >= 20 && k < 23) {
-      R(24, 5, 21, 15, G);
-      label(k === 20 ? "PAY" : k === 22 ? "STAFF" : "WC", 34, 15, 7);
     }
     if (closed(i) && !worn(s.rooms[i])) {
       R(3, 1, 35, 8, "#8f3850");
@@ -9369,7 +10024,7 @@ nav button {
       R(3, 27, 4, 7, "#368d89");
       R(3, 33 - sim.garbage * 0.06, 4, 1 + sim.garbage * 0.06, "#ffd463");
     }
-    for (let j of [41, 52]) {
+    if (![3, 6, 7, 10, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 25].includes(k)) for (let j of [41, 52]) {
       R(j, 30, 8, 6, "#5484ac");
       R(j, 36, 1, 4, D);
       R(j + 6, 36, 1, 4, D);
@@ -9851,6 +10506,7 @@ nav button {
     return p.bank === 2 ? sim.eastCar : p.bank === 1 ? sim.second : sim.car;
   }
   function drawCampus() {
+    drawPark();
     if (sim.land && !sim.east) {
       R(630, ground - 38, 80, 38, "#52755f");
       label("EAST SITE", 670, ground - 16, 10);
@@ -10216,12 +10872,15 @@ nav button {
         R(x - 4, 28, 8, 5, D);
         label(String(j + 1), x, 32, 5);
         if (j < r.span - 1) {
-          R(x + 17, 22, 9, 11, "#6991a7");
-          R(x + 17, 21, 9, 2, F);
-          R(x + 18, 24, 7, 3, "#fff3cc");
-          R(x + 18, 28, 7, 3, "#f5dec6");
-          R(x + 19, 18, 5, 3, j ? "#f59275" : "#48be93");
+          bedside(k, x + 17);
         }
+      }
+      if (k === 8) {
+        const x = bedCenter(0);
+        R(x, 8, 1, 4, "#7d93a7");
+        disc(x, 13, 5, "#dfe9f1");
+        R(x - 3, 15, 7, 2, "#fff6c2");
+        for (let j = 0; j < 6; j++) R(x - 3 - j, 17 + j, 7 + 2 * j, 1, "#fff6c226");
       }
       const mx = w - 48;
       R(mx, 10, 27, 10, D);
@@ -10244,36 +10903,19 @@ nav button {
         cross(83, 11, red);
       }
     } else {
-      R(4, 25, w - 23, 8, "#82644f");
-      R(4, 24, w - 23, 2, "#ffe2ac");
-      for (let j = 0; j < r.span; j++) {
-        let x = bedCenter(j) - 5;
-        R(x - 7, 27, 14, 5, "#d7aa77");
-        if (k === 7 || k === 3 || k === 4) {
-          for (let a = 0; a < 4; a++) {
-            R(x - 6 + a * 4, 18, 3, 6, [F, G, red, "#6cc5ff"][a]);
-            R(x - 6 + a * 4, 17, 3, 1, D);
-          }
-        } else {
-          R(x - 9, 14, 18, 10, D);
-          R(x - 8, 15, 16, 7, "#65c8f7");
-          R(x - 6, 16, 6, 1, F);
-          R(x - 6, 18, 10, 1, F);
-        }
-      }
-      if (k === 10 || k === 6) {
-        R(34, 10, 25, 20, F);
-        R(37, 12, 19, 16, "#5484ac");
-        R(40, 14, 13, 12, D);
-        R(26, 23, 25, 4, F);
-      }
-      if (k === 19) {
-        R(36, 10, 23, 21, D);
-        for (let y = 12; y < 30; y += 5) {
-          R(37, y, 21, 3, "#486083");
-          R(39, y + 1, 3, 1, G);
-        }
-      }
+      // The machine gets the right side, a control desk the left
+      R(3, 25, 23, 8, "#9db4c4");
+      R(2, 23, 25, 2, F);
+      R(5, 27, 8, 5, "#ffffff45");
+      R(15, 27, 8, 5, "#ffffff45");
+      R(8, 15, 13, 7, D);
+      R(9, 16, 11, 5, "#17455a");
+      pulse(9, 19, 11, "#64ffac");
+      R(13, 22, 3, 1, D);
+      c.save();
+      c.translate(w - 65, 0);
+      equipment(k, r.l);
+      c.restore();
     }
     if (hour() >= 19 || hour() < 7) R(0, 0, w, 32, "#ffefac23");
     if (closed(i) || sim.tickets.some((q) => q.site === i)) {
@@ -10353,7 +10995,7 @@ nav button {
     }
     c.restore();
     tree(5, ground + 1);
-    tree(world() - 4, ground + 1);
+    if (!hasPark()) tree(world() - 4, ground + 1);
     atmosphere();
     fireworks();
     underground();
@@ -10585,6 +11227,10 @@ nav button {
     if (x >= 8 && x < towerWidth - 8 && f === -sim.deep - 1)
       return show("Basement");
     if (move < 0 && pick < 0 && tapPerson(x, y)) return;
+    if (hasPark() && x >= parkX() - 4 && x < parkX() + PARKW + 16 && y <= ground + 4 && y >= ground - parkHigh()) {
+      sound();
+      return show("Parking");
+    }
     if (!Number.isFinite(f)) return;
     if (x >= 8 && x < base || sim.second && x >= extraLift - 19 && x < extraLift + 19 || sim.east && x > wingX && x < wingX + base) {
       slot = pick = -1;

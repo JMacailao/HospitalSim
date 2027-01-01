@@ -1,4 +1,4 @@
-# Pixel Hospital Tycoon 6.0
+# Pixel Hospital Tycoon 6.1
 
 Open index.html in a browser. The game is self-contained and stores each mode in local browser storage. Use the same browser and address to resume a save.
 
@@ -22,6 +22,7 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 - Holiday decorations follow the calendar. Turn them off, or change the sound volume, under Settings.
 - Upgrade rooms to level 10. Decorate any room, and add a garden, helipad and light sign to the roof under Floor.
 - Buy ambulances to answer calls, play the surgery game in an Operating Room, and follow patient stories.
+- Build a separate parking building under Floor, up to 6 decks. Each deck adds 2% income and 4% more patients.
 - Goals has a weekly ranking against five computer-run hospitals and a weekly challenge with a trophy.
 - Hire a manager under Cities to keep a hospital earning while you visit another.
 - Save backup under Settings copies every hospital on this device to a code or file, and loads it on another device. Light graphics helps slower phones.
