@@ -3310,12 +3310,34 @@ button.blue,
     return (list.some((i) => !closed(i)) ? list.filter((i) => !closed(i)) : list).sort((a, b) => crowd(a) - crowd(b))[0];
   }
   var stages = ["Registration", "Treatment", "Pharmacy", "Cashier", "Exit"];
+  function careRoom(diagnostic) {
+    const list = roomsFor(
+      (k) => diagnostic ? data[k][1] === 2 : k !== 0 && data[k][1] === 1
+    );
+    const available = list.filter((i) => !closed(i));
+    const pool = available.length ? available : diagnostic ? [] : list;
+    if (!pool.length) return;
+    const key2 = diagnostic ? "lastTest" : "lastCare";
+    const start = pool.indexOf(sim[key2]) + 1;
+    const order = pool.slice(start).concat(pool.slice(0, start));
+    const load = (i) => crowd(i) / (s.rooms[i].span || 1);
+    return sim[key2] = order.sort((a, b) => load(a) - load(b))[0];
+  }
   function target(p, n) {
     let id;
     while (n < 4) {
       if (n === 0) id = selectRoom((k) => k === 0);
-      if (n === 1)
-        id = (p.type === "ER" ? selectRoom((k) => k === 5) : void 0) ?? selectRoom((k) => k !== 0 && data[k][1] <= 2);
+      if (n === 1) {
+        if (p.referred) {
+          id = careRoom(true);
+          if (id == null) {
+            n = 2;
+            continue;
+          }
+        } else {
+          id = (p.type === "ER" ? selectRoom((k) => k === 5) : void 0) ?? careRoom(false) ?? careRoom(true);
+        }
+      }
       if (n === 2) id = selectRoom((k) => k === 3);
       if (n === 3) id = selectRoom((k) => k === 20) ?? selectRoom((k) => k === 0);
       if (id != null || n === 0 || n === 1) break;
@@ -3326,7 +3348,7 @@ button.blue,
     p.bed = null;
     p.goal = id ?? -1;
     p.step = n;
-    p.stage = stages[n];
+    p.stage = n === 1 && id != null ? data[s.rooms[id].t][0] : stages[n];
     p.wait = 0;
     p.work = 0;
     p.join = 0;
@@ -3476,7 +3498,7 @@ button.blue,
         p,
         sim.clean < 45 ? "Ang dumi dito!" : [
           "Pa-register po.",
-          "Kumusta po, Doc?",
+          data[k][1] === 2 ? "Para sa test po." : "Kumusta po, Doc?",
           "May gamot na po?",
           "Magkano po?"
         ][p.step],
@@ -3490,7 +3512,7 @@ button.blue,
         staff,
         [
           "Welcome! Dito po.",
-          "Kumusta ang pakiramdam?",
+          data[k][1] === 2 ? "Ready na ang test." : "Kumusta ang pakiramdam?",
           "Ito na po.",
           "Salamat po!"
         ][p.step],
@@ -3523,6 +3545,17 @@ button.blue,
       );
     }
     p.reply = false;
+    if (p.step === 1 && data[k][1] === 1 && !p.referred) {
+      if (roomsFor((t2) => data[t2][1] === 2).some((i) => !closed(i))) {
+        sim.consults = (sim.consults || 0) + 1;
+        if (sim.consults % 2) {
+          p.referred = true;
+          target(p, 1);
+          say(p, "Sa " + p.stage + " muna ako.", null, 2, true);
+          return;
+        }
+      }
+    }
     target(p, p.step + 1);
   }
   function simulate(dt) {
@@ -3968,7 +4001,8 @@ button.blue,
         );
         i = (serving.includes(a.dest) ? a.dest : serving.sort((x2, y) => crowd(y) - crowd(x2))[0]) ?? list[0] ?? -1;
         let home2 = allocation.get(a);
-        if (n === 7 || !serving.length || i < 0) i = home2.i;
+        if (n === 7 || !serving.length || i < 0 || growth() && list.includes(home2.i))
+          i = home2.i;
         if (i >= 0) used.add(i);
       }
       if (a.dest !== i || job !== a.job) {
@@ -4018,7 +4052,10 @@ button.blue,
       if (i === except) continue;
       for (let j = 0; j < (s.rooms[i].span || 1); j++) result.push(i + j, i + j);
     }
-    return result;
+    const first = [...new Set(result.filter((i) => s.rooms[i].parent == null))];
+    const rest = result.slice();
+    for (const i of first) rest.splice(rest.indexOf(i), 1);
+    return first.concat(rest);
   }
   function roster(n) {
     return sim.staff.filter((b) => b.role === n);
@@ -4032,7 +4069,10 @@ button.blue,
       capacity[role] = seats.slice();
       people.forEach((b, j) => {
         if (j < seats.length)
-          assigned.set(b, { i: seats[j], x: j % 2 ? 43 : 14 });
+          assigned.set(b, {
+            i: seats[j],
+            x: seats.indexOf(seats[j]) === j ? 14 : 43
+          });
         else overflow.push(b);
       });
     }

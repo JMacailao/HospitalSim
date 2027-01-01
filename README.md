@@ -1,7 +1,8 @@
-# Pixel Hospital Tycoon 3.4
+# Pixel Hospital Tycoon 3.5
 
 Open index.html in a browser. The game is self-contained and stores each mode in local browser storage. Use the same browser and address to resume a save.
 
+- Patients rotate through available treatment rooms. When diagnostics are staffed, every other consultation leads to a Laboratory, X-Ray or MRI visit before pharmacy and payment.
 - Tap the gray rooftop or open Floor to add a story. Choose Build basement for B1, B2 and deeper levels. A builder and crane work for ten game seconds before the seven slots and stairs open.
 - Install the main elevator for F1–F2. Extend it up or down one stop at a time. Riders use stairs beyond its current reach until welding finishes. Existing saves retain their previous elevator coverage.
 - Drag a room preview or tap a new location. Check the numbered boxes and tap Build to pay. Red means the room overlaps an occupied slot.
