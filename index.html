@@ -81,7 +81,47 @@ header{display:block;left:8px;right:8px;top:8px}
 }
 @media(max-height:640px){#goals,#tip{display:none}#tools{bottom:66px}nav{padding:4px}nav span{font-size:17px;line-height:18px}#panel{bottom:55px;top:54px}#stats,#sub{padding:2px 6px}}
 @media(max-height:540px) and (min-width:650px){header{display:grid;grid-template-columns:1fr 1fr}#ops{display:none}#sub{margin:0}}
-.portrait{display:flex;align-items:center;background:#284970;border:2px solid #497298;border-radius:10px;margin-top:8px;font:24px P}.portrait canvas{width:43%;height:auto;image-rendering:pixelated}.portrait small{font:14px N;color:#a3f3e9}</style>
+.portrait{display:flex;align-items:center;background:#284970;border:2px solid #497298;border-radius:10px;margin-top:8px;font:24px P}.portrait canvas{width:43%;height:auto;image-rendering:pixelated}.portrait small{font:14px N;color:#a3f3e9}
+/* UI polish */
+header{z-index:3}
+button{transition:filter .12s,transform .08s}
+button:focus-visible,input:focus-visible{outline:3px solid #ffdc72;outline-offset:2px}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.1)}}
+.buy,.green{background:#138457}.blue{background:#2a70cf}.red{background:#c63f52}
+button:disabled{filter:none;opacity:1;color:#a9bad2;background:#3a4b66;cursor:default}
+.lvl{display:grid;gap:3px;color:#ffdc72;min-width:42px}
+.lvl i{display:block;height:5px;border-radius:3px;background:#0b1a2e;overflow:hidden}
+.lvl i:before{content:'';display:block;height:100%;width:var(--xp);background:#ffdc72}
+nav button{background:none;border-color:transparent;box-shadow:none;color:#c4d5ed}
+nav button.blue{background:#2a70cf;border-color:#142744;box-shadow:inset 0 3px #ffffff34,inset 0 -4px #0002;color:#fff}
+#panel{scrollbar-width:thin;scrollbar-color:#48658f transparent;animation:rise .18s ease-out}
+@keyframes rise{from{translate:0 14px;opacity:.4}}
+.top [data-a=close]{width:44px;height:40px;padding:0;font-size:17px;background:#30527a}
+.top>.flex+.flex{padding-bottom:3px}
+.top .flex button{min-height:38px}
+.quick button{min-height:42px}
+.row{line-height:1.5}.row p{font-size:13px;margin:8px 0 2px}
+.row .buy,#panel>.buy{min-height:42px}
+.card{display:flex;flex-direction:column;line-height:1.5}
+.card .buy{margin-top:auto}.card small{margin-bottom:7px}
+.locked .art{filter:grayscale(.75) brightness(.72)}
+.poor{background:#3b5273;color:#ffc9a3}
+.room{display:grid;grid-template-columns:52px 1fr auto;gap:4px 11px;align-items:center;padding:10px}
+.room .art{font-size:29px;height:52px;display:grid;place-items:center}
+.room .info{min-width:0}.room .info b,.room .info small{display:block}.room .info small{color:#c4d5ed}
+.room .buy{width:auto;min-width:92px;margin:0;line-height:1.25}.room .red{grid-column:1/-1;margin-top:6px}
+.pips{letter-spacing:1px;color:#ffdc72}
+.quest.done{border-color:#ffdc72;box-shadow:0 0 0 2px #ffdc72,0 4px #b98a1f}
+#panel .quest{font-size:13px;padding:9px}#panel .quest b{width:100%;font-size:12px;text-align:center}
+.meter{height:8px;border-radius:4px;overflow:hidden}
+#stats,#sub{font-variant-numeric:tabular-nums}
+@media(max-width:769px){
+#tools button{min-width:40px;min-height:40px}#tip{bottom:143px}#toast{bottom:175px}
+#ops button{min-height:36px}#stats button{min-width:40px;min-height:34px}
+}
+@media(max-height:640px){#tools{bottom:70px}}
+@media(prefers-reduced-motion:reduce){#panel{animation:none}button{transition:none}}
+</style>
 <main><canvas></canvas><header><div id="stats" class="flex"></div><div id="sub" class="flex"></div><div id="ops" class="flex"></div><div id="goals" class="flex"></div></header><div id="speech" hidden></div><div id="tip">Tap + to build • Drag to explore</div><section id="panel" hidden></section><div id="tools"></div><button id="restore" data-a="hideUI">Show UI</button><nav></nav><div id="toast" hidden></div></main>
 <script>(() => {
   // node_modules/morphdom/dist/morphdom-esm.js
@@ -2138,11 +2178,11 @@ header{display:block;left:8px;right:8px;top:8px}
   function management(m) {
     let a = sim, h = "";
     if (screens.includes(m))
-      h += '<div class="grid quick">' + screens.map((n) => btn(n, n, n === m ? "green" : "")).join("") + "</div>";
+      h += '<div class="grid quick">' + screens.map((n) => btn(n, n, n === m ? "blue" : "")).join("") + "</div>";
     if (m === "Manage")
       h += row(
-        "\u2B50 " + rank() + " \xB7 " + titles[rank() - 1] + "<br>Reputation " + pct(a.rep) + meter(a.rep) + "Cleanliness " + pct(a.clean) + meter(a.clean) + "Medicine \xB7 " + a.stock + " doses \xB7 Trash " + pct(a.garbage) + "<br>Wear \xB7 " + pct(a.wear) + "<br>Every 12 patients and 10 reputation above 50 earn a star. Stars increase arrivals and unlock specialty rooms."
-      ) + incidentPanel() + buy("Boost", "Income boost") + buy("Settings", "Settings") + row("<em>Hospital log</em><br>" + a.events.join("<br>"));
+        "\u2B50 " + rank() + " \xB7 " + titles[rank() - 1] + "<br>Reputation " + pct(a.rep) + meter(a.rep) + "Cleanliness " + pct(a.clean) + meter(a.clean) + "Medicine \xB7 " + a.stock + " doses \xB7 Trash " + pct(a.garbage) + "<br>Wear \xB7 " + pct(a.wear) + "<p>Every 12 patients and 10 reputation above 50 earn a star. Stars increase arrivals and unlock specialty rooms.</p>"
+      ) + incidentPanel() + buy("Boost", "Income boost") + buy("Settings", "Settings") + row("<em>Hospital log</em><br>" + (a.events.join("<br>") || "Nothing to report yet."));
     if (m === "IT")
       h += row(
         "\u{1F5A5} IT Department \xB7 " + count(19) + " open<br>IT specialists on duty \xB7 " + team(7).length + "<br>Internet \xB7 " + (issue(0) ? "OFFLINE" : "Online") + "<br>Hospital system \xB7 " + (issue(1) ? "DOWN" : "Online") + "<br>Local simulation only. Upgrade IT to speed up repairs."
@@ -2504,13 +2544,14 @@ header{display:block;left:8px;right:8px;top:8px}
   ];
   var progress = (k) => k >= 0 ? count(k) : [0, Math.floor(s.treated), s.upgrades, s.floors, count(), lv()][-k];
   var btn = (a, label2, cls = "", disabled = false) => '<button data-a="' + a + '" class="' + cls + '" ' + (disabled ? "disabled" : "") + ">" + label2 + "</button>";
+  var ready = (i) => progress(goals[i][1]) >= goals[i][2];
   function tasks(n) {
-    return goals.map((g, i) => i).filter((i) => !s.claimed.includes(i)).slice(0, n).map((i) => {
+    return goals.map((g, i) => i).filter((i) => !s.claimed.includes(i)).sort((a, b) => ready(b) - ready(a)).slice(0, n).map((i) => {
       let [name, k, v, m] = goals[i], u = Math.min(progress(k), v);
       return btn(
         "goal " + i,
         name + '<b style="background:linear-gradient(90deg,#8de9bf ' + 100 * u / v + '%,#e2eefb 0)">' + (u === v ? "Claim +" + fmt(m) : u + " / " + v) + "</b>",
-        "quest"
+        "quest" + (u === v ? " done" : "")
       );
     }).join("") || "All goals complete!";
   }
@@ -2525,7 +2566,7 @@ header{display:block;left:8px;right:8px;top:8px}
     let [p, w, b] = supply(), boost = Math.ceil((s.boost - gameTime()) / 1e3);
     set(
       "#stats",
-      '<strong style="color:#ffdc72">LV ' + lv() + "</strong><span>\u{1FA99} " + fmt(s.cash) + "</span><span>\u2764\uFE0F " + fmt(s.treated) + "</span><span>\u{1F48E} " + s.gems + "</span>" + btn("Settings", "\u2630")
+      '<strong class="lvl">LV ' + lv() + '<i style="--xp:' + (lv() === 10 ? 100 : s.xp % 30 / 0.3) + '%"></i>' + "</strong><span>\u{1FA99} " + fmt(s.cash) + "</span><span>\u2764\uFE0F " + fmt(s.treated) + "</span><span>\u{1F48E} " + s.gems + "</span>" + btn("Settings", "\u2630").replace("<button", '<button aria-label="Settings"')
     );
     set(
       "#sub",
@@ -2556,7 +2597,7 @@ header{display:block;left:8px;right:8px;top:8px}
         (n, i) => btn(
           n,
           "<span>" + ["\u{1F528}", "\u{1F3E5}", "\u{1F4CB}", "\u{1F3D7}\uFE0F", "\u{1F3C6}"][i] + "</span>" + n,
-          mode === n || !mode && !i ? "blue" : ""
+          mode === n || screens.includes(mode) && n === "Manage" ? "blue" : ""
         )
       ).join("")
     );
@@ -2568,6 +2609,8 @@ header{display:block;left:8px;right:8px;top:8px}
   };
   var ids = () => s.rooms.map((r, i) => i).filter((i) => s.rooms[i] && (!cat || data[s.rooms[i].t][1] === cat));
   var upIds = () => ids().filter((i) => open(s.rooms[i]) && s.rooms[i].l < 5);
+  var tints = ["", "#407e99", "#6c5c9d", "#3f8775", "#926c46", "#498765"];
+  var buildKey = () => [rank(), lv(), supply()[2], data.map((d) => +(s.cash >= d[2])).join("")].join();
   var stars = (i) => ({ 8: 2, 9: 2, 10: 3, 11: 2, 17: 4 })[i] || 1;
   function show(m, keep = false) {
     mode = m;
@@ -2575,7 +2618,7 @@ header{display:block;left:8px;right:8px;top:8px}
     panel.hidden = !m;
     hud();
     if (!m) return;
-    let h = '<div class="top"><div class="flex"><h2>' + m + (m === "Build" && slot >= 0 ? " \xB7 F" + (1 + fl(slot)) : "") + "</h2><div>" + btn("close", "\u2715", "red") + "</div></div>";
+    let h = '<div class="top"><div class="flex"><h2>' + m + (m === "Build" && slot >= 0 ? " \xB7 F" + (1 + fl(slot)) : "") + "</h2><div>" + btn("close", "\u2715").replace("<button", '<button aria-label="Close"') + "</div></div>";
     if (["Build", "Rooms"].includes(m))
       h += '<div class="flex">' + ["All", "Care", "Lab", "Service", "Supply", "Decor"].map((n, i) => btn("cat " + i, n, cat === i ? "blue" : "")).join("") + "</div>";
     h += "</div>";
@@ -2590,10 +2633,10 @@ header{display:block;left:8px;right:8px;top:8px}
     }
     if (m === "Build" && !supply()[2])
       h += '<div class="row">All builders busy \xB7 Next in line #' + (waiting().length + 1) + "<br>Coins and utilities are reserved when you queue a room.</div>";
-    if (m === "Build") buildState = [rank(), lv(), supply()[2]].join();
+    if (m === "Build") buildState = buildKey();
     if (m === "Build")
       h += '<div class="grid">' + data.map(
-        ([name, k, v, e, p, w, l, sec, ic], i) => i === 18 || cat && k !== cat ? "" : '<div class="card"><div class="art" style="background:' + ["", "#407e99", "#6c5c9d", "#3f8775", "#926c46", "#498765"][k] + '">' + ic + "</div>" + name + "<br><em>" + (e ? "+" + fmt(e) + "/min" : [
+        ([name, k, v, e, p, w, l, sec, ic], i) => i === 18 || cat && k !== cat ? "" : '<div class="card' + (lv() < l || rank() < stars(i) ? " locked" : "") + '"><div class="art" style="background:' + tints[k] + '">' + ic + "</div>" + name + "<br><em>" + (e ? "+" + fmt(e) + "/min" : [
           "+16 power",
           "+16 water",
           "+1 crew",
@@ -2601,8 +2644,8 @@ header{display:block;left:8px;right:8px;top:8px}
           "+25% floor income"
         ][i - 12]) + "</em><small>" + sec + "s\u3000\u26A1" + Math.max(0, p) + "\u3000\u{1F4A7}" + Math.max(0, w) + "</small>" + btn(
           "buy " + i,
-          rank() < stars(i) ? stars(i) + " stars" : lv() < l ? "Level " + l : "\u{1FA99} " + fmt(v),
-          "buy",
+          rank() < stars(i) ? "\u{1F512} " + stars(i) + " stars" : lv() < l ? "\u{1F512} Level " + l : "\u{1FA99} " + fmt(v),
+          s.cash < v ? "buy poor" : "buy",
           lv() < l || rank() < stars(i)
         ) + "</div>"
       ).join("") + "</div>";
@@ -2616,7 +2659,7 @@ header{display:block;left:8px;right:8px;top:8px}
         );
       h += (m === "Rooms" ? ids() : [focus]).map((i) => {
         let r = s.rooms[i], d = data[r.t];
-        return '<div class="row">' + d[8] + " " + d[0] + " \xB7 F" + (fl(i) + 1) + " \xB7 Lv " + r.l + "<br>" + (!open(r) ? status(r, i) : "<em>" + benefit(i, r.l) + "</em>" + (r.l < 5 ? " \u2192 " + benefit(i, r.l + 1) + btn("up " + i, "Upgrade \xB7 \u{1FA99} " + fmt(cost(i)), "buy") : " \xB7 MAX") + (m === "Room" ? btn("remove " + i, "Remove room", "buy red") : "")) + "</div>";
+        return '<div class="row room"><div class="art" style="background:' + tints[d[1]] + '">' + d[8] + '</div><div class="info"><b>' + d[0] + "</b><small>F" + (fl(i) + 1) + " \xB7 Bay " + (bay(i) + 1) + ' \xB7 <span class="pips" role="img" aria-label="Level ' + r.l + ' of 5">' + "\u25A0".repeat(r.l) + "\u25A1".repeat(5 - r.l) + "</span></small>" + (!open(r) ? status(r, i) : "<em>" + benefit(i, r.l) + "</em>" + (r.l < 5 ? " \u2192 " + benefit(i, r.l + 1) : " \xB7 MAX")) + "</div>" + (open(r) && r.l < 5 ? btn("up " + i, "Upgrade<br>\u{1FA99} " + fmt(cost(i)), "buy") : "") + (open(r) && m === "Room" ? btn("remove " + i, "Remove room", "buy red") : "") + "</div>";
       }).join("") || "<p>No rooms here yet.</p>";
     }
     if (m === "Goals")
@@ -2831,7 +2874,7 @@ header{display:block;left:8px;right:8px;top:8px}
       "Staff",
       "Finance",
       "Floor"
-    ].includes(mode) && Math.floor(sim.clock) !== shift || mode === "Build" && buildState !== [rank(), lv(), supply()[2]].join()) {
+    ].includes(mode) && Math.floor(sim.clock) !== shift || mode === "Build" && buildState !== buildKey()) {
       shift = Math.floor(sim.clock);
       show(mode, true);
     } else hud();
