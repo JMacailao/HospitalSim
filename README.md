@@ -1,4 +1,4 @@
-# Pixel Hospital Tycoon 10.0
+# Pixel Hospital Tycoon 10.1
 
 Open index.html in a browser. The game is self-contained and stores each mode in local browser storage. Use the same browser and address to resume a save.
 
@@ -38,6 +38,7 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 - Under Floor, Beside, build a children's wing and a train station. Parking, the dormitory and the children's wing can stand left or right, and can move for free.
 - A Research Center can find cures. Mix the formula, then treat rare patients.
 - Photo mode (under Goals) hides the buttons and saves a picture.
+- Tap a green plus to add a floor, a basement or an elevator stop. Rooms on a floor with a stop earn 10% more.
 - Tap a room for a small card with its stars, income, bonuses and upgrade button. The list button opens all details.
 - Thirteen newer rooms include a Fitness Center, Spa, Cinema, Night Club, City Museum and Greenhouse.
 - Rooms of the same kind help each other, and decor rooms help every room they touch.

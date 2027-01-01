@@ -1398,6 +1398,25 @@ main #party:not(:empty) ~ #toast {
   box-shadow: none;
   font-size: 19px;
 }
+#card10 .head u {
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: #131c31;
+  text-decoration: none;
+}
+#card10 .head + div:not(.five) {
+  color: #cdd9ee;
+  line-height: 1.35;
+}
+#card10 .grid {
+  margin-top: 7px;
+}
+#card10 .do button:only-child {
+  letter-spacing: 0.4px;
+}
+#card10 .do .buy:not(.blue):not(.short):only-child {
+  background: #29bf6b;
+}
 #card10 .five {
   display: flex;
   justify-content: center;
@@ -3942,16 +3961,6 @@ main #party:not(:empty) ~ #toast {
       for (let j = 0; j <= 7; j++) R(base - 1 + j * pitch, -44, 2, 38, "#526174");
       for (let x = 11; x < 450; x += 14) R(x, -45, 9, 1, "#f1f5f9");
     }
-    if (!job || job.target < 0) {
-      R(164, -43, 142, 14, "#374661");
-      label(
-        "BUILD " + (east ? "EAST " : "") + "F" + (floors + 1) + "   \xB7   7 SLOTS",
-        235,
-        -33,
-        9,
-        F
-      );
-    }
     c.restore();
     if (job) crane(job);
   }
@@ -4482,6 +4491,26 @@ main #party:not(:empty) ~ #toast {
   } catch {
   }
   var tagalog = {
+    "New floor #": "Bagong palapag #",
+    "New East floor #": "Bagong palapag # sa Silangan",
+    "New basement #": "Bagong basement #",
+    "Add a floor on top: # spaces for new rooms. Stairs are included.": "Magdagdag ng palapag sa itaas: # puwesto para sa bagong silid. Kasama na ang hagdan.",
+    "Dig below the hospital: # spaces, and plants work better here.": "Maghukay sa ilalim ng ospital: # puwesto, at mas mahusay dito ang mga planta.",
+    "An elevator stop gives the rooms there +#% income.": "May +#% kita ang mga silid doon kapag may hinto ang elevator.",
+    "BUILD FLOOR": "ITAYO ANG PALAPAG",
+    "BUILD BASEMENT": "ITAYO ANG BASEMENT",
+    "UNLOCK STOP": "BUKSAN ANG HINTO",
+    "BUILD ELEVATOR": "ITAYO ANG ELEVATOR",
+    "Construction": "Konstruksiyon",
+    "+#% income for rooms on this floor": "+#% kita ng mga silid sa palapag na ito",
+    "The elevator stops here": "Humihinto rito ang elevator",
+    "Build the nearest stop first. The elevator grows one floor at a time.": "Itayo muna ang pinakamalapit na hinto. Isang palapag lang bawat dagdag ng elevator.",
+    "Show the next stop": "Ipakita ang susunod na hinto",
+    "Elevator stop": "Hinto ng elevator",
+    "Build from the building": "Magtayo mula sa gusali",
+    "Tap a green plus to add a floor, a basement or an elevator stop.": "Pindutin ang berdeng plus para magdagdag ng palapag, basement o hinto ng elevator.",
+    "Elevator stops": "Mga hinto ng elevator",
+    "Rooms on a floor with an elevator stop earn #% more.": "Mas malaki ng #% ang kita ng mga silid sa palapag na may hinto ng elevator.",
     "Inbox": "Mga mensahe",
     "Town map": "Mapa ng bayan",
     "City view": "Tanawin ng lungsod",
@@ -8197,7 +8226,7 @@ main #party:not(:empty) ~ #toast {
   function show(m, keep = false) {
     if (m === "Room" && mode !== m && s.rooms[focus]) roomSound(s.rooms[focus].t);
     mode = m;
-    if (m !== "Room") pop10 = false;
+    if (m !== "Room" && m !== "Spot") pop10 = false;
     main.classList.toggle("panelOpen", !!m && !pop10);
     panel.hidden = !m || pop10;
     hud();
@@ -8264,7 +8293,7 @@ main #party:not(:empty) ~ #toast {
     if (m === "Floor" && !floorTab)
       h += btn("shaftView", "View stairs & elevator", "buy blue") + hub(m);
     if (m === "Settings")
-      h += '<div class="row">Pixel Hospital Tycoon \xB7 10.0<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : Math.floor(s.xp % 30) + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
+      h += '<div class="row">Pixel Hospital Tycoon \xB7 10.1<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : Math.floor(s.xp % 30) + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
     if (m === "Reset") h += btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
@@ -12914,6 +12943,7 @@ main #party:not(:empty) ~ #toast {
     if (sameTeam(i)) list.push([5, "Same kind of room next door"]);
     const near = s.rooms.some((r) => r && nearKinds[r.t]) ? nearBonus(i) : 0;
     if (near) list.push([near, "Rooms nearby"]);
+    if (liftServes(i)) list.push([10, "Elevator stop"]);
     if (isFun(k)) {
       if (fl(i) === 0 || fl(i) === 1) list.push([15, "Low floor"]);
       const help = levels(45, 10);
@@ -12957,6 +12987,52 @@ main #party:not(:empty) ~ #toast {
     pop10 = true;
     show("Room");
   }
+  // The same card builds floors, basements and elevator stops
+  var spot10 = null;
+  function openSpot(q) {
+    sound();
+    slot = pick = -1;
+    spot10 = q;
+    pop10 = true;
+    show("Spot");
+  }
+  function bankAt(x, f) {
+    const n = sim.second && Math.abs(x - extraLift) < 19 ? 1 : Math.abs(x - 104) < 19 ? 0 : sim.east && Math.abs(x - wingX - 104) < 19 ? 2 : -1;
+    return n >= 0 && Number.isFinite(f) && f >= (n === 2 ? 0 : -sim.deep) && f < (n === 2 ? sim.east : s.floors) ? n : -1;
+  }
+  var liftServes = (i) => fl(i) !== 0 && sim.lifts.some((r, n) => r && n === 2 === !!levelOf(i).x && r.lo <= fl(i) && fl(i) <= r.hi);
+  var newFloors = () => [["expand", s.floors, 0], ["dig", -sim.deep - 1, 0], ...sim.east ? [["eastFloor", sim.east, wingX]] : []];
+  var plusX = (from) => from + towerWidth / 2;
+  // The roof plus floats above the hospital sign, the basement plus sits inside its plot
+  var plusY = (z) => floorY(z) - (z < 0 ? 23 : 48);
+  function spotHtml() {
+    const q = spot10, head = (name, sub) => '<div class="head"><b>' + name + "</b><span></span>" + (sub ? "<u>\u25F7 " + sub + "</u>" : "") + btn("close", "\u2715") + "</div>";
+    const pay = (a, name, price) => '<div class="do">' + btn(a, name + " " + icon("coin", 24) + (free() ? "Free" : fmt(price)), "buy" + (!free() && s.cash < price ? " short" : "")) + "</div>";
+    if (q.bank == null) {
+      const job = s.floorJob, [a, z, from] = newFloors()[q.at];
+      if (job) return head("Construction") + "<p>" + floorTitle(job) + "</p><p>" + status(job, -2) + "</p>";
+      const down = a === "dig";
+      return head(down ? "New basement " + -z : (from ? "New East floor " : "New floor ") + (z + 1), "10s") + "<div>" + (down ? "Dig below the hospital: 7 spaces, and plants work better here." : "Add a floor on top: 7 spaces for new rooms. Stairs are included.") + "</div><small>An elevator stop gives the rooms there +10% income.</small>" + pay(a, down ? "BUILD BASEMENT" : "BUILD FLOOR", down ? 1600 : from ? 2e3 : floorPrice());
+    }
+    const n = q.bank, lift = sim.lifts[n], job = s.liftJob, name = liftName(n) + " \xB7 " + liftFloor(q.z);
+    if (job) return head(liftTitle(job)) + "<p>" + status(job, -1) + "</p>";
+    if (lift && lift.lo <= q.z && q.z <= lift.hi) return head(name) + "<p>" + (q.z ? "+10% income for rooms on this floor" : "The elevator stops here") + "</p>" + liftUpgrades(n);
+    if (!liftOptions(n).includes(q.z)) return head(name) + "<div>Build the nearest stop first. The elevator grows one floor at a time.</div>" + '<div class="do">' + btn("spotNext " + n, "Show the next stop", "buy blue") + "</div>";
+    return head(name, "10s") + "<p>+10% income for rooms on this floor</p>" + pay((q.z < 0 ? "downlift " : "lift ") + n, lift ? "UNLOCK STOP" : "BUILD ELEVATOR", liftCost(n));
+  }
+  // Green plus signs show where the next floor or stop can go
+  function plusSigns() {
+    if (pick >= 0 || move >= 0 || hiddenUI || photo) return;
+    const size = clamp(13 / scale, 7, 16), beat = 1 + Math.sin(t * 3) * 0.05;
+    if (!s.floorJob) for (const [, z, from] of newFloors()) {
+      const x = plusX(from), y = plusY(z), a = size * beat;
+      disc(x, y + 1, a + 1, "#0c5f3c");
+      disc(x, y, a, "#22b76a");
+      disc(x, y - 1, a - 2, "#35cf7e");
+      R(x - a * 0.55, y - a * 0.16, a * 1.1, a * 0.32, F);
+      R(x - a * 0.16, y - a * 0.55, a * 0.32, a * 1.1, F);
+    }
+  }
   // Move the camera only when the room is off the screen
   function seeRoom(i) {
     const w = pitch * (s.rooms[i].span || 1), wide = world() / zoom;
@@ -12973,21 +13049,24 @@ main #party:not(:empty) ~ #toast {
   }
   function drawCard() {
     const el = $("#card10");
-    if (!pop10 || mode !== "Room" || !s.rooms[focus]) {
+    const spot = mode === "Spot" && spot10;
+    if (!pop10 || !spot && (mode !== "Room" || !s.rooms[focus])) {
       if (pop10 && mode === "Room") show("");
       el.hidden = true;
       return;
     }
     const next = el.cloneNode(false);
-    next.innerHTML = tr(cardHtml());
+    next.innerHTML = tr(spot ? spotHtml() : cardHtml());
     morphdom_esm_default(el, next, { childrenOnly: true });
-    el.querySelectorAll(".do button").forEach((b, n) => b.setAttribute("aria-label", tr(["Upgrade", "Details", "Remove room"][n])));
+    if (!spot) el.querySelectorAll(".do button").forEach((b, n) => b.setAttribute("aria-label", tr(["Upgrade", "Details", "Remove room"][n])));
     el.hidden = false;
     placeCard();
   }
   function placeCard() {
-    const el = $("#card10"), w = el.offsetWidth, h = el.offsetHeight, x = (origin(focus) + pitch * (s.rooms[focus].span || 1) / 2 - pan) * scale;
-    const foot = floorY(fl(focus)) * scale, head = foot - 46 * scale, low = main.clientHeight - 80, under = foot + 12 + h <= low || head - h - 12 < 92;
+    const el = $("#card10"), w = el.offsetWidth, h = el.offsetHeight, spot = mode === "Spot" && spot10;
+    const plot = spot && spot.bank == null ? newFloors()[spot.at] : null;
+    const x = ((spot ? plot ? plusX(plot[2]) : liftX(spot) : origin(focus) + pitch * (s.rooms[focus].span || 1) / 2) - pan) * scale;
+    const foot = floorY(spot ? plot ? plot[1] : spot.z : fl(focus)) * scale, head = foot - 46 * scale, low = main.clientHeight - 80, under = foot + 12 + h <= low || head - h - 12 < 92;
     const left = clamp(x - w / 2, 8, main.clientWidth - w - 8);
     el.style.left = left + "px";
     el.style.top = clamp(under ? foot + 12 : head - h - 12, 92, Math.max(92, low - h)) + "px";
@@ -13348,7 +13427,7 @@ main #party:not(:empty) ~ #toast {
   var wk = (k) => s.week?.ch === k;
   // One small card at a time above the toolbar
   var hints = [
-    ["news", () => s.built > 0, "star", "What's new", "See what changed in version 10.0.", "News"],
+    ["news", () => s.built > 0, "star", "What's new", "See what changed in version 10.1.", "News"],
     ["boss", () => count() >= 5, "star", "Put your Boss to work", "Tap a room, then send the Boss there for more income.", "Rooms"],
     ["team", () => lv() >= 4, 1, "Train your team", "Better doctors and nurses treat patients faster.", "Team"],
     ["cars", () => lv() >= 5 && count(5), 5, "Buy an ambulance", "Answer calls around town and earn extra coins.", "Ambulances"],
@@ -13394,6 +13473,8 @@ main #party:not(:empty) ~ #toast {
   function newsPanel() {
     return [
       ["drop", "City views", "Unlock six new cities behind your hospital, from the old town to the future."],
+      ["Floor", "Build from the building", "Tap a green plus to add a floor, a basement or an elevator stop."],
+      ["Upgrade", "Elevator stops", "Rooms on a floor with an elevator stop earn 10% more."],
       [42, "New rooms", "Thirteen new rooms, from a Quiet Room to a Night Club and a City Museum."],
       ["Upgrade", "Quick upgrade card", "Tap a room to see its stars, income and bonuses right beside it."],
       ["Rooms", "Good neighbors", "Rooms of the same kind help each other, and decor helps the rooms it touches."],
@@ -14529,6 +14610,14 @@ main #party:not(:empty) ~ #toast {
       seeRoom(i);
       return openCard(i);
     }
+    if (a === "spotNext") {
+      const z = liftOptions(i)[0];
+      if (z == null) return;
+      spot10 = { bank: i, z };
+      const y = floorY(z) * scale;
+      if (y < 190 || y > main.clientHeight - 300) aim = clamp(aim + (main.clientHeight * 0.4 - y) / scale, bottom(), maxCam());
+      return show("Spot");
+    }
     if (a === "more10") {
       pop10 = false;
       return show("Room");
@@ -15162,7 +15251,19 @@ main #party:not(:empty) ~ #toast {
         R(x + dx, y + (up ? 6 : 5), 3, 1, col);
         R(x + dx + 1, y + 5, 1, 2, col);
       }
-    if (!connected) {
+    if (!connected && !s.liftJob && f !== 0 && liftOptions(n).includes(f)) {
+      // The next stop: a green plus above the machine parts
+      const k = Math.sin(t * 3) > 0 ? "#4be087" : "#37cf75";
+      R(x - 3, y + 11, 6, 16, k);
+      R(x - 8, y + 16, 16, 6, k);
+      for (const [a, w, h, col] of [[-16, 10, 9, "#71819a"], [-5, 10, 11, "#54627a"], [6, 10, 9, "#71819a"]]) {
+        R(x + a, y + 40 - h, w, h, col);
+        R(x + a, y + 40 - h, w, 1, "#a9b7cb");
+        for (let u = 2; u < h - 2; u += 3) R(x + a + 2, y + 40 - h + u, w - 4, 1, "#303a4e");
+      }
+      R(x + 9, y + 34, 3, 3, "#ffce34");
+      R(x - 17, y + 40, 34, 1, "#e5b25c");
+    } else if (!connected) {
       R(x - 12, y + 16, 24, 10, D);
       label(
         s.liftJob?.bank === n && s.liftJob.target === f ? "..." : f === 0 ? "LIFT" : "OFF",
@@ -16611,15 +16712,6 @@ main #party:not(:empty) ~ #toast {
       R(x + 9, y + 29, 2, 4, "#53916b");
     }
     for (let j = 10; j < 455; j += 12) R(j, y + 1, 8, 2, "#aff098");
-    R(132, y + 11, 205, 22, "#203f41");
-    R(132, y + 10, 205, 2, "#87d993");
-    label(
-      "BUILD BASEMENT B" + (sim.deep + 1) + "  \xB7  7 SLOTS",
-      235,
-      y + 26,
-      11,
-      "#ddffce"
-    );
   }
   var zooming = false;
   function scene() {
@@ -16776,6 +16868,7 @@ main #party:not(:empty) ~ #toast {
     camera(wall);
     scene();
     overlays();
+    plusSigns();
     previewRoom();
     cardGlow();
     if (mode === "Person") portrait();
@@ -16924,9 +17017,14 @@ main #party:not(:empty) ~ #toast {
     if (mode || hiddenUI) return;
     if (preview) return placeAt(hitBay(x, f));
     if (x >= 8 && x < towerWidth - 8 && f === s.floors || sim.east && x >= wingX + 8 && x < wingX + towerWidth - 8 && f === sim.east)
-      return show("Floor");
+      return openSpot({ at: x < wingX ? 0 : 2 });
     if (x >= 8 && x < towerWidth - 8 && f === -sim.deep - 1)
-      return show("Basement");
+      return openSpot({ at: 1 });
+    const sign = move < 0 && pick < 0 ? newFloors().findIndex(([, z, from]) => (!s.floorJob || s.floorJob.target === z && !!s.floorJob.east === !!from) && Math.hypot(x - plusX(from), y - plusY(z)) < clamp(18 / scale, 9, 22)) : -1;
+    if (sign >= 0) return openSpot({ at: sign });
+    // A plus sign or a work site in the shaft comes before people
+    const well = move < 0 && pick < 0 ? bankAt(x, f) : -1;
+    if (well >= 0 && (s.liftJob ? s.liftJob.bank === well && s.liftJob.target === f : f !== 0 && liftOptions(well).includes(f))) return openSpot({ bank: well, z: f });
     if (move < 0 && pick < 0 && tapPerson(x, y)) return;
     for (const k in lots)
       if (move < 0 && pick < 0 && hasLot(k) && x >= lotX(k) - 4 && x < lotX(k) + lots[k].w + 6 && y <= ground + 4 && y >= ground - lots[k].high * Math.max(1, k === "garage" && fleet().n > 2 ? 2 : lots[k].flat ? 1 : lotSize(k)) - 24) {
@@ -16940,6 +17038,8 @@ main #party:not(:empty) ~ #toast {
     }
     if (!Number.isFinite(f)) return;
     if (x >= 8 && x < base || sim.second && x >= extraLift - 19 && x < extraLift + 19 || sim.east && x > wingX && x < wingX + base) {
+      const bank = bankAt(x, f);
+      if (bank >= 0) return openSpot({ bank, z: f });
       slot = pick = -1;
       return show("Floor");
     }
