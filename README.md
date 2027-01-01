@@ -1,3 +1,9 @@
-# Pixel Hospital Tycoon
+# Pixel Hospital Tycoon 3.0
 
-A single-file browser game (v2.7). Open `index.html` to play. Progress is saved in your browser.
+Open index.html in a browser. The game is self-contained and stores each mode in local browser storage. Use the same browser and address to resume a save.
+
+- Tap an empty numbered slot to build. Green boxes preview the footprint. Each floor has seven slots. Two-slot departments earn 1.5× and three-slot departments earn 2× their base income. Smaller matching rooms can also be merged.
+- Under Supply, build a Generator, Water Station or Crew Office. When builders are busy, new projects wait in order. Tap the stairs to add a lift.
+- Each IT Department seats two specialists. Add a Shared Office under Service for two additional desks. Assign specialists to tickets under IT.
+- Tap a character to inspect or follow them. Drag to pan, pinch to zoom, or use Fit 7.
+- Manage the campus, handle emergencies and check your finances. Career, Sandbox, Challenge and Survival have separate saves.
