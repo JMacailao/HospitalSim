@@ -1417,6 +1417,82 @@ main #party:not(:empty) ~ #toast {
 #card10 .do .buy:not(.blue):not(.short):only-child {
   background: #29bf6b;
 }
+#sub .gauge {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 5px;
+  background: #0d1b30;
+  box-shadow: none;
+  border-radius: 6px;
+  color: white;
+  font-size: 12px;
+}
+.gauge .lv {
+  display: block !important;
+  line-height: 1;
+}
+.gauge .lv b {
+  display: block;
+  text-align: center;
+}
+.gauge i {
+  display: block;
+  width: 34px;
+  height: 5px;
+  margin-top: 2px;
+  background: #2c3f5c;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.gauge.big i {
+  width: 100%;
+  height: 12px;
+  margin: 7px 0;
+}
+.gauge u {
+  display: block;
+  height: 100%;
+  background: #45d98b;
+}
+.gauge.z1 u {
+  background: #ffce34;
+}
+.gauge.z2 u {
+  background: #ff5266;
+}
+#sub .gauge.z1 b,
+.word.z1 {
+  color: #ffce34;
+}
+#sub .gauge.z2 {
+  background: #5a1626;
+  animation: short 1.2s infinite;
+}
+#sub .gauge.z2 b,
+.word.z2 {
+  color: #ff9aa6;
+}
+.word.z0 {
+  color: #7df0b2;
+}
+@keyframes short {
+  50% {
+    box-shadow: 0 0 0 2px #ff5266;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sub .gauge.z2 {
+    animation: none;
+  }
+}
+#card10 .tier {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+  color: #b6c8e6;
+  font-size: 12px;
+}
 #card10 .five {
   display: flex;
   justify-content: center;
@@ -3617,6 +3693,23 @@ main #party:not(:empty) ~ #toast {
     for (let q of sim.claims) q.due ?? (q.due = sim.clock + 5);
     if (sim.crisis) resolveCrisis(true);
   }
+  // Power and water: how much the hospital makes and how much it needs
+  function usedOf(k) {
+    return projects().reduce((n, r) => n + (r && !r.native ? Math.max(0, data[r.t][4 + k]) : 0), 0);
+  }
+  var supplyState = (left, need) => left < 0 ? 2 : left <= Math.max(2, (left + need) * 0.12) ? 1 : 0;
+  var supplyWord = ["Enough", "Almost full", "Not enough"];
+  function gauge(k, left) {
+    const need = usedOf(k), made = left + need, z = free() ? 0 : supplyState(left, need);
+    return btn("Supply", icon(k ? "drop" : "bolt", 21) + '<span class="lv"><b>' + (free() ? "\u221E" : left) + '</b><i><u style="width:' + (free() ? 10 : clamp(need / Math.max(1, made) * 100)) + '%"></u></i></span>', "gauge z" + z).replace("<button", '<button aria-label="' + (k ? "Water" : "Power") + " \xB7 " + supplyWord[z] + '"');
+  }
+  function supplyPanel() {
+    const now3 = supply(), bar = (k) => {
+      const left = now3[k], need = usedOf(k), made = left + need, z = free() ? 0 : supplyState(left, need);
+      return row(icon(k ? "drop" : "bolt", 30) + " <b>" + (k ? "Water" : "Electricity") + '</b> <span class="word z' + z + '">' + supplyWord[z] + '</span><div class="gauge big z' + z + '"><i><u style="width:' + clamp(need / Math.max(1, made) * 100) + '%"></u></i></div>' + (free() ? "Free play: no limit" : "Made " + made + " \xB7 Used " + need + "<br>" + (left < 0 ? "Short by " + -left : "Left " + left))) + btn("supplyBuild " + (k ? 13 : 12), k ? "Build a water station" : "Build a generator", "buy" + (z ? "" : " blue"));
+    };
+    return bar(0) + bar(1) + row("New rooms need electricity and water. If there is not enough, build or upgrade a generator or a water station.");
+  }
   function growthHud() {
     const [p, w, b] = supply(), mult = s.boost > gameTime() ? 2 : 1, done = s.claimed.length;
     const stat = (i, v) => "<span>" + icon(i, 23) + v + "</span>";
@@ -3630,7 +3723,7 @@ main #party:not(:empty) ~ #toast {
         "Crew",
         icon(14, 23) + b + "/" + (b + active().length) + (waiting().length ? " \xB7 " + waiting().length + " queued" : ""),
         "crew"
-      ) + stat("bolt", p) + stat("drop", w) + "<em>+" + fmt(rate() * mult) + "/min</em>"
+      ) + gauge(0, p) + gauge(1, w) + "<em>+" + fmt(rate() * mult) + "/min</em>"
     );
     set(
       "#stage",
@@ -3692,7 +3785,7 @@ main #party:not(:empty) ~ #toast {
         "detail " + i,
         icon(r.t, 42) + "<span>" + data[r.t][0] + " <small>Lv " + r.l + "</small><br><small>" + levelLabel(i) + " \xB7 " + (bay(i) + 1) + (r.span ? "\u2013" + (bay(i) + r.span) : "") + "</small> <em>" + benefit(i, r.l) + "</em></span>",
         "details"
-      ) + (r.l < TOP ? btn("up " + i, icon("coin", 18) + fmt(cost(i)), "blue") : "<em>MAX</em>") + "</div>";
+      ) + (r.l < topOf(r.t) ? btn("up " + i, icon("coin", 18) + fmt(cost(i)), "blue") : "<em>MAX</em>") + "</div>";
     }).join("") || row("No rooms here yet." + buy("Build", "Build a room")));
   }
   function initLifts() {
@@ -3728,8 +3821,16 @@ main #party:not(:empty) ~ #toast {
     if (n !== 2 && -sim.deep < r.lo) list.push(r.lo - 1);
     return list;
   }
+  // Everything added to the hospital makes the next project bigger: it takes longer and costs more
+  var added = () => Math.max(0, s.floors - 3) + sim.deep + Math.max(0, (sim.east || 0) - 2) + Object.keys(lots).reduce((n, k) => n + lotSize(k), 0);
+  var workSecs = () => Math.min(180, 10 + 4 * added());
+  var liftSecs = (n) => Math.min(90, 10 + 3 * (sim.lifts[n] ? sim.lifts[n].hi - sim.lifts[n].lo : 0));
+  var span10 = (v) => v < 60 ? v + "s" : Math.floor(v / 60) + "m" + (v % 60 ? " " + v % 60 + "s" : "");
+  var digPrice = () => Math.round(1600 * 1.35 ** sim.deep);
+  var eastPrice = () => Math.round(2e3 * 1.35 ** Math.max(0, sim.east - 2));
   function liftCost(n) {
-    return sim.lifts[n] ? 1e3 : n === 1 ? 3e3 : 2500;
+    const r = sim.lifts[n];
+    return r ? Math.round(1e3 * 1.2 ** Math.max(0, r.hi - r.lo - 1)) : n === 1 ? 3e3 : 2500;
   }
   function liftPanel() {
     return [0, 1, 2].map((n) => {
@@ -3739,7 +3840,7 @@ main #party:not(:empty) ~ #toast {
         "<b>" + liftName(n) + "</b> \xB7 <em>" + (r ? liftFloor(r.lo) + " \u2013 " + liftFloor(r.hi) : "Stairs only") + "</em>" + (job ? job.bank === n ? "<br>Building " + liftFloor(job.target) + " \xB7 " + status(job, -1) + buy("watchLift", "View work site") : "" : liftOptions(n).map(
           (z) => btn(
             (z < 0 ? "downlift " : "lift ") + n,
-            (r ? "Extend to " + liftFloor(z) : "Build F1 \u2013 F2") + " \xB7 " + (free() ? "Free" : icon("coin", 18) + fmt(liftCost(n))) + " \xB7 10s",
+            (r ? "Extend to " + liftFloor(z) : "Build F1 \u2013 F2") + " \xB7 " + (free() ? "Free" : icon("coin", 18) + fmt(liftCost(n))) + " \xB7 " + span10(liftSecs(n)),
             "buy"
           )
         ).join("")) + (r ? liftUpgrades(n) : "")
@@ -3760,6 +3861,7 @@ main #party:not(:empty) ~ #toast {
       l: 1,
       bank,
       target: target2,
+      secs: liftSecs(bank),
       price,
       ticket: s.serial,
       ordered: now2
@@ -3832,7 +3934,7 @@ main #party:not(:empty) ~ #toast {
       label("WAIT " + number(job), x, y - 18, 7, "#ffde74");
       return;
     }
-    const remaining = Math.max(0, (job.end - gameTime()) / 1e3), progress2 = 1 - remaining / 10;
+    const remaining = Math.max(0, (job.end - gameTime()) / 1e3), progress2 = clamp(1 - remaining / (job.secs || 10), 0, 1);
     R(x - 18, y - 39, 36, 10, D);
     label(
       liftFloor(job.target) + "  " + Math.ceil(remaining) + "s",
@@ -3897,23 +3999,24 @@ main #party:not(:empty) ~ #toast {
     );
     if (digOnly)
       return row(
-        "<em>7 spaces \xB7 Stairs included \xB7 10s</em>" + option("dig", "Build basement B" + (sim.deep + 1), 1600)
+        "<em>7 spaces \xB7 Stairs included \xB7 " + span10(workSecs()) + "</em>" + option("dig", "Build basement B" + (sim.deep + 1), digPrice())
       );
     return row(
-      "<em>7 spaces \xB7 Stairs included \xB7 10s</em>" + option("expand", "Add floor " + (s.floors + 1), floorPrice()) + option("dig", "Build basement B" + (sim.deep + 1), 1600) + (sim.east ? option("eastFloor", "Add East floor " + (sim.east + 1), 2e3) : "")
+      "<em>7 spaces \xB7 Stairs included \xB7 " + span10(workSecs()) + "</em>" + option("expand", "Add floor " + (s.floors + 1), floorPrice()) + option("dig", "Build basement B" + (sim.deep + 1), digPrice()) + (sim.east ? option("eastFloor", "Add East floor " + (sim.east + 1), eastPrice()) : "")
     );
   }
   function startFloor(kind) {
     if (s.floorJob) return watchFloor();
     let east = kind === "eastFloor", down = kind === "dig";
     if (east && !sim.east) return;
-    let price = down ? 1600 : east ? 2e3 : floorPrice();
+    let price = down ? digPrice() : east ? eastPrice() : floorPrice();
     if (!reserve(price)) return;
     let now2 = gameTime();
     s.serial = (s.serial || 0) + 1;
     s.floorJob = {
       t: 18,
       floor: true,
+      secs: workSecs(),
       east,
       target: down ? -sim.deep - 1 : east ? sim.east : s.floors,
       price,
@@ -3976,7 +4079,7 @@ main #party:not(:empty) ~ #toast {
       c.restore();
       return;
     }
-    const left = Math.max(0, (r.end - gameTime()) / 1e3), p = clamp(1 - left / 10, 0, 1);
+    const left = Math.max(0, (r.end - gameTime()) / 1e3), p = clamp(1 - left / (r.secs || 10), 0, 1);
     const stage = r.target < 0 ? digFloor(r, p) : raiseFloor(r, p), y0 = r.target < 0 ? -43 : -61;
     R(157, y0, 156, 13, D);
     label(floorTitle(r) + " \xB7 " + stage + " " + Math.ceil(left) + "s", 235, y0 + 9, 9, F);
@@ -4491,6 +4594,92 @@ main #party:not(:empty) ~ #toast {
   } catch {
   }
   var tagalog = {
+    "Power and water bars": "Mga bar ng kuryente at tubig",
+    "The bars at the top show if electricity and water are enough. Red means not enough. Tap one to fix it.": "Ipinapakita ng mga bar sa itaas kung sapat ang kuryente at tubig. Kulang kapag pula. Pindutin para ayusin.",
+    "The Boss has feelings": "May damdamin ang Boss",
+    "Your Boss can be happy, excited, scared, angry, worried, sad, surprised or sleepy.": "Puwedeng masaya, sabik, takot, galit, nag-aalala, malungkot, gulat o inaantok ang Boss mo.",
+    "Enough": "Sapat",
+    "Almost full": "Halos puno",
+    "Not enough": "Kulang",
+    "Electricity": "Kuryente",
+    "Made #": "Nagagawa #",
+    "Used #": "Nagagamit #",
+    "Left #": "Natitira #",
+    "Short by #": "Kulang ng #",
+    "Free play: no limit": "Malayang laro: walang limitasyon",
+    "New rooms need electricity and water. If there is not enough, build or upgrade a generator or a water station.": "Kailangan ng mga bagong silid ang kuryente at tubig. Kung kulang, magtayo o mag-upgrade ng generator o istasyon ng tubig.",
+    "Feeling": "Pakiramdam",
+    "Happy": "Masaya",
+    "Excited": "Sabik",
+    "Scared": "Takot",
+    "Angry": "Galit",
+    "Worried": "Nag-aalala",
+    "Sad": "Malungkot",
+    "Surprised": "Gulat",
+    "Sleepy": "Inaantok",
+    "The hospital is running well.": "Maayos ang takbo ng ospital.",
+    "Something great just happened!": "May magandang nangyari!",
+    "There is an emergency!": "May emergency!",
+    "A room is broken. Fix it, please!": "May sirang silid. Pakiayos!",
+    "There is not enough power or water.": "Kulang ang kuryente o tubig.",
+    "The patients are not happy.": "Hindi masaya ang mga pasyente.",
+    "A special guest is here!": "May espesyal na bisita!",
+    "It is late at night.": "Gabing-gabi na.",
+    "Earn # room stars": "Kumuha ng # bituin ng silid",
+    "Meet # special guests": "Makilala ang # espesyal na bisita",
+    "Pass # inspections": "Tapusin ang # inspeksyon",
+    "A longer game": "Mas mahabang laro",
+    "The goals now have # stages, and your hospital can reach level #": "May # yugto na ang mga layunin, at aabot ang ospital mo sa level #",
+    "Special guests": "Mga espesyal na bisita",
+    "Guests": "Mga bisita",
+    "A fire inspector, the mayor, a TV reporter and more visit your hospital. Tap them to talk.": "Bumibisita sa ospital ang inspektor ng bumbero, ang alkalde, isang reporter sa TV at iba pa. Pindutin sila para makausap.",
+    "Visiting now!": "Bumibisita ngayon!",
+    "Meet": "Kausapin",
+    "Fire inspector": "Inspektor ng bumbero",
+    "City mayor": "Alkalde ng lungsod",
+    "TV reporter": "Reporter sa TV",
+    "Insurance officer": "Opisyal ng insurance",
+    "Movie star": "Artista sa pelikula",
+    "City engineer": "Inhinyero ng lungsod",
+    "FIRE INSPECTOR": "BUMBERO",
+    "MAYOR": "ALKALDE",
+    "TV REPORTER": "REPORTER",
+    "INSURANCE": "INSURANCE",
+    "MOVIE STAR": "ARTISTA",
+    "ENGINEER": "INHINYERO",
+    "DOH INSPECTOR": "INSPEKTOR NG DOH",
+    "Good day, Boss! I check that every machine is safe.": "Magandang araw, Boss! Tinitingnan ko kung ligtas ang bawat makina.",
+    "Hello, Boss! Are the people in my city happy here?": "Kumusta, Boss! Masaya ba rito ang mga tao sa lungsod ko?",
+    "We are live, Boss! Show our viewers a clean hospital.": "Live tayo, Boss! Ipakita sa mga manonood ang malinis na ospital.",
+    "Boss, I need to know that your staff are well trained.": "Boss, kailangan kong malaman kung sanay ang mga tauhan mo.",
+    "Hi, Boss! I only visit hospitals with a star.": "Hi, Boss! Mga ospital na may bituin lang ang binibisita ko.",
+    "Boss, let me look at your power and water.": "Boss, patingin ng kuryente at tubig mo.",
+    "No broken or worn-out rooms": "Walang sira o lumang silid",
+    "Happy patients # or more": "Masayang pasyente # pataas",
+    "Cleanliness # or more": "Kalinisan # pataas",
+    "Trained staff # or more": "Sanay na tauhan # pataas",
+    "One room with a star": "Isang silid na may bituin",
+    "Enough power and water": "Sapat na kuryente at tubig",
+    "# broken": "# sira",
+    "Power #": "Kuryente #",
+    "Water #": "Tubig #",
+    "Leaves in #s": "Aalis sa loob ng #s",
+    "Thank you, Boss!": "Salamat, Boss!",
+    "Show the hospital": "Ipakita ang ospital",
+    "Nobody is visiting now.": "Walang bumibisita ngayon.",
+    "Guests visit from level #": "Bumibisita ang mga bisita mula level #",
+    "Each guest checks one thing. Meet one for the first time to get # gems.": "Isang bagay ang tinitingnan ng bawat bisita. May # hiyas sa unang pagkikita.",
+    "Guests met": "Mga nakilalang bisita",
+    "Bigger projects": "Mas malalaking proyekto",
+    "Each new floor, basement, elevator stop and building takes longer than the last one.": "Mas matagal itayo ang bawat bagong palapag, basement, hinto ng elevator at gusali kaysa sa nauna.",
+    "Star tiers": "Antas ng bituin",
+    "Every # levels give a room a new star and #% more income. Rooms now go up to level #": "Bawat # level ay may bagong bituin at #% dagdag na kita ang silid. Puwede nang umabot ang mga silid sa level #",
+    "Rooms get new lights and gold details at levels # # and # and a new frame for each star after that.": "May bagong ilaw at gintong detalye ang silid sa level # # at # at bagong kuwadro sa bawat bituin pagkatapos.",
+    "New star!": "Bagong bituin!",
+    "Tier #": "Antas #",
+    "Stars": "Mga bituin",
+    "Next star at level #": "Susunod na bituin sa level #",
+    "rooms": "silid",
     "New floor #": "Bagong palapag #",
     "New East floor #": "Bagong palapag # sa Silangan",
     "New basement #": "Bagong basement #",
@@ -6235,13 +6424,13 @@ main #party:not(:empty) ~ #toast {
     } catch {
     }
   }
-  var fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >= 1e3 ? (n / 1e3).toFixed(2) + "K" : Math.floor(n);
-  var lv = () => Math.min(50, 1 + Math.floor(s.xp / 30));
+  var fmt = (n) => n >= 1e12 ? (n / 1e12).toFixed(2) + "T" : n >= 1e9 ? (n / 1e9).toFixed(2) + "B" : n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >= 1e3 ? (n / 1e3).toFixed(2) + "K" : Math.floor(n);
+  var lv = () => Math.min(100, 1 + Math.floor(s.xp / 30));
   var open = (r) => r && !r.end && !r.ticket && r.parent == null;
   var count = (id) => s.rooms.filter((r) => open(r) && (id == null || r.t === id)).length;
   function xp(n) {
     let prev2 = lv();
-    s.xp += n * Math.max(0.16, 1 - 0.045 * Math.max(0, prev2 - 4));
+    s.xp += n * Math.max(0.16, 1 - 0.045 * Math.max(0, prev2 - 4)) * 0.98 ** Math.max(0, prev2 - 25);
     if (lv() > prev2) {
       s.gems += 2;
       party(say2("Level") + " " + lv() + "!", "+2 " + say2("gems"));
@@ -8122,12 +8311,14 @@ main #party:not(:empty) ~ #toast {
     if (data[r.t][1] === 1) m *= 1 + 0.06 * levels(27, 10);
     if (bossAt(i)) m *= wk(2) ? 2 : 1.5;
     if (isShop(r.t)) m *= shopBoost(i);
-    m *= extraPart(i);
-    return Math.round(data[r.t][3] * 1.42 ** ((l || r.l) - 1) * m);
+    m *= extraPart(i, l || r.l);
+    return Math.round(data[r.t][3] * growthAt(l || r.l) * m);
   }
   var rate = () => (sim.accredited ? 1.15 : 1) * speedFactor() * (issue(1) && !paper() ? 0.45 : issue(0) ? 0.75 : 1) * moodNow() * (1 + 0.04 * levels(28, 10)) * (1 + 0.04 * study(5)) * cityBonus() * (roofHas("garden") ? 1.03 + 0.01 * gardenKinds() : 1) * (1 + 0.02 * (parkDecks() + lotSize("dorm") + lotSize("kids") + +parkHas("ev"))) * (1 + 0.03 * levels(33, 10)) * disasterHit() * outageHit() * cutHit() * (1 + 5e-3 * officeOwn().length + 0.01 * postSum()) * s.rooms.reduce((a, r, i) => a + earn(i), 0);
   // The last upgrades cost more, so there is always something to save for
-  var steep = (l) => 1.65 ** (l - 1) * 1.32 ** Math.max(0, l - 4);
+  var steep = (l) => 1.65 ** (Math.min(l, 10) - 1) * 1.32 ** Math.max(0, Math.min(l, 10) - 4) * 1.35 ** Math.max(0, l - 10);
+  // Income grows fast up to level 10, then more slowly
+  var growthAt = (l) => 1.42 ** (Math.min(l, 10) - 1) * 1.2 ** Math.max(0, l - 10);
   var cost = (i) => Math.round((wk(3) ? 0.8 : 1) * (1 - 0.06 * study(1)) * data[s.rooms[i].t][2] * 0.35 * steep(s.rooms[i].l));
   var floorPrice = () => Math.round(1200 * 1.35 ** (s.floors - 3));
   var goals = [
@@ -8172,9 +8363,58 @@ main #party:not(:empty) ~ #toast {
     ["Build a Utility Room", 25, 1, 1e3, 4.5],
     ["Open Accounting", 28, 1, 2500, 6.5],
     ["Open a Research Center", 29, 1, 4e3, 8.5],
-    ["Finish 5 research projects", -8, 5, 2e4, 17.5]
+    ["Finish 5 research projects", -8, 5, 2e4, 17.5],
+    ["Earn 10 room stars", -9, 10, 150000],
+    ["Meet 3 special guests", -10, 3, 50000],
+    ["Pass 3 inspections", -11, 3, 80000],
+    ["Upgrade 200 times", -2, 200, 200000],
+    ["Own 75 rooms", -4, 75, 250000],
+    ["Treat 5,000 patients", -1, 5000, 250000],
+    ["Earn 25 room stars", -9, 25, 300000],
+    ["Meet 6 special guests", -10, 6, 150000],
+    ["Reach level 35", -5, 35, 350000],
+    ["Cure 700 in the right room", -7, 700, 350000],
+    ["Finish 15 research projects", -8, 15, 400000],
+    ["Reach 23 floors", -3, 23, 500000],
+    ["Upgrade 350 times", -2, 350, 500000],
+    ["Run 30 ad campaigns", -6, 30, 400000],
+    ["Pass 10 inspections", -11, 10, 500000],
+    ["Earn 50 room stars", -9, 50, 800000],
+    ["Own 90 rooms", -4, 90, 700000],
+    ["Reach level 40", -5, 40, 800000],
+    ["Treat 8,000 patients", -1, 8000, 800000],
+    ["Reach 26 floors", -3, 26, 1000000],
+    ["Upgrade 500 times", -2, 500, 1000000],
+    ["Cure 1,500 in the right room", -7, 1500, 1000000],
+    ["Earn 80 room stars", -9, 80, 1500000],
+    ["Reach level 45", -5, 45, 1500000],
+    ["Finish 25 research projects", -8, 25, 1500000],
+    ["Own 110 rooms", -4, 110, 1500000],
+    ["Pass 20 inspections", -11, 20, 1500000],
+    ["Upgrade 750 times", -2, 750, 2000000],
+    ["Treat 12,000 patients", -1, 12000, 2000000],
+    ["Reach 30 floors", -3, 30, 2500000],
+    ["Earn 120 room stars", -9, 120, 3000000],
+    ["Reach level 50", -5, 50, 3000000],
+    ["Run 60 ad campaigns", -6, 60, 2000000],
+    ["Cure 3,000 in the right room", -7, 3000, 3000000],
+    ["Own 130 rooms", -4, 130, 3000000],
+    ["Upgrade 1,000 times", -2, 1000, 4000000],
+    ["Earn 180 room stars", -9, 180, 5000000],
+    ["Treat 20,000 patients", -1, 20000, 5000000],
+    ["Reach level 60", -5, 60, 6000000],
+    ["Pass 40 inspections", -11, 40, 5000000],
+    ["Reach 35 floors", -3, 35, 8000000],
+    ["Upgrade 1,500 times", -2, 1500, 8000000],
+    ["Earn 250 room stars", -9, 250, 10000000],
+    ["Own 160 rooms", -4, 160, 10000000],
+    ["Reach level 75", -5, 75, 15000000],
+    ["Treat 40,000 patients", -1, 40000, 15000000],
+    ["Reach 40 floors", -3, 40, 20000000],
+    ["Reach level 100", -5, 100, 50000000]
   ];
-  var progress = (k) => k >= 0 ? count(k) : [0, Math.floor(s.treated), s.upgrades, s.floors, count(), lv(), s.ads || 0, s.cured || 0, studyCount()][-k];
+  var progress = (k) => k >= 0 ? count(k) : [0, Math.floor(s.treated), s.upgrades, s.floors, count(), lv(), s.ads || 0, s.cured || 0, studyCount(), starSum(), guestMet().length, s.audits?.n || 0][-k];
+  var starSum = () => s.rooms.reduce((n, r) => n + (open(r) ? tierOf(r.l) : 0), 0);
   var btn = (a, label2, cls = "", disabled = false) => '<button data-a="' + a + '" class="' + cls + '" ' + (disabled ? "disabled" : "") + ">" + label2 + "</button>";
   function tasks(n) {
     return goals.map((g, i) => i).sort((a, b) => (goals[a][4] ?? a) - (goals[b][4] ?? b)).filter((i) => !s.claimed.includes(i)).slice(0, n).map((i) => {
@@ -8182,7 +8422,7 @@ main #party:not(:empty) ~ #toast {
       return btn(
         "goal " + i,
         "<span>" + icon(
-          k >= 0 ? k : k === -2 ? "Build" : k === -3 ? "Floor" : k === -1 || k === -7 ? "people" : k === -6 ? 24 : k === -8 ? 29 : k === -5 ? "star" : "Rooms",
+          k >= 0 ? k : k === -2 ? "Build" : k === -3 ? "Floor" : k === -1 || k === -7 ? "people" : k === -6 ? 24 : k === -8 ? 29 : k === -10 ? "people" : k === -5 || k === -9 || k === -11 ? "star" : "Rooms",
           24
         ) + name + '</span><b style="background:linear-gradient(90deg,#8de9bf ' + 100 * u / v + '%,#e2eefb 0)">' + (u === v ? "Claim +" + fmt(m) : u + " / " + v) + "</b>",
         "quest" + (u === v ? " ready" : "")
@@ -8221,7 +8461,7 @@ main #party:not(:empty) ~ #toast {
   var ids = () => s.rooms.map((r, i) => i).filter(
     (i) => s.rooms[i] && s.rooms[i].parent == null && (!cat || data[s.rooms[i].t][1] === cat)
   );
-  var upIds = () => ids().filter((i) => open(s.rooms[i]) && s.rooms[i].l < TOP);
+  var upIds = () => ids().filter((i) => open(s.rooms[i]) && s.rooms[i].l < topOf(s.rooms[i].t));
   var stars = (i) => ({ 8: 2, 9: 2, 10: 3, 11: 2, 17: 4 })[i] || 1;
   function show(m, keep = false) {
     if (m === "Room" && mode !== m && s.rooms[focus]) roomSound(s.rooms[focus].t);
@@ -8274,7 +8514,7 @@ main #party:not(:empty) ~ #toast {
     if (m === "Room") {
       h += [focus].map((i) => {
         let r = s.rooms[i], d = data[r.t];
-        return '<div class="row">' + icon(r.t, 35) + " " + d[0] + " \xB7 " + levelLabel(i) + " \xB7 Lv " + r.l + footprint(i, r.t) + "<br>" + (!open(r) ? status(r, i) : "<em>" + benefit(i, r.l) + "</em>" + (r.l < TOP ? " \u2192 " + benefit(i, r.l + 1) + btn(
+        return '<div class="row">' + icon(r.t, 35) + " " + d[0] + " \xB7 " + levelLabel(i) + " \xB7 Lv " + r.l + footprint(i, r.t) + "<br>" + (!open(r) ? status(r, i) : "<em>" + benefit(i, r.l) + "</em>" + (r.l < topOf(r.t) ? " \u2192 " + benefit(i, r.l + 1) + btn(
           "up " + i,
           "Upgrade \xB7 " + icon("coin", 19) + " " + fmt(cost(i)),
           "buy"
@@ -8293,7 +8533,7 @@ main #party:not(:empty) ~ #toast {
     if (m === "Floor" && !floorTab)
       h += btn("shaftView", "View stairs & elevator", "buy blue") + hub(m);
     if (m === "Settings")
-      h += '<div class="row">Pixel Hospital Tycoon \xB7 10.1<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : Math.floor(s.xp % 30) + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
+      h += '<div class="row">Pixel Hospital Tycoon \xB7 10.2<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : Math.floor(s.xp % 30) + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
     if (m === "Reset") h += btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
@@ -8324,7 +8564,7 @@ main #party:not(:empty) ~ #toast {
     }
     if (m === "Event") h += eventPanel();
     if (m === "Achievements") h += badgePanel();
-    const more = { News: newsPanel, Ambulances: fleetPanel, Story: storyPanel, Ranking: rankPanel, Surgery: surgeryPanel, Decorate: decorPanel, Backup: backupPanel, Parking: parkPanel, Dormitory: dormPanel, Garage: garagePanel, Medicine: medPanel, Disaster: disasterPanel, Repair: repairPanel, Technicians: techPanel, Drive: drivePanel, Inspection: auditPanel, Garden: gardenPanel, Storybook: bookPanel, Games: gamesPanel, Rescue: rescuePanel, Power: powerPanel, Talk: talkPanel, Festival: festPanel, Kids: kidsPanel, Station: stationPanel, Cures: curePanel, Map: mapPanel, Babies: babyPanel, Pet: petPanel, Office: officePanel, Views: viewPanel, Inbox: inboxPanel, Shops: shopsPanel, Lens: lensPanel }[m];
+    const more = { News: newsPanel, Ambulances: fleetPanel, Story: storyPanel, Ranking: rankPanel, Surgery: surgeryPanel, Decorate: decorPanel, Backup: backupPanel, Parking: parkPanel, Dormitory: dormPanel, Garage: garagePanel, Medicine: medPanel, Disaster: disasterPanel, Repair: repairPanel, Technicians: techPanel, Drive: drivePanel, Inspection: auditPanel, Guests: guestPanel, Supply: supplyPanel, Garden: gardenPanel, Storybook: bookPanel, Games: gamesPanel, Rescue: rescuePanel, Power: powerPanel, Talk: talkPanel, Festival: festPanel, Kids: kidsPanel, Station: stationPanel, Cures: curePanel, Map: mapPanel, Babies: babyPanel, Pet: petPanel, Office: officePanel, Views: viewPanel, Inbox: inboxPanel, Shops: shopsPanel, Lens: lensPanel }[m];
     if (more) h += more();
     if (m === "Team") h += teamPanel();
     if (m === "Cities") h += cityPanel();
@@ -8498,7 +8738,7 @@ main #party:not(:empty) ~ #toast {
     ["Fast elevators", "+8% elevator speed", 5e3],
     ["Word of mouth", "+8% patients", 7e3]
   ];
-  var buildTime = (r) => data[r.t][7] * 1e3 * (r.t === 18 ? 1 : 1 - 0.1 * study(2));
+  var buildTime = (r) => r.t === 18 && r.secs ? r.secs * 1e3 : data[r.t][7] * 1e3 * (r.t === 18 ? 1 : 1 - 0.1 * study(2));
   var studyPrice = (k) => Math.round(studies[k][2] * 2 ** study(k));
   var studyCount = () => (s.study || []).reduce((n, v) => n + v, 0);
   function startStudy(k) {
@@ -9567,7 +9807,7 @@ main #party:not(:empty) ~ #toast {
     if (!free() && s.cash < v.price(n)) return notify("Need more coins");
     const old = world();
     book("Projects", v.price(n));
-    s[k] = { ...s[k], n, end: gameTime() + 1e4, ...n || !eastLots.includes(k) ? {} : { left: !!left } };
+    s[k] = { ...s[k], n, secs: workSecs(), end: gameTime() + workSecs() * 1e3, ...n || !eastLots.includes(k) ? {} : { left: !!left } };
     // A wider town keeps the same picture size
     zoom = clamp(zoom * world() / old, 0.5, 4.2);
     lotView(k);
@@ -9590,9 +9830,9 @@ main #party:not(:empty) ~ #toast {
     if (n >= v.max) return k === "garage" ? "" : row("Everything is built") + swap;
     if (!n && at >= 0) {
       const price = free() ? "Free" : icon("coin", 18) + fmt(v.price(0)), side = (a, name, good) => btn(a, name + " \xB7 " + price + "<small>" + (good ? "Balances your town" : "This side is fuller") + "</small>", "buy choice " + (good ? "" : "blue"));
-      return row("<b>" + first + "</b><br>" + text + "<br>Choose a side. You can move it later for free.") + '<div class="grid">' + side("lotLeft " + at, "\u2190 Left", calmSide()) + side("lot " + Object.keys(lots).indexOf(k), "Right \u2192", !calmSide()) + "</div>";
+      return row("<b>" + first + "</b><br>" + text + "<br>\u25F7 " + span10(workSecs()) + "<br>Choose a side. You can move it later for free.") + '<div class="grid">' + side("lotLeft " + at, "\u2190 Left", calmSide()) + side("lot " + Object.keys(lots).indexOf(k), "Right \u2192", !calmSide()) + "</div>";
     }
-    return swap + btn("lot " + Object.keys(lots).indexOf(k), (n ? next : first) + " \xB7 " + (free() ? "Free" : icon("coin", 18) + fmt(v.price(n))) + "<small>" + text + "</small>", "buy choice");
+    return swap + btn("lot " + Object.keys(lots).indexOf(k), (n ? next : first) + " \xB7 " + (free() ? "Free" : icon("coin", 18) + fmt(v.price(n))) + "<small>\u25F7 " + span10(workSecs()) + " \xB7 " + text + "</small>", "buy choice");
   }
   var parkParts = [["ev", "Electric car chargers", "+2% total income", 5e3], ["moto", "Motorcycle area", "+3% patients", 4e3], ["vip", "VIP parking", "A VIP arrives every 3 minutes", 9e3]];
   var parkHas = (k) => parkDecks() > 0 && !!s.park[k];
@@ -9627,7 +9867,8 @@ main #party:not(:empty) ~ #toast {
     sim.limo = sim.clock + 180;
   }
   function scaffold(x0, w, top, high, end) {
-    const k = clamp(1 - (end - gameTime()) / 1e4, 0, 1), h = Math.round(high * k), n = Math.round(w / 26), d = (w + 8) / n;
+    const took = [...Object.keys(lots).map((q) => s[q]), s.station].find((v) => v?.end === end)?.secs || 10;
+    const k = clamp(1 - (end - gameTime()) / (took * 1e3), 0, 1), h = Math.round(high * k), n = Math.round(w / 26), d = (w + 8) / n;
     for (const u of [0, Math.round(w / 2), w - 3]) R(x0 + u, top - h, 3, h, "#c3cdd8");
     R(x0, top - h, Math.round(w * Math.min(1, k * 1.4)), 4, "#aab7c5");
     for (let j = 0; j <= n; j++) {
@@ -10040,10 +10281,10 @@ main #party:not(:empty) ~ #toast {
     let total = 0, n = 0;
     for (; list.length && n < 60; n++) {
       const q = list.reduce((a, b) => b.price < a.price ? b : a);
-      if (q.l >= TOP || total + q.price > limit) break;
+      if (q.l >= topOf(s.rooms[q.i].t) || total + q.price > limit) break;
       total += q.price;
       q.l++;
-      q.price = q.l >= TOP ? Infinity : costAt(q.i, q.l);
+      q.price = q.l >= topOf(s.rooms[q.i].t) ? Infinity : costAt(q.i, q.l);
     }
     return { n, total, list: list.filter((q) => q.l > s.rooms[q.i].l) };
   }
@@ -10056,7 +10297,9 @@ main #party:not(:empty) ~ #toast {
     const q = smartPlan();
     if (!q.n) return;
     book("Projects", q.total);
+    const grown = q.list.filter((v) => tierOf(v.l) > tierOf(s.rooms[v.i].l)).map((v) => v.i);
     for (const v of q.list) s.rooms[v.i].l = v.l;
+    if (grown.length) party(say2("New star!"), grown.length + " " + say2("rooms"));
     assign(gameTime());
     s.upgrades += q.n;
     xp(6 * Math.min(q.n, 10));
@@ -10797,13 +11040,161 @@ main #party:not(:empty) ~ #toast {
     const now3 = sim.auditEnd > sim.clock, score = auditScore(), n = auditStars(score);
     return row("<b>Hospital inspection</b><br>" + (lv() < 4 ? "The inspector visits from level 4." : now3 ? "The inspector is looking around now!" : "Next visit in " + auditLeft() + "s") + "<br>An inspector comes every 7 game days. A high score gives coins and gems.") + row("<b>Your score now \xB7 " + score + " / 100</b> " + "\u2605".repeat(n) + "\u2606".repeat(3 - n) + auditChecks().map(([name, v]) => "<br>" + name + " \xB7 " + v + " / 100" + meter(v)).join("")) + btn("wash", "Clean the whole hospital \xB7 " + price8(washPrice()), "buy", tidy() > 95) + btn("Team", "Train doctors and nurses", "buy blue") + (sim.outage ? btn("Repair", "Fix the broken room", "buy blue") : "") + (wornCount() ? btn("fixAll", "Fix all rooms \xB7 " + fixPrice(), "buy blue") : "") + row("Inspections \xB7 " + (s.audits?.n || 0) + "<br>Best score " + (s.audits?.best || 0) + " / 100");
   }
+  // ---- Special guests: one visits at a time, checks one thing and pays for it
+  var guests = [
+    { name: "Fire inspector", tag: "FIRE INSPECTOR", pic: "drop", say: "Good day, Boss! I check that every machine is safe.", want: "No broken or worn-out rooms", ok: () => !sim.outage && !wornCount(), now: () => wornCount() + (sim.outage ? 1 : 0) + " broken", coins: 4, gems: 0 },
+    { name: "City mayor", tag: "MAYOR", pic: "Floor", say: "Hello, Boss! Are the people in my city happy here?", want: "Happy patients 60 or more", ok: () => auditChecks()[1][1] >= 60, now: () => auditChecks()[1][1] + " / 100", coins: 5, gems: 1 },
+    { name: "TV reporter", tag: "TV REPORTER", pic: "star", say: "We are live, Boss! Show our viewers a clean hospital.", want: "Cleanliness 70 or more", ok: () => tidy() >= 70, now: () => Math.round(tidy()) + " / 100", coins: 2, gems: 0, buzz: 60 },
+    { name: "Insurance officer", tag: "INSURANCE", pic: "coin", say: "Boss, I need to know that your staff are well trained.", want: "Trained staff 55 or more", ok: () => auditChecks()[2][1] >= 55, now: () => auditChecks()[2][1] + " / 100", coins: 6, gems: 0 },
+    { name: "Movie star", tag: "MOVIE STAR", pic: "star", say: "Hi, Boss! I only visit hospitals with a star.", want: "One room with a star", ok: () => s.rooms.some((r) => open(r) && tierOf(r.l) > 0), now: () => s.rooms.filter((r) => open(r) && tierOf(r.l) > 0).length + " rooms", coins: 2, gems: 2 },
+    { name: "City engineer", tag: "ENGINEER", pic: "bolt", say: "Boss, let me look at your power and water.", want: "Enough power and water", ok: () => supply()[0] >= 0 && supply()[1] >= 0, now: () => "Power " + supply()[0] + " \xB7 Water " + supply()[1], coins: 4, gems: 0 }
+  ];
+  var guestStay = 75, guestAt = null, inspectorAt = null;
+  var guestMet = () => Array.isArray(s.guests) ? s.guests : s.guests = [];
+  var guestHere = () => sim.guest && sim.guest.end > sim.clock ? guests[sim.guest.k] : null;
+  function guestStep() {
+    if (tourStep() >= 0 || lv() < 3) return;
+    sim.guestNext ?? (sim.guestNext = sim.clock + 90);
+    if (sim.guest) {
+      if (sim.clock < sim.guest.end) return;
+      sim.guest = null;
+      sim.guestNext = sim.clock + 200;
+      if (mode === "Guests") show("Guests", true);
+      return;
+    }
+    if (sim.clock < sim.guestNext) return;
+    if (sim.dis || sim.rush || sim.auditEnd) return void (sim.guestNext = sim.clock + 20);
+    const k = (s.guestTurn = (Math.floor(Number(s.guestTurn)) || 0) + 1) % guests.length;
+    sim.guest = { k, start: sim.clock, end: sim.clock + guestStay };
+    notify(say2(guests[k].name) + " " + say2("is here to see you, Boss!"));
+  }
+  function guestReward() {
+    const g = guestHere();
+    if (!g || sim.guest.done || !g.ok()) return;
+    const k = sim.guest.k, first = !guestMet().includes(k), gems = g.gems + (first ? 3 : 0);
+    if (first) s.guests.push(k);
+    const won = [gainCoins(g.coins * eventUnit())];
+    if (gems) won.push(gainGems(gems));
+    if (g.buzz) won.push(setBuzz(g.buzz));
+    sim.guest.done = true;
+    sim.guest.end = Math.min(sim.guest.end, sim.clock + 6);
+    xp(5);
+    party(say2(g.name), won.map(say2).join(" \xB7 "));
+    show("");
+  }
+  function guestPanel() {
+    const g = guestHere();
+    let h = "";
+    if (g) {
+      const ok = g.ok(), fix = [
+        wornCount() ? ["fixAll", "Fix all rooms \xB7 " + fixPrice()] : ["Repair", "Fix the broken room"],
+        ["wash", "Clean the whole hospital \xB7 " + price8(washPrice())],
+        ["wash", "Clean the whole hospital \xB7 " + price8(washPrice())],
+        ["Team", "Train doctors and nurses"],
+        ["Rooms", "Upgrade a room"],
+        ["Build", "Build"]
+      ][sim.guest.k];
+      h = row(icon(g.pic, 34) + " <b>" + g.name + "</b><br><em>" + g.say + "</em>") + row("<b>" + "<span>" + (ok ? "\u2713" : "\u2715") + "</span> <span>" + g.want + "</span>" + "</b><br>" + g.now() + "<br>Leaves in " + Math.max(0, Math.ceil(sim.guest.end - sim.clock)) + "s") + (sim.guest.done ? row("Thank you, Boss!") : ok ? btn("guestYes", "Show the hospital<small>" + icon("coin", 16) + "+" + fmt(g.coins * eventUnit()) + (g.gems || !guestMet().includes(sim.guest.k) ? " \xB7 " + icon("gem", 16) + "+" + (g.gems + (guestMet().includes(sim.guest.k) ? 0 : 3)) : "") + (g.buzz ? " \xB7 +50% patients" : "") + "</small>", "buy choice") : btn(fix[0], fix[1], "buy blue"));
+    } else h = row("<b>Special guests</b><br>" + (lv() < 3 ? "Guests visit from level 3." : "Nobody is visiting now.") + "<br>Each guest checks one thing. Meet one for the first time to get 3 gems.");
+    return h + row("<b>Guests met \xB7 " + guestMet().length + " / " + guests.length + "</b>" + guests.map((v, k) => "<br>" + "<span>" + (guestMet().includes(k) ? "\u2713" : "\u2022") + "</span> <span>" + v.name + " \xB7 " + v.want + "</span>").join(""));
+  }
+  // Walks in from the gate, looks around the ground floor and walks out again
+  function guestWalk(start, end, from) {
+    const a = sim.clock - start, b = end - sim.clock, near = base + 24, far = near + Math.min(170, towerWidth - base - 70), door = gateX() + 4;
+    if (a < 6) return [door + (near - door) * Math.max(0, a) / 6, 1, 1];
+    if (b < 5) return [door + (from - door) * Math.max(0, b) / 5, -1, 1];
+    const k = (a - 6) % 22, go = (k2) => near + (far - near) * k2;
+    return k < 7 ? [go(k / 7), 1, 1] : k < 11 ? [far, 1, 0] : k < 18 ? [go(1 - (k - 11) / 7), -1, 1] : [near, 1, 0];
+  }
+  function tag10(text, x, y, col) {
+    const w = text.length * 4.3 + 6;
+    R(x - w / 2, y - 7, w, 9, D);
+    R(x - w / 2, y + 1, w, 1, col);
+    label(text, x, y, 7, col);
+  }
+  function drawGuest() {
+    guestAt = null;
+    const g = guestHere();
+    if (!g || hiddenUI) return;
+    const q = sim.guest, k = q.k, b = q.end - sim.clock;
+    if (b > 5) q.x = guestWalk(q.start, 1e9, 0)[0];
+    const [x, dir, go] = guestWalk(q.start, q.end, q.x ?? base + 24), y = floorY(0) - 1, P = (a, e, w, h, col) => R(dir > 0 ? x + a : x - a - w, y + e, w, h, col);
+    guestAt = [x, y];
+    if (k === 1 || k === 4) for (const e of [-13, 13]) {
+      // Bodyguards walk beside the mayor and the movie star
+      actor(x + e, y, 12, true, dir, go, false, "", 6);
+      R(x + e - 3, y - 11, 7, 7, "#20242e");
+      R(x + e + (dir > 0 ? 0 : -4), y - 15, 5, 2, "#0d1118");
+    }
+    actor(x, y, [10, 50, 21, 42, 29, 37][k], false, dir, go, !go, go || k === 1 || k === 4 ? "" : "write");
+    P(-3, -11, 7, 7, ["#c7432f", "#f6efd9", "#8b4fc0", "#2f6fb3", "#ff5d9e", "#ff9d2e"][k]);
+    if (k === 0) {
+      P(-3, -8, 7, 1, "#ffe14d");
+      P(-5, -20, 10, 4, "#c7432f");
+      P(-6, -17, 13, 1, "#8f2b1d");
+      P(0, -20, 2, 3, "#ffce34");
+    } else if (k === 1) {
+      P(-3, -10, 1, 5, "#dccb9c");
+      P(2, -10, 1, 5, "#dccb9c");
+      P(-3, -11, 7, 1, "#ffce34");
+      P(-2, -10, 2, 2, "#d33c4b");
+    } else if (k === 2) {
+      P(-3, -11, 2, 2, F);
+      P(4, -11, 1, 5, D);
+      P(3, -13, 3, 3, "#ff4f5e");
+      // Camera crew follow the reporter
+      actor(x - dir * 17, y, 13, false, dir, go, false);
+      P(-16, -16, 8, 6, "#232a38");
+      P(-8, -14, 3, 3, "#7fd4ff");
+      if (Math.sin(t * 6) > 0) P(-15, -15, 1, 1, "#ff3b3b");
+    } else if (k === 3) {
+      P(0, -11, 1, 5, "#ffce34");
+      P(-7, -6, 4, 4, "#7a4a2a");
+      P(-6, -7, 2, 1, "#4d2d18");
+    } else if (k === 4) {
+      P(-3, -7, 7, 1, "#ffd6e8");
+      P(0, -15, 6, 2, "#0d1118");
+      P(-5, -19, 3, 9, "#ffd764");
+      for (let j = 0; j < 3; j++) if (Math.sin(t * 5 + j * 2) > 0.3) R(x - 9 + j * 8, y - 20 + j % 2 * 7, 2, 2, "#fff6c4");
+    } else {
+      P(-3, -9, 7, 1, "#fff6c4");
+      P(-3, -6, 7, 1, "#fff6c4");
+      P(-4, -20, 9, 3, "#ffce34");
+      P(-5, -17, 12, 1, "#c98b1c");
+    }
+    tag10(g.tag, x, y - 24, ["#ff9a84", "#ffd733", "#d9b0ff", "#8fd0ff", "#ffb0d2", "#ffc27a"][k]);
+    if (!q.done) {
+      const z = y - 44 + Math.sin(t * 4) * 1.2;
+      R(x - 5, z, 10, 9, D);
+      R(x - 4, z + 1, 8, 7, "#ffce34");
+      label("!", x + 0.5, z + 7.5, 8, D);
+    }
+  }
+  function tapGuest(x, y) {
+    const on10 = (p) => p && Math.abs(x - p[0]) < Math.max(9, 14 / scale) && y < p[1] + 3 && y > p[1] - 46;
+    const name = on10(guestAt) ? "Guests" : on10(inspectorAt) ? "Inspection" : "";
+    if (!name) return false;
+    clearTimeout(tapping);
+    tapping = 0;
+    slot = -1;
+    sound(880);
+    show(name);
+    return true;
+  }
   function drawInspector() {
+    inspectorAt = null;
     if (!(sim.auditEnd > sim.clock) || hiddenUI && !sim.auditEnd) return;
     const k = (sim.auditEnd - sim.clock) * 0.13, x = base + 20 + Math.abs((k % 2) - 1) * (towerWidth - base - 60), stop = Math.sin(t * 0.9) > 0.45, y = floorY(0) - 1;
     actor(x, y, 4, true, k % 2 < 1 ? 1 : -1, stop ? 0 : 1, false, stop ? "write" : "", 6);
-    R(x - 4, y - 22, 9, 3, "#ffce34");
-    R(x - 5, y - 19, 11, 1, "#c98b1c");
-    label("INSPECTOR", x, y - 25, 7, "#ffd733");
+    inspectorAt = [x, y];
+    // White uniform, green vest and a health badge
+    R(x - 3, y - 11, 7, 7, "#f5f7f2");
+    R(x - 3, y - 11, 2, 6, "#1f9d5b");
+    R(x + 2, y - 11, 2, 6, "#1f9d5b");
+    cross(x, y - 9, red);
+    R(x - 4, y - 20, 9, 3, "#1f9d5b");
+    R(x - 5, y - 17, 11, 1, "#136b3c");
+    tag10("DOH INSPECTOR", x, y - 24, "#7dffb4");
   }
   // Medical School: students graduate as trained staff
   var gradCap = () => Math.min(12, 2 * levels(34, 6));
@@ -11093,17 +11484,23 @@ main #party:not(:empty) ~ #toast {
   var copyText = () => "Last backup \xB7 " + (copyAge() < 0 ? "Never" : copyAge() === 0 ? "Today" : copyAge() + (copyAge() === 1 ? " day ago" : " days ago"));
   function step8() {
     auditStep();
+    guestStep();
     schoolStep();
     bloodStep();
   }
   function action8(a, i) {
-    if (["Technicians", "Inspection", "Garden"].includes(a)) show(a);
+    if (["Technicians", "Inspection", "Garden", "Guests", "Supply"].includes(a)) show(a);
     else if (a === "tech") {
       if (techs() < 3 && spend8(techPrice())) {
         s.techs = techs() + 1;
         show("Technicians", true);
       }
-    } else if (a === "fuel") repairPour();
+    } else if (a === "supplyBuild") {
+      slot = -1;
+      cat = data[i === 13 ? 13 : 12][1];
+      show("Build");
+    } else if (a === "guestYes") guestReward();
+    else if (a === "fuel") repairPour();
     else if (a === "key") repairKey(i);
     else if (a === "pipe") repairPipe(i);
     else if (a === "drive") startDrive();
@@ -11114,7 +11511,7 @@ main #party:not(:empty) ~ #toast {
         sim.clean = 100;
         sim.dirt = {};
         notify("Everything is clean!");
-        show("Inspection", true);
+        show(mode === "Guests" ? "Guests" : "Inspection", true);
       }
     } else if (a === "enrol") enrol(i);
     else if (a === "donate") startDonate();
@@ -12827,6 +13224,7 @@ main #party:not(:empty) ~ #toast {
   }
   var moreTiles = () => tiles("Your hospital", [
     tile("Map", "Floor", "Town map", sim.call ? "Ambulance call" : postSum() + " / 18"),
+    tile("Guests", "people", "Special guests", guestHere() ? "Visiting now!" : guestMet().length + " / " + guests.length),
     tile("Babies", "baby1", "Baby album", sim.born ? "A new baby!" : (s.births || 0) + " born"),
     tile("Pet", "star", "Hospital pet", s.pet ? petNames[s.pet.n] : "Adopt"),
     tile("Office", 23, "Boss office", officeOwn().length + " / 8"),
@@ -12937,9 +13335,10 @@ main #party:not(:empty) ~ #toast {
   var nearBonus = (i) => Math.min(60, touching(i).reduce((n, j) => n + nearPart(s.rooms[j].t, s.rooms[j].l), 0));
   var sameTeam = (i) => data[s.rooms[i].t][3] > 0 && touching(i, true).some((j) => data[s.rooms[j].t][3] > 0 && data[s.rooms[j].t][1] === data[s.rooms[i].t][1]);
   // Every extra a room gets, as [percent, reason]
-  function extras(i) {
+  function extras(i, l = s.rooms[i].l) {
     const k = s.rooms[i].t, list = [];
     if (!data[k][3]) return list;
+    if (tierOf(l)) list.push([10 * tierOf(l), "Stars"]);
     if (sameTeam(i)) list.push([5, "Same kind of room next door"]);
     const near = s.rooms.some((r) => r && nearKinds[r.t]) ? nearBonus(i) : 0;
     if (near) list.push([near, "Rooms nearby"]);
@@ -12955,7 +13354,7 @@ main #party:not(:empty) ~ #toast {
     }
     return list;
   }
-  var extraPart = (i) => 1 + extras(i).reduce((n, v) => n + v[0], 0) / 100;
+  var extraPart = (i, l) => 1 + extras(i, l).reduce((n, v) => n + v[0], 0) / 100;
   // Utility Rooms save 1 power and 1 water for each neighbor. Plants work better below ground.
   function supplyExtra() {
     let p = 0, w = 0;
@@ -13012,13 +13411,13 @@ main #party:not(:empty) ~ #toast {
       const job = s.floorJob, [a, z, from] = newFloors()[q.at];
       if (job) return head("Construction") + "<p>" + floorTitle(job) + "</p><p>" + status(job, -2) + "</p>";
       const down = a === "dig";
-      return head(down ? "New basement " + -z : (from ? "New East floor " : "New floor ") + (z + 1), "10s") + "<div>" + (down ? "Dig below the hospital: 7 spaces, and plants work better here." : "Add a floor on top: 7 spaces for new rooms. Stairs are included.") + "</div><small>An elevator stop gives the rooms there +10% income.</small>" + pay(a, down ? "BUILD BASEMENT" : "BUILD FLOOR", down ? 1600 : from ? 2e3 : floorPrice());
+      return head(down ? "New basement " + -z : (from ? "New East floor " : "New floor ") + (z + 1), span10(workSecs())) + "<div>" + (down ? "Dig below the hospital: 7 spaces, and plants work better here." : "Add a floor on top: 7 spaces for new rooms. Stairs are included.") + "</div><small>An elevator stop gives the rooms there +10% income.</small>" + pay(a, down ? "BUILD BASEMENT" : "BUILD FLOOR", down ? digPrice() : from ? eastPrice() : floorPrice());
     }
     const n = q.bank, lift = sim.lifts[n], job = s.liftJob, name = liftName(n) + " \xB7 " + liftFloor(q.z);
     if (job) return head(liftTitle(job)) + "<p>" + status(job, -1) + "</p>";
     if (lift && lift.lo <= q.z && q.z <= lift.hi) return head(name) + "<p>" + (q.z ? "+10% income for rooms on this floor" : "The elevator stops here") + "</p>" + liftUpgrades(n);
     if (!liftOptions(n).includes(q.z)) return head(name) + "<div>Build the nearest stop first. The elevator grows one floor at a time.</div>" + '<div class="do">' + btn("spotNext " + n, "Show the next stop", "buy blue") + "</div>";
-    return head(name, "10s") + "<p>+10% income for rooms on this floor</p>" + pay((q.z < 0 ? "downlift " : "lift ") + n, lift ? "UNLOCK STOP" : "BUILD ELEVATOR", liftCost(n));
+    return head(name, span10(liftSecs(n))) + "<p>+10% income for rooms on this floor</p>" + pay((q.z < 0 ? "downlift " : "lift ") + n, lift ? "UNLOCK STOP" : "BUILD ELEVATOR", liftCost(n));
   }
   // Green plus signs show where the next floor or stop can go
   function plusSigns() {
@@ -13045,7 +13444,7 @@ main #party:not(:empty) ~ #toast {
     const i = focus, r = s.rooms[i], d = data[r.t], top2 = (sub) => '<div class="head"><b>' + d[0] + "</b><span>" + sub + "</span>" + (d[4] > 0 ? icon("bolt", 15) + d[4] : "") + (d[5] > 0 ? " " + icon("drop", 15) + d[5] : "") + btn("close", "\u2715") + "</div>";
     if (!open(r)) return top2(levelLabel(i)) + '<p>' + status(r, i) + "</p>";
     const gain = benefit(i, r.l), left = Math.max(0, 1 - (r.age || 0) / 600), list = extras(i), helps = nearPart(r.t, r.l) ? touching(i).filter((j) => data[s.rooms[j].t][3]).length : 0;
-    return top2("Lv " + r.l) + '<div class="five">' + [1, 2, 3, 4, 5].map((n) => '<i class="' + (r.l >= n * 2 ? "on" : "") + '">' + icon("star", 24) + "</i>").join("") + "</div>" + meter(r.l / TOP * 100) + '<div class="money"><span>' + (d[3] ? icon("coin", 22) + "<strong>" + fmt(earn(i)) + "</strong>" + icon("people", 20) + "<strong>" + crowd(i) + "</strong>" : "<em>" + gain + "</em>") + '</span><div class="ring" title="Equipment" style="--p:' + Math.round(left * 100) + '%"><b>' + Math.round(left * 100) + "%</b></div></div>" + (worn(r) ? '<p class="bad">This room is closed</p>' : closed(i) ? '<p class="bad">' + (required(r.t) >= 0 ? "Needs staff" : "This room is closed") + "</p>" : list.slice(0, 3).map(([n, why]) => "<p>+" + n + "% income \xB7 " + why + "</p>").join("")) + (helps ? "<p>Rooms helped \xB7 " + helps + "</p>" : "") + (r.l < TOP ? "<small>Next level \xB7 " + benefit(i, r.l + 1) + "</small>" : "") + '<div class="do">' + (worn(r) ? btn("service", "Replace equipment \xB7 80", "buy") : r.l < TOP ? btn("up " + i, icon("coin", 24) + fmt(cost(i)), "buy blue" + (s.cash < cost(i) ? " short" : "")) : btn("more10", "MAX \xB7 Details", "buy blue")) + btn("more10", icon("more", 24), "buy") + btn("remove " + i, icon("bin", 24), "buy red") + "</div>";
+    return top2("Lv " + r.l) + '<div class="five">' + [1, 2, 3, 4, 5].slice(0, topOf(r.t) / TIER).map((n) => '<i class="' + (tierOf(r.l) >= n ? "on" : "") + '">' + icon("star", 24) + "</i>").join("") + "</div>" + meter(r.l >= topOf(r.t) ? 100 : r.l % TIER / TIER * 100) + '<div class="tier"><span>Tier ' + tierOf(r.l) + "</span><span>" + (r.l >= topOf(r.t) ? "MAX" : r.l % TIER + " / " + TIER) + '</span></div><div class="money"><span>' + (d[3] ? icon("coin", 22) + "<strong>" + fmt(earn(i)) + "</strong>" + icon("people", 20) + "<strong>" + crowd(i) + "</strong>" : "<em>" + gain + "</em>") + '</span><div class="ring" title="Equipment" style="--p:' + Math.round(left * 100) + '%"><b>' + Math.round(left * 100) + "%</b></div></div>" + (worn(r) ? '<p class="bad">This room is closed</p>' : closed(i) ? '<p class="bad">' + (required(r.t) >= 0 ? "Needs staff" : "This room is closed") + "</p>" : list.slice(0, 4).map(([n, why]) => "<p>+" + n + "% income \xB7 " + why + "</p>").join("")) + (helps ? "<p>Rooms helped \xB7 " + helps + "</p>" : "") + (r.l < topOf(r.t) ? "<small>Next level \xB7 " + benefit(i, r.l + 1) + "</small><small>Next star at level " + TIER * (tierOf(r.l) + 1) + (d[3] ? " \xB7 +10% income" : "") + "</small>" : "") + '<div class="do">' + (worn(r) ? btn("service", "Replace equipment \xB7 80", "buy") : r.l < topOf(r.t) ? btn("up " + i, icon("coin", 24) + fmt(cost(i)), "buy blue" + (s.cash < cost(i) ? " short" : "")) : btn("more10", "MAX \xB7 Details", "buy blue")) + btn("more10", icon("more", 24), "buy") + btn("remove " + i, icon("bin", 24), "buy red") + "</div>";
   }
   function drawCard() {
     const el = $("#card10");
@@ -13423,11 +13822,15 @@ main #party:not(:empty) ~ #toast {
   }
 
   // ---- 6.0: hints, stories, ambulances, ranking, weekly challenge, surgery, decor, roof, backup
-  var TOP = 10;
+  var TOP = 25;
+  // Five upgrades fill a tier and earn a star. Helper rooms stop at two stars.
+  var TIER = 5;
+  var topOf = (k) => data[k][3] ? TOP : 10;
+  var tierOf = (l) => Math.floor(l / TIER);
   var wk = (k) => s.week?.ch === k;
   // One small card at a time above the toolbar
   var hints = [
-    ["news", () => s.built > 0, "star", "What's new", "See what changed in version 10.1.", "News"],
+    ["news", () => s.built > 0, "star", "What's new", "See what changed in version 10.2.", "News"],
     ["boss", () => count() >= 5, "star", "Put your Boss to work", "Tap a room, then send the Boss there for more income.", "Rooms"],
     ["team", () => lv() >= 4, 1, "Train your team", "Better doctors and nurses treat patients faster.", "Team"],
     ["cars", () => lv() >= 5 && count(5), 5, "Buy an ambulance", "Answer calls around town and earn extra coins.", "Ambulances"],
@@ -13463,6 +13866,7 @@ main #party:not(:empty) ~ #toast {
     const q = sim.call, story = storyDue(), hint = !q && !story && hintNow();
     if (q) return card(5, "Ambulance call", callPlaces[q.k] + " \xB7 " + Math.max(0, Math.ceil(q.end - sim.clock)) + "s left", btn("sendCar", freeCars() ? "Send" : "Busy", "", !freeCars()) + (freeCars() ? btn("drive", "Drive") : ""));
     if (story) return card(2, stories[s.story.k].name, "is here to see you, Boss!", btn("Story", "Open"));
+    if (guestHere() && !sim.guest.done) return card(guestHere().pic, guestHere().name, "is here to see you, Boss!", btn("Guests", "Meet"));
     if (sim.born) return card("baby" + sim.born.c, "A baby is born!", "Choose a name, Boss.", btn("Babies", "Name"));
     if (talker()) return card(1, talker().name, "wants to talk to you, Boss!", btn("Talk", "Talk"));
     if (s.cure?.step === 1) return card(29, cures[s.cure.k][0], "The formula is ready to mix", btn("Cures", "Open"));
@@ -13473,6 +13877,12 @@ main #party:not(:empty) ~ #toast {
   function newsPanel() {
     return [
       ["drop", "City views", "Unlock six new cities behind your hospital, from the old town to the future."],
+      ["star", "Star tiers", "Every 5 levels give a room a new star and 10% more income. Rooms now go up to level 25."],
+      ["bolt", "Power and water bars", "The bars at the top show if electricity and water are enough. Red means not enough. Tap one to fix it."],
+      ["star", "The Boss has feelings", "Your Boss can be happy, excited, scared, angry, worried, sad, surprised or sleepy."],
+      ["Goals", "A longer game", "The goals now have 30 stages, and your hospital can reach level 100."],
+      ["people", "Special guests", "A fire inspector, the mayor, a TV reporter and more visit your hospital. Tap them to talk."],
+      ["Floor", "Bigger projects", "Each new floor, basement, elevator stop and building takes longer than the last one."],
       ["Floor", "Build from the building", "Tap a green plus to add a floor, a basement or an elevator stop."],
       ["Upgrade", "Elevator stops", "Rooms on a floor with an elevator stop earn 10% more."],
       [42, "New rooms", "Thirteen new rooms, from a Quiet Room to a Night Club and a City Museum."],
@@ -13484,7 +13894,7 @@ main #party:not(:empty) ~ #toast {
       ["star", "Hospital pet", "Adopt a dog, a cat or a rabbit."],
       [23, "Boss office", "Decorate your own room and show your trophies."],
       [4, "Lab game", "Find the germs under the microscope."],
-      ["Upgrade", "Better rooms", "Rooms get new lights and gold details at levels 3, 5 and 10."],
+      ["Upgrade", "Better rooms", "Rooms get new lights and gold details at levels 3, 5 and 10, and a new frame for each star after that."],
       ["people", "Families and sounds", "Families visit, happy patients wave, and every room has its own sound."],
       ["coin", "Fairer game", "High levels take longer and late upgrades cost more. You keep everything you have."],
       ["Goals", "Inbox", "Choose which messages pop up. The rest wait in your inbox."]
@@ -13732,21 +14142,45 @@ main #party:not(:empty) ~ #toast {
     }
   }
   // Rooms at level 7 and 10 look richer
+  // One small star on the room for each finished tier
+  function drawStars(n, x, y) {
+    x -= n * 3.5;
+    for (let j = 0; j < n; j++, x += 7) {
+      R(x + 2, y, 2, 6, "#8a5a10");
+      R(x, y + 2, 6, 2, "#8a5a10");
+      R(x + 1, y + 1, 4, 4, "#ffce34");
+      R(x + 2.5, y, 1, 6, "#ffce34");
+      R(x, y + 2, 6, 1, "#ffce34");
+      R(x + 2, y + 1, 1, 2, "#fff6c4");
+    }
+  }
+  function newStar(list) {
+    const won = list.filter((i) => s.rooms[i].l % TIER === 0);
+    if (!won.length) return;
+    for (const i of won) popped[i] = t;
+    const r = s.rooms[won[0]];
+    party(say2("New star!"), won.length > 1 ? won.length + " " + say2("rooms") : say2(data[r.t][0]) + " \xB7 " + say2("Tier " + tierOf(r.l)));
+  }
   function drawRank(r, u, y, w) {
-    if (r.l < 7) return;
+    const n = tierOf(r.l), rim = ["", "#ffce34", "#ffce34", "#54e0ff", "#d08cff", "#ff8ac0"][n];
+    if (r.l < 10) {
+      if (n) drawStars(n, u + w / 2, y + 35);
+      if (r.l < 7) return;
+    }
     R(u, y + 34, w, 1, "#ffce34");
     for (const x of [u + 2, u + w - 4]) {
       R(x, y + 13, 2, 3, "#c98b1c");
       R(x - 1, y + 10, 4, 3, "#fff2a8");
       R(x - 2, y + 9, 6, 6, "#fff2a82e");
     }
-    if (r.l < TOP) return;
-    R(u, y + 2, 1, 41, "#ffce34");
-    R(u + w - 1, y + 2, 1, 41, "#ffce34");
-    R(u, y + 42, w, 1, "#ffce34");
-    R(u + 6, y + 35, w - 12, 5, "#b32f4a");
-    R(u + 6, y + 35, w - 12, 1, "#ffce34");
-    R(u + 6, y + 39, w - 12, 1, "#ffce34");
+    if (r.l < 10) return;
+    R(u, y + 2, n > 2 ? 2 : 1, 41, rim);
+    R(u + w - (n > 2 ? 2 : 1), y + 2, n > 2 ? 2 : 1, 41, rim);
+    R(u, y + 42, w, 1, rim);
+    R(u + 6, y + 35, w - 12, 5, ["", "", "#b32f4a", "#1d6fa8", "#6a3fb0", "#b0356f"][n]);
+    R(u + 6, y + 35, w - 12, 1, rim);
+    R(u + 6, y + 39, w - 12, 1, rim);
+    drawStars(n, u + w / 2, y + 34.5);
     for (let j = 0; j < 3; j++) {
       const k = (t * 0.6 + j / 3) % 1;
       if (k < 0.5) R(u + 6 + (j * 17 + Math.floor(t * 0.6 + j / 3) * 11) % (w - 12), y + 12 + j * 7, 2, 2, "#fff2a8");
@@ -14307,8 +14741,123 @@ main #party:not(:empty) ~ #toast {
     const b = bossOf();
     return { skin: bossParts.skin[b.skin], hair: bossParts.hair[b.hair], cut: b.cut, cloth: bossParts.suit[b.suit], detail: b.extra === 1 ? 2 : 0, height: 1.06, width: 1.04 };
   }
+  // How the Boss feels: [name, why, face color]
+  var feels = [
+    ["Happy", "The hospital is running well.", "#ffd84a"],
+    ["Excited", "Something great just happened!", "#ffb52e"],
+    ["Scared", "There is an emergency!", "#a9c8ff"],
+    ["Angry", "A room is broken. Fix it, please!", "#ff6a4d"],
+    ["Worried", "There is not enough power or water.", "#ffe08a"],
+    ["Sad", "The patients are not happy.", "#8fbcf2"],
+    ["Surprised", "A special guest is here!", "#ffd84a"],
+    ["Sleepy", "It is late at night.", "#d9c8ff"]
+  ];
+  var feel = 0, feelAt = -1, feelFrom = 0;
+  function feeling() {
+    const k = Math.floor(t * 2);
+    if (k === feelAt) return feel;
+    feelAt = k;
+    const now3 = supply(), old = feel;
+    feel = sim.crisis || sim.cut || sim.dis?.on ? 2 : sim.cheer > sim.clock ? 1 : sim.outage || wornCount() ? 3 : !free() && (now3[0] < 0 || now3[1] < 0) ? 4 : auditChecks()[1][1] < 45 ? 5 : guestHere() && !sim.guest.done ? 6 : isNight() ? 7 : 0;
+    if (feel !== old) feelFrom = t;
+    return feel;
+  }
+  // A small pixel face, 11 by 11
+  function emote(k, x, y) {
+    const ink = "#3b2030", P = (a, b, w, h, col = ink) => R(x + a, y + b, w, h, col);
+    P(2, 0, 7, 11, D);
+    P(0, 2, 11, 7, D);
+    P(1, 1, 9, 9, D);
+    P(2, 1, 7, 9, feels[k][2]);
+    P(1, 2, 9, 7, feels[k][2]);
+    P(3, 1, 4, 1, "#fff8");
+    if (k === 0) {
+      P(3, 3, 1, 2);
+      P(7, 3, 1, 2);
+      P(2, 6, 1, 1);
+      P(8, 6, 1, 1);
+      P(3, 7, 5, 1);
+    } else if (k === 1) {
+      for (const e of [2, 6]) {
+        P(e, 4, 1, 1);
+        P(e + 1, 3, 1, 1);
+        P(e + 2, 4, 1, 1);
+      }
+      P(3, 6, 5, 3);
+      P(4, 8, 3, 1, "#ff6a7c");
+    } else if (k === 2) {
+      P(2, 3, 3, 3, F);
+      P(6, 3, 3, 3, F);
+      P(3, 4, 1, 1);
+      P(7, 4, 1, 1);
+      for (let j = 0; j < 5; j++) P(3 + j, 7 + j % 2, 1, 1);
+    } else if (k === 3) {
+      P(2, 2, 1, 1);
+      P(3, 3, 2, 1);
+      P(8, 2, 1, 1);
+      P(6, 3, 2, 1);
+      P(3, 4, 1, 2);
+      P(7, 4, 1, 2);
+      P(4, 7, 3, 1);
+      P(3, 8, 1, 1);
+      P(7, 8, 1, 1);
+    } else if (k === 4) {
+      P(3, 2, 1, 1);
+      P(2, 3, 1, 1);
+      P(7, 2, 1, 1);
+      P(8, 3, 1, 1);
+      P(3, 4, 1, 2);
+      P(7, 4, 1, 2);
+      P(4, 8, 3, 1);
+      P(9, 1 + t * 2 % 3, 1, 2, "#54caff");
+    } else if (k === 5) {
+      P(3, 4, 1, 2);
+      P(7, 4, 1, 2);
+      P(4, 7, 3, 1);
+      P(3, 8, 1, 1);
+      P(7, 8, 1, 1);
+      P(7, 6 + t * 2 % 3, 1, 1, "#2f8fe8");
+    } else if (k === 6) {
+      P(3, 3, 1, 2);
+      P(7, 3, 1, 2);
+      P(4, 6, 3, 3);
+    } else {
+      P(2, 4, 3, 1);
+      P(6, 4, 3, 1);
+      P(5, 7, 2, 1);
+    }
+  }
+  function bossFace(x, y, dir) {
+    const k = feeling(), skin = bossParts.skin[bossOf().skin], ink = "#742f37";
+    c.save();
+    c.translate(x, y);
+    c.scale(dir * 1.04, 1.06);
+    if (k) R(2, -13, 3, 2.4, skin);
+    if (k === 1) R(2, -13, 3, 2, ink);
+    else if (k === 2 || k === 6) R(3, -12.8, 1.6, 2, ink);
+    else if (k === 3 || k === 5) {
+      R(3, -12.4, 2, 0.7, ink);
+      R(2, -11.8, 1, 0.7, ink);
+    } else if (k) R(3, -12, 1.5, 0.6, ink);
+    if (bossOf().extra !== 1) {
+      if (k === 3) {
+        R(1, -16.4, 1.3, 0.8, D);
+        R(2.2, -15.9, 1.6, 0.8, D);
+      } else if (k === 2 || k === 6) {
+        R(1.4, -15.6, 2.4, 2.4, F);
+        R(2.3, -15, 1, 1.2, D);
+      } else if (k === 7) {
+        R(1.6, -15.2, 2, 2.2, skin);
+        R(1.6, -14, 2, 0.6, D);
+      }
+    }
+    if (k === 3) R(0.5, -14, 1.6, 1, "#ff4f4f88");
+    c.restore();
+  }
   function bossActor(x, y, dir, speed, talk) {
+    if (feeling() === 2) x += Math.sin(t * 38) * 0.5;
     actor(x, y, BOSS, true, dir, speed, talk, "", 10);
+    bossFace(x, y, dir);
     bossDress(x, y, dir, speed);
     if (bossOf().extra === 2) {
       R(x - 4, y - 23, 9, 3, "#ffce34");
@@ -14351,6 +14900,15 @@ main #party:not(:empty) ~ #toast {
     p.screen = [x, y];
     bossActor(x, y, p.moving || p.z % 1 ? p.dir || 1 : 1, p.moving || p.z % 1 ? 1 : 0, false);
     label("BOSS", x, y - (bossOf().extra === 2 || bossOf().extra === 4 ? 27 : 23), 7, "#ffd733");
+    // The feeling pops up when it changes, then again every few seconds
+    const since = t - feelFrom, k = feeling(), often = k === 0 || k === 7 ? 14 : 7;
+    if (!hiddenUI && since % often < 4) {
+      const z = y - (bossOf().extra === 2 || bossOf().extra === 4 ? 27 : 23) - 21 + Math.sin(t * 4) * 0.8;
+      R(x - 7.5, z - 1, 15, 13, F);
+      R(x - 6.5, z - 2, 13, 15, F);
+      R(x - 1, z + 13, 2, 2, F);
+      emote(k, x - 5.5, z);
+    }
   }
   function bossPortrait() {
     const el = $("#avatar");
@@ -14360,7 +14918,8 @@ main #party:not(:empty) ~ #toast {
     try {
       c.clearRect(0, 0, 48, 32);
       R(14, 29, 20, 1, "#8ae9de");
-      bossActor(24, 28, 1, 0, false);
+      bossActor(20, 28, 1, 0, false);
+      emote(feeling(), 33, 5);
     } finally {
       c = temp;
     }
@@ -14371,7 +14930,7 @@ main #party:not(:empty) ~ #toast {
     ), choice = (k, title) => row(
       "<b>" + title + '</b><div class="grid quick">' + bossParts[k].map((v, i) => btn("boss" + k + " " + i, v + (bossOwns(k + i) ? "" : " \xB7 " + icon("gem", 16) + bossPrices[k + i]), i === (b[k] || 0) ? "green" : "blue")).join("") + "</div>"
     );
-    return '<div class="portrait" id="bossCard"><canvas id="avatar" width="48" height="32"></canvas><span id="bossTitle">' + bossName() + "<br><small>Hospital owner</small></span></div>" + row('<label>Your name<input id="bossName" maxlength="12" autocomplete="off" value="' + b.name + '"></label>') + swatch("skin", "Skin") + choice("cut", "Hair style") + swatch("hair", "Hair color") + swatch("suit", "Suit") + choice("extra", "Accessory") + choice("wear", "Outfit") + choice("pet", "Pet") + btn("close", "View hospital", "buy");
+    return '<div class="portrait" id="bossCard"><canvas id="avatar" width="48" height="32"></canvas><span id="bossTitle">' + bossName() + "<br><small>Hospital owner</small></span></div>" + row("<b>Feeling \xB7 <span>" + feels[feeling()][0] + "</span></b><br>" + feels[feeling()][1]) + row('<label>Your name<input id="bossName" maxlength="12" autocomplete="off" value="' + b.name + '"></label>') + swatch("skin", "Skin") + choice("cut", "Hair style") + swatch("hair", "Hair color") + swatch("suit", "Suit") + choice("extra", "Accessory") + choice("wear", "Outfit") + choice("pet", "Pet") + btn("close", "View hospital", "buy");
   }
   panel.addEventListener("input", (e) => {
     if (e.target.id === "volume") {
@@ -14399,6 +14958,7 @@ main #party:not(:empty) ~ #toast {
     main.style.setProperty("--notice", (box.height ? box.top - home.top : 10) + "px");
   }
   function party(title, text) {
+    sim.cheer = sim.clock + 6;
     remember(title, text);
     if (ticking && noteLevel() > 1) return;
     if (parties.some((v) => v[0] === title && v[1] === text)) return;
@@ -14660,7 +15220,7 @@ main #party:not(:empty) ~ #toast {
           cat = data[k][1];
           return show("Build");
         }
-        return k === -3 ? show("Floor") : k === -2 ? show("Rooms") : k === -4 ? show("Build") : notify("Keep growing your hospital!");
+        return k === -3 ? show("Floor") : k === -2 || k === -9 ? show("Rooms") : k === -10 ? show("Guests") : k === -11 ? show("Inspection") : k === -4 ? show("Build") : notify("Keep growing your hospital!");
       }
       s.claimed.push(i);
       book("Revenue", m);
@@ -14714,10 +15274,12 @@ main #party:not(:empty) ~ #toast {
       return show("");
     }
     if (a === "up" || a === "all") {
+      if (a === "up" && !(open(s.rooms[i]) && s.rooms[i].l < topOf(s.rooms[i].t))) return;
       let arr = a === "up" ? [i] : upIds(), price = arr.reduce((v, j) => v + cost(j), 0);
       if (price > s.cash) return notify("Need more coins");
       book("Projects", price);
       arr.forEach((j) => s.rooms[j].l++);
+      newStar(arr);
       assign(gameTime());
       s.upgrades += arr.length;
       xp(6 * arr.length);
@@ -14839,6 +15401,8 @@ main #party:not(:empty) ~ #toast {
       "Station",
       "Festival",
       "Inspection",
+      "Guests",
+      "Supply",
       "Ranking",
       "Room",
       "Operations",
@@ -15644,7 +16208,7 @@ main #party:not(:empty) ~ #toast {
           r.t === 13 ? "#54caff" : r.t === 14 ? "#ff9b43" : { 24: "#ff7eb0", 25: "#54caff", 26: "#9db7ff", 27: "#37dd94", 29: "#c79bff" }[r.t] || "#ffce34"
         );
         label((v === "LAB" || v === "GEM" ? "" : "+") + v, 17, 6, 6, F);
-        if (r.l < TOP && s.cash >= cost(i)) {
+        if (r.l < topOf(r.t) && s.cash >= cost(i)) {
           R(39, 0, 10, 10, "#087b59");
           R(40, 0, 8, 8, "#22c777");
           R(43, 2, 2, 5, F);
@@ -15929,6 +16493,7 @@ main #party:not(:empty) ~ #toast {
     drawPet();
     drawBoss();
     drawInspector();
+    drawGuest();
     drawPops();
   }
   function overlays() {
@@ -17022,6 +17587,7 @@ main #party:not(:empty) ~ #toast {
       return openSpot({ at: 1 });
     const sign = move < 0 && pick < 0 ? newFloors().findIndex(([, z, from]) => (!s.floorJob || s.floorJob.target === z && !!s.floorJob.east === !!from) && Math.hypot(x - plusX(from), y - plusY(z)) < clamp(18 / scale, 9, 22)) : -1;
     if (sign >= 0) return openSpot({ at: sign });
+    if (move < 0 && pick < 0 && tapGuest(x, y)) return;
     // A plus sign or a work site in the shaft comes before people
     const well = move < 0 && pick < 0 ? bankAt(x, f) : -1;
     if (well >= 0 && (s.liftJob ? s.liftJob.bank === well && s.liftJob.target === f : f !== 0 && liftOptions(well).includes(f))) return openSpot({ bank: well, z: f });
@@ -17037,6 +17603,7 @@ main #party:not(:empty) ~ #toast {
       return show("Station");
     }
     if (!Number.isFinite(f)) return;
+    if (f < -sim.deep || f >= Math.max(s.floors, sim.east || 0)) return;
     if (x >= 8 && x < base || sim.second && x >= extraLift - 19 && x < extraLift + 19 || sim.east && x > wingX && x < wingX + base) {
       const bank = bankAt(x, f);
       if (bank >= 0) return openSpot({ bank, z: f });

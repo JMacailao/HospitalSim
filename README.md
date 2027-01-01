@@ -1,4 +1,4 @@
-# Pixel Hospital Tycoon 10.1
+# Pixel Hospital Tycoon 10.2
 
 Open index.html in a browser. The game is self-contained and stores each mode in local browser storage. Use the same browser and address to resume a save.
 
@@ -10,7 +10,7 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 - Under Supply, build a Generator, Water Station or Crew Office. When builders are busy, new projects wait in order. Tap the stairs to add a lift. Choose Floor → View stairs & elevator for a close-up.
 - Build a Marketing Office under Service to attract more patients. Each level adds 20% more arrivals. Add clinics and beds to keep up.
 - Customize your own character under Settings, or tap the Boss walking around the hospital. Staff and patients call you Boss.
-- Claim a daily bonus and three missions under Goals. There are 42 goals, 44 achievements and 50 levels.
+- Claim a daily bonus and three missions under Goals. There are 90 goals, 44 achievements and 100 levels.
 - Patients have illnesses. Treating them in the right rooms pays more. Build shows which rooms they ask for.
 - Run ad campaigns from a Marketing Office. Upgrade elevator speed and capacity under Floor.
 - Switch the menus between English and Tagalog, or turn music off, under Settings. The game can be installed and played offline.
@@ -20,7 +20,7 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 - Tap an income room and send the Boss there for +50% income. Train doctors and nurses, rename them and choose a specialty.
 - Open branches in Cebu and Baguio under Goals > Cities. Each hospital has its own save, and only the one you visit is running.
 - Holiday decorations follow the calendar. Turn them off, or change the sound volume, under Settings.
-- Upgrade rooms to level 10. Decorate any room, and add a garden, helipad and light sign to the roof under Floor.
+- Upgrade rooms to level 25. Decorate any room, and add a garden, helipad and light sign to the roof under Floor.
 - Buy ambulances to answer calls, play the surgery game in an Operating Room, and follow patient stories.
 - Build a separate parking building under Floor, up to 6 decks. Each deck adds 2% income and 4% more patients.
 - Under Floor, build an ambulance garage on the left side, a staff dormitory, and car chargers, a motorcycle area and VIP spaces for the parking building.
@@ -38,6 +38,10 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 - Under Floor, Beside, build a children's wing and a train station. Parking, the dormitory and the children's wing can stand left or right, and can move for free.
 - A Research Center can find cures. Mix the formula, then treat rare patients.
 - Photo mode (under Goals) hides the buttons and saves a picture.
+- Every 5 upgrades give a room a new star and 10% more income, up to 5 stars at level 25.
+- Special guests visit: a DOH inspector, a fire inspector, the mayor, a TV reporter, an insurance officer, a movie star and a city engineer. Tap them to talk.
+- 30 goal stages and 100 hospital levels. New floors, elevator stops and buildings take longer as the hospital grows.
+- Bars at the top show if power and water are enough. Your Boss shows feelings such as happy, angry or scared.
 - Tap a green plus to add a floor, a basement or an elevator stop. Rooms on a floor with a stop earn 10% more.
 - Tap a room for a small card with its stars, income, bonuses and upgrade button. The list button opens all details.
 - Thirteen newer rooms include a Fitness Center, Spa, Cinema, Night Club, City Museum and Greenhouse.
