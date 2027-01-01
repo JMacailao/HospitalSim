@@ -1,4 +1,4 @@
-# Pixel Hospital Tycoon 10.3
+# Pixel Hospital Tycoon 10.4
 
 Open index.html in a browser. The game is self-contained and stores each mode in local browser storage. Use the same browser and address to resume a save.
 
@@ -64,3 +64,9 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 - Each IT Department seats two specialists. Add a Shared Office under Service for two additional desks. Assign specialists to tickets under IT.
 - Tap a character to inspect or follow them. Drag to pan, pinch to zoom, or use Fit all.
 - Manage the campus, handle emergencies and check your finances. Growth, Sandbox, Challenge and Survival have separate saves.
+
+## Android app
+
+`android/` holds a small Android app that shows the game from files inside the app. It needs Android 7 or newer. In the app, Backup saves into phone files, the back button closes panels, and Settings has a reminder for when the hospital has worked 8 hours.
+
+Build it with `android/build.sh`; the tools it needs are listed in the script. Updates must be signed with the same key. The key is not in this repository: keep it private.

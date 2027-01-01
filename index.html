@@ -1640,6 +1640,8 @@ main #party:not(:empty) ~ #toast {
   width: 100%;
   margin-bottom: 9px;
 }
+#panel [data-a="remindMe"] small,
+#panel [data-a="Backup"] small,
 #introBox > button small {
   display: block;
   font-size: 11px;
@@ -4791,6 +4793,19 @@ main #party:not(:empty) ~ #toast {
   } catch {
   }
   var tagalog = {
+    "Your coins are ready!": "Handa na ang mga barya mo!",
+    "Open the hospital to claim them.": "Buksan ang ospital para kunin.",
+    "The reminder is on": "Naka-on ang paalala",
+    "The reminder is off": "Naka-off ang paalala",
+    "Allow notifications for this app in your phone settings": "Payagan ang notification ng app na ito sa settings ng phone mo",
+    "Reminder": "Paalala",
+    "A message when your hospital has worked # hours": "Mensahe kapag # oras nang nagtrabaho ang ospital mo",
+    "You choose the folder": "Ikaw ang pipili ng folder",
+    "Backup saved": "Na-save ang backup",
+    "Picture saved": "Na-save ang larawan",
+    "Your progress lives only in this app. Keep a copy, or use it to move to another phone.": "Nasa app na ito lang ang progreso mo. Magtago ng kopya, o gamitin ito para lumipat sa ibang phone.",
+    "Coin reminder": "Paalala sa barya",
+    "The app can send one message when your hospital has worked # hours. Turn it on in Settings.": "Puwedeng magpadala ang app ng isang mensahe kapag # oras nang nagtrabaho ang ospital. I-on ito sa Settings.",
     "Loading...": "Naglo-load...",
     "START": "SIMULAN",
     "Welcome back, Boss!": "Maligayang pagbabalik, Boss!",
@@ -8800,7 +8815,7 @@ main #party:not(:empty) ~ #toast {
     if (m === "Floor" && !floorTab)
       h += btn("shaftView", "View stairs & elevator", "buy blue") + hub(m);
     if (m === "Settings")
-      h += '<div class="row">Pixel Hospital Tycoon \xB7 10.3<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 100 ? "MAX" : Math.floor(s.xp % 30) + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
+      h += '<div class="row">Pixel Hospital Tycoon \xB7 10.4<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 100 ? "MAX" : Math.floor(s.xp % 30) + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
     if (m === "Reset") h += btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
@@ -8996,7 +9011,7 @@ main #party:not(:empty) ~ #toast {
     const q = claimOf();
     return (away ? row(
       "<b>While you were away</b><br>" + longTime(q.secs) + '<div class="big">' + icon("coin", 30) + " +" + fmt(away) + "</div>Your hospital kept earning for you." + (q.sick ? "<br>" + icon("people", 20) + " Patients treated · " + q.sick : "") + (q.done ? "<br>" + icon("Build", 20) + " Projects finished · " + q.done : "")
-    ) + btn("awayClaim", "CLAIM " + icon("coin", 22) + " " + fmt(away), "buy choice") + btn("awayTwice", "Double it \xB7 " + icon("gem", 19) + " 3", "buy blue", s.gems < 3) + row("The hospital works for up to 8 hours while the game is closed.") : "") + loginRow() + btn("close", "Continue", "buy");
+    ) + btn("awayClaim", "CLAIM " + icon("coin", 22) + " " + fmt(away), "buy choice") + btn("awayTwice", "Double it \xB7 " + icon("gem", 19) + " 3", "buy blue", s.gems < 3) + row("The hospital works for up to 8 hours while the game is closed.") + reminderButton() : "") + loginRow() + btn("close", "Continue", "buy");
   }
   // Tutorial
   function tourStep() {
@@ -12491,6 +12506,10 @@ main #party:not(:empty) ~ #toast {
       small.getContext("2d").drawImage(big, (big.width - side) / 2, big.height * 0.72 - side * 0.72, side, side, 0, 0, 104, 104);
       s.snap = small.toDataURL("image/jpeg", 0.75);
       save();
+      if (phone) {
+        if (await phoneCopy(file.name, blob)) notify("Picture saved");
+        return;
+      }
       if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
         try {
           await navigator.share({ files: [file] });
@@ -14131,7 +14150,7 @@ main #party:not(:empty) ~ #toast {
   var wk = (k) => s.week?.ch === k;
   // One small card at a time above the toolbar
   var hints = [
-    ["news", () => s.built > 0, "star", "What's new", "See what changed in version 10.3.", "News"],
+    ["news", () => s.built > 0, "star", "What's new", "See what changed in version 10.4.", "News"],
     ["boss", () => count() >= 5, "star", "Put your Boss to work", "Tap a room, then send the Boss there for more income.", "Rooms"],
     ["team", () => lv() >= 4, 1, "Train your team", "Better doctors and nurses treat patients faster.", "Team"],
     ["cars", () => lv() >= 5 && count(5), 5, "Buy an ambulance", "Answer calls around town and earn extra coins.", "Ambulances"],
@@ -14180,6 +14199,7 @@ main #party:not(:empty) ~ #toast {
     return [
       ["drop", "City views", "Unlock six new cities behind your hospital, from the old town to the future."],
       ["star", "Star tiers", "Every 5 levels give a room a new star and 10% more income. Rooms now go up to level 25."],
+      ...phone ? [["coin", "Coin reminder", "The app can send one message when your hospital has worked 8 hours. Turn it on in Settings."]] : [],
       ["coin", "Earn while you are away", "Your hospital works for up to 8 hours when the game is closed or behind another app. Claim the coins when you return."],
       ["Floor", "Save to a file", "Choose a file once under Backup, and the game keeps your progress there."],
       ["bolt", "Power and water bars", "The bars at the top show if electricity and water are enough. Red means not enough. Tap one to fix it."],
@@ -14690,7 +14710,7 @@ main #party:not(:empty) ~ #toast {
   }
   function backupPanel() {
     if (incoming) return row("<b>Replace the progress on this device?</b>" + Object.entries(incoming.saves).map(([k, v]) => "<br>" + (v.city ? cities[v.city]?.[0] || "Cebu" : campaigns[v.play || 0]) + " \xB7 Level " + Math.min(100, 1 + Math.floor(v.xp / 30)) + " \xB7 " + fmt(v.cash) + " coins").join("") + "<br>Your current hospitals will be overwritten.") + btn("restoreYes", "Replace my progress", "buy red") + btn("restoreNo", "Keep what I have", "buy blue");
-    return row("Your progress lives only in this browser. Keep a copy, or use it to move to another phone.<br>" + copyText()) + filePart() + btn("backupCopy", "Copy backup code", "buy blue") + row('<b>Load a backup</b><br><label>Paste your code here<textarea id="backupText" rows="3" spellcheck="false" autocomplete="off"></textarea></label>' + btn("backupRead", "Load code", "buy blue") + '<label>Or choose a file<input id="backupPick" type="file" accept=".txt,text/plain"></label>');
+    return row((phone ? "Your progress lives only in this app." : "Your progress lives only in this browser.") + " Keep a copy, or use it to move to another phone.<br>" + copyText()) + filePart() + btn("backupCopy", "Copy backup code", "buy blue") + row('<b>Load a backup</b><br><label>Paste your code here<textarea id="backupText" rows="3" spellcheck="false" autocomplete="off"></textarea></label>' + btn("backupRead", "Load code", "buy blue") + '<label>Or choose a file<input id="backupPick" type="file" accept=".txt,text/plain"></label>');
   }
   function loadBackup(code) {
     incoming = readBackup(code);
@@ -14735,7 +14755,56 @@ main #party:not(:empty) ~ #toast {
   }
   // A linked file: the browser keeps writing the newest progress into it
   var saveFile = null, fileBusy = false, fileTime = 0;
-  var canLink = () => typeof window.showSaveFilePicker === "function";
+  // Inside the Android app, the app itself opens phone files and sends the reminder
+  var phone = window.AndroidApp, phoneWait = {};
+  window.appDone = (what, ok) => {
+    const next = phoneWait[what];
+    delete phoneWait[what];
+    next?.(!!ok);
+  };
+  var askPhone = (what, run) => new Promise((ok) => {
+    phoneWait[what]?.(false);
+    phoneWait[what] = ok;
+    run();
+  });
+  function phoneFile() {
+    const name = phone.linkedName();
+    if (!name) return null;
+    const yes = async () => "granted";
+    return { name, queryPermission: yes, requestPermission: yes, createWritable: async () => ({ write: async (text) => {
+      if (!phone.writeLinked(text)) throw new Error("not saved");
+    }, close: async () => {
+    } }) };
+  }
+  async function phoneCopy(name, blob) {
+    const data = await new Promise((ok, no) => {
+      const f = new FileReader();
+      f.onload = () => ok(String(f.result).split(",")[1] || "");
+      f.onerror = no;
+      f.readAsDataURL(blob);
+    });
+    return askPhone("copy", () => phone.saveCopy(name, blob.type, data));
+  }
+  async function toggleReminder() {
+    const on = !phone.reminderOn(), ok = await askPhone("remind", () => phone.setReminder(on, say2("Your coins are ready!"), say2("Open the hospital to claim them.")));
+    notify(ok ? "The reminder is on" : on ? "Allow notifications for this app in your phone settings" : "The reminder is off");
+    if (mode === "Settings" || mode === "Welcome") show(mode, true);
+  }
+  var reminderButton = () => phone ? btn("remindMe", "Reminder \xB7 " + (phone.reminderOn() ? "On" : "Off") + "<small>A message when your hospital has worked 8 hours</small>", "buy blue") : "";
+  // The phone's back button: true when the game used it
+  window.appBack = () => {
+    if (introOn) {
+      if (introStep < 0) return false;
+      introAct("introBack");
+      return true;
+    }
+    if (photo) return photoOff(), true;
+    if (!mode && !preview && pick < 0 && move < 0) return false;
+    act(preview ? "cancelPlan" : "close");
+    hud();
+    return true;
+  };
+  var canLink = () => !!phone || typeof window.showSaveFilePicker === "function";
   function kept(run) {
     return new Promise((ok, no) => {
       const q = indexedDB.open("pixel-hospital", 1);
@@ -14752,6 +14821,7 @@ main #party:not(:empty) ~ #toast {
     });
   }
   async function findFile() {
+    if (phone) return void (saveFile = phoneFile());
     try {
       saveFile = await kept((f) => f.get("save")) || null;
     } catch {
@@ -14786,7 +14856,10 @@ main #party:not(:empty) ~ #toast {
   }
   async function linkFile() {
     try {
-      saveFile = await window.showSaveFilePicker({ suggestedName: "pixel-hospital-save.txt", types: [{ description: "Pixel Hospital", accept: { "text/plain": [".txt"] } }] });
+      if (phone) {
+        if (!await askPhone("link", () => phone.linkFile("pixel-hospital-save.txt"))) return;
+        saveFile = phoneFile();
+      } else saveFile = await window.showSaveFilePicker({ suggestedName: "pixel-hospital-save.txt", types: [{ description: "Pixel Hospital", accept: { "text/plain": [".txt"] } }] });
     } catch {
       return;
     }
@@ -14798,7 +14871,7 @@ main #party:not(:empty) ~ #toast {
       saveFile = null;
       notify("This file cannot be used");
     } else {
-      try {
+      if (!phone) try {
         await kept((f) => f.put(saveFile, "save"));
       } catch {
       }
@@ -14810,7 +14883,8 @@ main #party:not(:empty) ~ #toast {
   async function unlinkFile() {
     saveFile = null;
     fileTime = 0;
-    try {
+    if (phone) phone.unlink();
+    else try {
       await kept((f) => f.delete("save"));
     } catch {
     }
@@ -14837,10 +14911,16 @@ main #party:not(:empty) ~ #toast {
   }
   function filePart() {
     const open2 = saveFile && fileTime;
-    return (canLink() ? row("<b>Save to a file by itself</b><br>" + (saveFile ? "<span>" + (open2 ? "On" : "Waiting for your permission") + "</span> \xB7 <span>" + clean(saveFile.name || "") + "</span>" + (open2 ? "<br>Last saved \xB7 " + new Date(fileTime).toLocaleTimeString() : "") : "Choose a file once. The game then saves into it every minute.")) + (!saveFile ? btn("fileLink", "Choose a save file", "buy") : (open2 ? "" : btn("fileAllow", "Allow saving", "buy")) + btn("fileStop", "Stop saving to this file", "buy blue")) : "") + btn("backupFile", "Save a copy to my phone<small>You find it in Files, under Downloads</small>", "buy choice") + (canShare() ? btn("fileShare", "Send a copy to Drive or a chat", "buy blue") : "");
+    return (canLink() ? row("<b>Save to a file by itself</b><br>" + (saveFile ? "<span>" + (open2 ? "On" : "Waiting for your permission") + "</span> \xB7 <span>" + clean(saveFile.name || "") + "</span>" + (open2 ? "<br>Last saved \xB7 " + new Date(fileTime).toLocaleTimeString() : "") : "Choose a file once. The game then saves into it every minute.")) + (!saveFile ? btn("fileLink", "Choose a save file", "buy") : (open2 ? "" : btn("fileAllow", "Allow saving", "buy")) + btn("fileStop", "Stop saving to this file", "buy blue")) : "") + btn("backupFile", "Save a copy to my phone<small>" + (phone ? "You choose the folder" : "You find it in Files, under Downloads") + "</small>", "buy choice") + (canShare() ? btn("fileShare", "Send a copy to Drive or a chat", "buy blue") : "");
   }
   setInterval(writeFile, 6e4);
-  function saveBackupFile() {
+  async function saveBackupFile() {
+    if (phone) {
+      if (!await phoneCopy("pixel-hospital-backup.txt", new Blob([backupCode()], { type: "text/plain" }))) return;
+      keepSafe();
+      if (mode === "Backup") show("Backup", true);
+      return notify("Backup saved");
+    }
     const url = URL.createObjectURL(new Blob([backupCode()], { type: "text/plain" }));
     Object.assign(document.createElement("a"), { href: url, download: "pixel-hospital-backup.txt" }).click();
     setTimeout(() => URL.revokeObjectURL(url), 5e3);
@@ -14967,6 +15047,7 @@ main #party:not(:empty) ~ #toast {
     else if (a === "fileStop") unlinkFile();
     else if (a === "fileAllow") resumeFile();
     else if (a === "fileShare") shareCopy();
+    else if (a === "remindMe") toggleReminder();
     else if (a.startsWith("intro")) introAct(a, i);
     else if (a === "backupRead") loadBackup($("#backupText").value);
     else if (a === "restoreYes") restoreBackup();
@@ -15643,7 +15724,7 @@ main #party:not(:empty) ~ #toast {
   // Install and offline play
   var installer;
   function installable() {
-    if (!/^http/.test(location.protocol)) return;
+    if (phone || !/^http/.test(location.protocol)) return;
     for (const [rel, href] of [["manifest", "manifest.webmanifest"], ["apple-touch-icon", "icon-192.png"]])
       document.head.appendChild(Object.assign(document.createElement("link"), { rel, href }));
     navigator.serviceWorker?.register("sw.js").catch(() => {
@@ -15656,7 +15737,7 @@ main #party:not(:empty) ~ #toast {
     addEventListener("appinstalled", () => installer = null);
   }
   function settingsExtra() {
-    return btn("Boss", "Customize your character", "buy blue") + row('<label>Volume<input id="volume" type="range" min="0" max="100" value="' + Math.round(volume() * 100) + '"></label>') + btn("decor", "Holiday decorations \xB7 " + (s.decor === false ? "Off" : "On"), "buy blue") + btn("Backup", "Save backup<small>" + copyText() + "</small>", "buy blue") + btn("low", "Graphics \xB7 " + (s.low ? "Light" : "Full"), "buy blue") + btn("language", "Language \xB7 " + (lang === "tl" ? "Tagalog" : "English"), "buy blue") + btn("music", "Music \xB7 " + (s.music === false ? "Off" : "On"), "buy") + (installer ? btn("install", "Install on this device", "buy blue") : matchMedia("(display-mode: standalone)").matches || !/^http/.test(location.protocol) ? "" : row("To install, open your browser menu and choose Add to Home Screen. The game also works offline after your first visit."));
+    return btn("Boss", "Customize your character", "buy blue") + row('<label>Volume<input id="volume" type="range" min="0" max="100" value="' + Math.round(volume() * 100) + '"></label>') + btn("decor", "Holiday decorations \xB7 " + (s.decor === false ? "Off" : "On"), "buy blue") + btn("Backup", "Save backup<small>" + copyText() + "</small>", "buy blue") + btn("low", "Graphics \xB7 " + (s.low ? "Light" : "Full"), "buy blue") + btn("language", "Language \xB7 " + (lang === "tl" ? "Tagalog" : "English"), "buy blue") + btn("music", "Music \xB7 " + (s.music === false ? "Off" : "On"), "buy") + reminderButton() + (phone ? "" : installer ? btn("install", "Install on this device", "buy blue") : matchMedia("(display-mode: standalone)").matches || !/^http/.test(location.protocol) ? "" : row("To install, open your browser menu and choose Add to Home Screen. The game also works offline after your first visit."));
   }
   function moreAction(a, i) {
     const pay2 = (n) => !free() && s.cash < n ? (notify("Need more coins"), false) : (book("Projects", n), true);
