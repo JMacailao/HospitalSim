@@ -581,8 +581,46 @@ button.blue,
   justify-content: space-around;
   font-size: 13px;
 }
+#plan {
+  position: absolute;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  width: min(96%, 530px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1b2946;
+  border: 2px solid #6987b1;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  justify-content: space-between;
+  border-radius: 9px;
+  font-size: 12px;
+  z-index: 8;
+}
+#plan div {
+  flex: 1;
+  color: #a5d5ff;
+}
+#plan b {
+  color: white;
+  font-size: 14px;
+}
+#plan button {
+  padding: 10px 7px;
+}
+.planning nav,
+.planning #tools,
+.planning #tip,
+.planning #stage,
+.planning #goals,
+.planning #ops,
+.planning #ribbon,
+.planning #speech {
+  display: none !important;
+}
 </style>
-<main><canvas></canvas><header><div id="stats" class="flex"></div><div id="sub" class="flex"></div><div id="ops" class="flex"></div><div id="stage"></div><div id="goals" class="flex"></div><div id="ribbon"></div></header><div id="tracking" hidden></div><div id="speech" hidden></div><div id="tip">Tap + to build • Drag to explore</div><section id="panel" hidden></section><div id="tools"></div><button id="restore" data-a="hideUI">Show UI</button><nav></nav><div id="toast" hidden></div></main>
+<main><canvas></canvas><header><div id="stats" class="flex"></div><div id="sub" class="flex"></div><div id="ops" class="flex"></div><div id="stage"></div><div id="goals" class="flex"></div><div id="ribbon"></div></header><div id="tracking" hidden></div><div id="speech" hidden></div><div id="tip">Tap + to build • Drag to explore</div><section id="panel" hidden></section><div id="tools"></div><button id="restore" data-a="hideUI">Show UI</button><nav></nav><div id="plan" hidden></div><div id="toast" hidden></div></main>
 <script>(() => {
   // node_modules/morphdom/dist/morphdom-esm.js
   var DOCUMENT_FRAGMENT_NODE = 11;
@@ -2465,6 +2503,386 @@ button.blue,
       ) + (r.l < 5 ? btn("up " + i, icon("coin", 18) + fmt(cost(i)), "blue") : "<em>MAX</em>") + "</div>";
     }).join("") || row("No rooms here yet." + buy("Build", "Build a room")));
   }
+  function initLifts() {
+    var _a, _b;
+    if (!sim.lifts) {
+      const previous = () => ({ lo: -sim.deep, hi: s.floors - 1 });
+      sim.lifts = [
+        s.lift ? previous() : null,
+        sim.second ? previous() : null,
+        s.lift && sim.east ? { lo: 0, hi: sim.east - 1 } : null
+      ];
+    }
+    if (s.liftJob) {
+      (_a = s.liftJob).bank ?? (_a.bank = 0);
+      (_b = s.liftJob).target ?? (_b.target = 1);
+    }
+  }
+  function liftFloor(z) {
+    return z < 0 ? "B" + -z : "F" + (z + 1);
+  }
+  function liftName(n) {
+    return ["Main elevator", "Second elevator", "East elevator"][n];
+  }
+  function liftTitle(job) {
+    return liftName(job.bank) + " \xB7 " + liftFloor(job.target);
+  }
+  function liftOptions(n) {
+    let r = sim.lifts[n], top = n === 2 ? sim.east : s.floors;
+    if (!top || n === 1 && !s.lift) return [];
+    if (!r) return top >= 2 ? [1] : [];
+    let list = [];
+    if (r.hi + 1 < top) list.push(r.hi + 1);
+    if (n !== 2 && -sim.deep < r.lo) list.push(r.lo - 1);
+    return list;
+  }
+  function liftCost(n) {
+    return sim.lifts[n] ? 1e3 : n === 1 ? 3e3 : 2500;
+  }
+  function liftPanel() {
+    return [0, 1, 2].map((n) => {
+      if (n === 1 && !s.lift || n === 2 && !sim.east) return "";
+      let r = sim.lifts[n], job = s.liftJob;
+      return row(
+        "<b>" + liftName(n) + "</b> \xB7 <em>" + (r ? liftFloor(r.lo) + " \u2013 " + liftFloor(r.hi) : "Stairs only") + "</em>" + (job ? job.bank === n ? "<br>Building " + liftFloor(job.target) + " \xB7 " + status(job, -1) + buy("watchLift", "View work site") : "" : liftOptions(n).map(
+          (z) => btn(
+            (z < 0 ? "downlift " : "lift ") + n,
+            (r ? "Extend to " + liftFloor(z) : "Build F1 \u2013 F2") + " \xB7 " + (free() ? "Free" : icon("coin", 18) + fmt(liftCost(n))) + " \xB7 10s",
+            "buy"
+          )
+        ).join(""))
+      );
+    }).join("") + "<small>Unconnected floors use stairs. Each extension adds one stop.</small>";
+  }
+  function startLift(bank, down) {
+    if (s.liftJob) return notify("Finish the current elevator project first");
+    const target2 = liftOptions(bank).find((z) => down ? z < 0 : z > 0);
+    if (target2 == null) return notify("No available stop");
+    let price = liftCost(bank), now2 = gameTime();
+    if (s.cash < price) return notify("Need more coins");
+    finish(now2);
+    book("Projects", price);
+    s.serial = (s.serial || 0) + 1;
+    s.liftJob = {
+      t: 18,
+      l: 1,
+      bank,
+      target: target2,
+      price,
+      ticket: s.serial,
+      ordered: now2
+    };
+    assign(now2);
+    watchLift();
+    notify(
+      s.liftJob.ticket ? "Elevator queued #" + number(s.liftJob) : "Building " + liftFloor(target2)
+    );
+  }
+  function watchLift() {
+    let job = s.liftJob;
+    if (!job) return;
+    follow = cinema = null;
+    let x = liftX(job);
+    zoom = clamp(
+      Math.min(
+        world() / 145,
+        world() * main.clientHeight / (main.clientWidth * 220)
+      ),
+      1,
+      10
+    );
+    resize();
+    pan = clamp(x - world() / zoom * 0.5, 0, world() * (1 - 1 / zoom));
+    aim = cam = clamp(-0.16 * H + 45 * job.target + 21, bottom(), maxCam());
+    show("");
+  }
+  function connectLift(job) {
+    var _a;
+    const n = job.bank, r = (_a = sim.lifts)[n] ?? (_a[n] = { lo: 0, hi: 0 });
+    r.lo = Math.min(r.lo, job.target);
+    r.hi = Math.max(r.hi, job.target);
+    const car = carFor(job);
+    if (!car) sim[["car", "second", "eastCar"][n]] = { z: 0, goal: 1, stop: 1.1 };
+    else if (car.goal === car.z) car.goal = job.target;
+    if (n === 0) s.lift = true;
+    if (n === 1) resize();
+  }
+  function liftStep(dt) {
+    for (let n = 0; n < 3; n++) {
+      let range2 = sim.lifts[n];
+      if (!range2) continue;
+      let key2 = ["car", "second", "eastCar"][n], car = sim[key2] ?? (sim[key2] = { z: 0, goal: range2.hi, stop: 1 });
+      car.goal = clamp(car.goal, range2.lo, range2.hi);
+      carStep(car, dt, range2.lo, range2.hi);
+    }
+  }
+  function selectBank(p, f) {
+    let best = -1, score = 0;
+    for (const n of p.wing ? [2] : [0, 1]) {
+      const r = sim.lifts[n];
+      if (!r) continue;
+      const floors = Math.abs(clamp(f, r.lo, r.hi) - clamp(p.z, r.lo, r.hi));
+      if (!floors) continue;
+      const value = 1e3 * floors - Math.abs(p.x - liftX({ bank: n }));
+      if (value > score) {
+        best = n;
+        score = value;
+      }
+    }
+    return best;
+  }
+  function liftWork() {
+    let job = s.liftJob;
+    if (!job) return;
+    let x = liftX(job), y = ground - 45 * job.target - 4;
+    if (job.ticket) {
+      R(x - 17, y - 26, 34, 11, D);
+      label("WAIT " + number(job), x, y - 18, 7, "#ffde74");
+      return;
+    }
+    const remaining = Math.max(0, (job.end - gameTime()) / 1e3), progress2 = 1 - remaining / 10;
+    R(x - 18, y - 39, 36, 10, D);
+    label(
+      liftFloor(job.target) + "  " + Math.ceil(remaining) + "s",
+      x,
+      y - 32,
+      7,
+      "#ffea7b"
+    );
+    R(x - 17, y - 29, 34, 2, "#40536c");
+    R(x - 17, y - 29, 34 * progress2, 2, "#56ed9d");
+    R(x + 4, y - 25, 3, 25, "#818d9e");
+    R(x + 4, y - 25, 1, 25, "#e1f1ff");
+    R(x - 17, y - 3, 34, 3, "#222e49");
+    for (let a = -17; a < 14; a += 6) R(x + a, y - 3, 3, 3, "#ffbb39");
+    if (active()[0] === job) worker(x + 14, y - 3, true, 0);
+    worker(x - 8, y - 3, false, job.worker, true);
+  }
+  function torch() {
+    const dy = Math.sin(t * 4) * 3, tip = -8 + dy;
+    R(0, -17, 7, 9, "#142039");
+    R(1, -16, 5, 6, "#475a6d");
+    R(2, -15, 4, 2, "#79edff");
+    R(4, -9, 3, 4, "#d58341");
+    R(5, tip - 1, 6, 3, "#112237");
+    R(5, tip, 3, 2, "#ffc260");
+    R(10, tip, 3, 1, "#becfea");
+    if (Math.sin(t * 5) < -0.7) return;
+    c.save();
+    c.translate(13, tip);
+    const glow = c.createRadialGradient(0, 0, 0, 0, 0, 14);
+    glow.addColorStop(0, "#d8feff");
+    glow.addColorStop(0.35, "#51ceff94");
+    glow.addColorStop(1, "#149cff00");
+    R(-14, -14, 28, 28, glow);
+    R(-3, 0, 7, 1, F);
+    R(0, -3, 1, 7, F);
+    for (let i = 0; i < 12; i++) {
+      const u = (t * 2.4 + i * 0.317) % 1;
+      R(
+        Math.round((i % 2 ? 1 : -1) * u * (5 + i % 6)),
+        Math.round(-u * (11 + i % 5) + u * u * 23),
+        1.2,
+        1.7,
+        u < 0.35 ? "#eaffff" : u < 0.7 ? "#ffdf67" : "#ff9034"
+      );
+    }
+    c.restore();
+  }
+  function floorTitle(r) {
+    return (r.east ? "East " : "") + liftFloor(r.target);
+  }
+  function floorMenu() {
+    const r = s.floorJob;
+    if (r)
+      return row(
+        "Construction \xB7 " + floorTitle(r) + "<br>" + status(r, -2) + buy("watchFloor", "View site")
+      );
+    const option = (a, name, price) => btn(
+      a,
+      icon("Floor", 24) + " " + name + " \xB7 " + (free() ? "Free" : icon("coin", 18) + fmt(price)),
+      "buy"
+    );
+    return row(
+      "<em>7 spaces \xB7 Stairs included \xB7 10s</em>" + option("expand", "Add floor " + (s.floors + 1), floorPrice()) + option("dig", "Build basement B" + (sim.deep + 1), 1600) + (sim.east ? option("eastFloor", "Add East floor " + (sim.east + 1), 2e3) : "")
+    );
+  }
+  function startFloor(kind) {
+    if (s.floorJob) return watchFloor();
+    let east = kind === "eastFloor", down = kind === "dig";
+    if (east && !sim.east) return;
+    let price = down ? 1600 : east ? 2e3 : floorPrice();
+    if (!reserve(price)) return;
+    let now2 = gameTime();
+    s.serial = (s.serial || 0) + 1;
+    s.floorJob = {
+      t: 18,
+      floor: true,
+      east,
+      target: down ? -sim.deep - 1 : east ? sim.east : s.floors,
+      price,
+      ordered: now2,
+      ticket: s.serial,
+      l: 1
+    };
+    assign(now2);
+    watchFloor();
+  }
+  function watchFloor() {
+    let r = s.floorJob;
+    if (!r) return;
+    follow = cinema = null;
+    zoom = clamp(
+      Math.min(
+        world() / towerWidth,
+        world() * main.clientHeight / (main.clientWidth * 245)
+      ),
+      1,
+      10
+    );
+    resize();
+    pan = r.east ? wingX : 0;
+    aim = cam = clamp(45 * r.target + 22 - 0.12 * H, bottom(), maxCam());
+    show("");
+  }
+  function finishFloor(r) {
+    expandWorld(r.east ? wingX : 0, r.target);
+    if (r.target < 0) sim.deep++;
+    else if (r.east) sim.east++;
+    else s.floors++;
+  }
+  function roofPlot(east) {
+    const floors = east ? sim.east : s.floors;
+    if (!floors) return;
+    const job = s.floorJob?.east === east ? s.floorJob : null;
+    const y = ground - floors * 45;
+    c.save();
+    c.translate(east ? wingX : 0, y);
+    R(8, -46, 453, 41, "#798697db");
+    R(8, -47, 453, 3, "#ced4da");
+    for (let j = 0; j <= 7; j++) R(base - 1 + j * pitch, -44, 2, 38, "#526174");
+    for (let x = 11; x < 450; x += 14) R(x, -45, 9, 1, "#f1f5f9");
+    if (!job || job.target < 0) {
+      R(164, -43, 142, 14, "#374661");
+      label(
+        "BUILD " + (east ? "EAST " : "") + "F" + (floors + 1) + "   \xB7   7 SLOTS",
+        235,
+        -33,
+        9,
+        F
+      );
+    }
+    c.restore();
+    if (job) crane(job);
+  }
+  function crane(r) {
+    const y = ground - r.target * 45;
+    c.save();
+    c.translate(r.east ? wingX : 0, y);
+    R(8, -45, 453, 41, r.target < 0 ? "#5b5051" : "#697888");
+    R(8, -5, 453, 4, "#b6bfce");
+    if (!r.end) {
+      R(170, -32, 120, 17, D);
+      label(floorTitle(r) + " \xB7 WAIT " + number(r), 230, -20, 10, F);
+      c.restore();
+      return;
+    }
+    const left = Math.max(0, (r.end - gameTime()) / 1e3), p = 1 - left / 10, gold = "#ffbb28", edge = "#9d5128";
+    for (let j = 0; j < 10; j++) {
+      let h2 = Math.round(39 * clamp(p * 4 - j * 0.3, 0, 1));
+      R(12 + j * 49, -5 - h2, 5, h2, "#384860");
+      R(12 + j * 49, -5 - h2, 2, h2, "#b0bacc");
+    }
+    R(8, -45, 453 * clamp((p - 0.5) * 2, 0, 1), 5, "#cdd5df");
+    for (let x2 of [42, 55]) R(x2, -112, 4, 108, gold);
+    for (let n = 0; n < 7; n++)
+      for (let j = 0; j < 14; j++)
+        R(43 + (n % 2 ? 13 - j : j), -101 + 14 * n + j, 3, 2, gold);
+    R(21, -108, 307, 10, edge);
+    R(21, -108, 307, 2, gold);
+    R(21, -100, 307, 2, gold);
+    for (let n = 22; n < 318; n += 12)
+      for (let j = 0; j < 6; j++) {
+        R(n + j, -106 + j, 2, 2, gold);
+        R(n + j + 6, -101 - j, 2, 2, gold);
+      }
+    R(20, -98, 18, 16, D);
+    R(58, -98, 20, 17, gold);
+    R(60, -96, 15, 10, "#287099");
+    R(61, -95, 6, 7, "#91dfff");
+    let cycle = p * 3 % 1, x = 100 + 186 * (0.5 - 0.5 * Math.cos(2 * Math.PI * cycle)), h = 22 + 40 * Math.pow(Math.cos(2 * Math.PI * cycle), 2);
+    R(x - 5, -99, 11, 5, D);
+    for (let dx of [-3, 3]) R(x + dx, -94, 1, h, D);
+    R(x - 5, -94 + h, 11, 5, gold);
+    R(x - 25, -89 + h, 51, 6, "#384661");
+    R(x - 25, -89 + h, 51, 2, "#c8d4e6");
+    R(302, -36, 130, 16, D);
+    label(
+      floorTitle(r) + " \xB7 " + (r.target < 0 ? "DIGGING" : "BUILDING") + " " + Math.ceil(left) + "s",
+      367,
+      -25,
+      10,
+      F
+    );
+    R(303, -19, 128 * p, 3, "#69ffc7");
+    worker(202, -5, false, r.worker);
+    if (active()[0] === r) worker(245, -5, true, 0);
+    c.restore();
+  }
+  var grab = null;
+  function cancelPlan() {
+    preview = grab = null;
+    pick = slot = -1;
+    $("#plan").hidden = true;
+    main.classList.remove("planning");
+  }
+  function startPlan(k) {
+    let w = roomWidth(k), idx = slot >= 0 ? fitSlots(slot, w) : -1;
+    if (idx < 0) idx = s.rooms.findIndex((r, i) => !r && fitSlots(i, w) === i);
+    if (idx < 0) return notify("Needs " + w + " adjacent slots");
+    follow = cinema = null;
+    pick = k;
+    slot = -1;
+    preview = { i: idx, k };
+    visitSite(Math.floor(idx / 7));
+    showPlan();
+  }
+  function showPlan() {
+    let { i, k } = preview, w = roomWidth(k), ready = fitSlots(i, w) === i;
+    main.classList.add("planning");
+    $("#plan").hidden = false;
+    set(
+      "#plan",
+      "<div><b>" + data[k][0] + " \xB7 " + w + (w === 1 ? " box" : " boxes") + "</b><br>" + levelLabel(i) + " \xB7 " + (bay(i) + 1) + (w > 1 ? "\u2013" + (bay(i) + w) : "") + " \xB7 " + (ready ? "Drag or tap to move" : "Space occupied") + "</div>" + btn("cancelPlan", "Cancel") + btn(
+        "confirm",
+        (supply()[2] ? "Build" : "Queue") + (free() ? "" : " \xB7 " + fmt(data[k][2])),
+        "green",
+        !ready
+      )
+    );
+  }
+  function placeAt(id, offset = 0) {
+    if (!preview || id < 0) return;
+    let w = roomWidth(preview.k);
+    preview.i = id - bay(id) + clamp(bay(id) - offset, 0, 7 - w);
+    showPlan();
+  }
+  function previewRoom() {
+    if (!preview) return;
+    const { i, k } = preview, w = roomWidth(k), left = origin(i), top = ground - 45 * (fl(i) + 1), color = fitSlots(i, w) === i ? "#45ffbb" : "#ff556c";
+    c.save();
+    c.globalAlpha = 0.8;
+    room(i, left, top + 2, { t: k, l: 1, span: w, preview: true });
+    c.globalAlpha = 1;
+    for (let j = 0; j < w; j++) {
+      const x = left + j * pitch;
+      for (let dx of [0, pitch - 2]) R(x + dx, top, 2, 45, color);
+      for (let dy of [0, 43]) R(x, top + dy, pitch, 2, color);
+      R(x + pitch / 2 - 7, top - 14, 14, 14, D);
+      label(String(j + 1), x + pitch / 2, top - 4, 10, color);
+    }
+    c.restore();
+  }
   var $ = (q) => document.querySelector(q);
   var canvas = $("canvas");
   var panel = $("#panel");
@@ -2598,8 +3016,8 @@ button.blue,
       }
     return free() ? [999, 999, Math.max(1, b)] : [p, w, b];
   }
-  var projects = () => s.rooms.concat(s.liftJob || []);
-  var project = (i) => i === -1 ? s.liftJob : s.rooms[i];
+  var projects = () => s.rooms.concat(s.liftJob || [], s.floorJob || []);
+  var project = (i) => i === -2 ? s.floorJob : i === -1 ? s.liftJob : s.rooms[i];
   var active = () => projects().filter((r) => r?.end).sort((a, b) => a.end - b.end);
   var waiting = () => projects().filter((r) => r?.ticket).sort((a, b) => a.ticket - b.ticket);
   var number = (r) => waiting().indexOf(r) + 1;
@@ -2620,8 +3038,11 @@ button.blue,
     let done = [];
     while (active()[0]?.end <= now2) {
       let r = active()[0], at = r.end;
-      if (r.t === 18) {
-        s.lift = true;
+      if (r.floor) {
+        finishFloor(r);
+        delete s.floorJob;
+      } else if (r.t === 18) {
+        connectLift(r);
         for (let p of sim.visitors) {
           p.tired = false;
         }
@@ -2635,7 +3056,9 @@ button.blue,
       delete r.end;
       delete r.worker;
       xp(10);
-      done.push(data[r.t][0]);
+      done.push(
+        r.floor ? floorTitle(r) : r.t === 18 ? liftTitle(r) : data[r.t][0]
+      );
       assign(at);
     }
     assign(now2);
@@ -3166,12 +3589,7 @@ button.blue,
       m.weather = Math.floor(Math.random() * 3);
       message("Day " + m.day + " \xB7 Bills paid. See Finance.");
     }
-    if (s.lift) {
-      carStep(m.car ?? (m.car = { z: 0, goal: 0, stop: 1 }), dt, -m.deep, s.floors - 1);
-      if (m.second) carStep(m.second, dt, -m.deep, s.floors - 1);
-      if (m.east)
-        carStep(m.eastCar ?? (m.eastCar = { z: 0, goal: 0, stop: 1 }), dt, 0, m.east - 1);
-    }
+    liftStep(dt);
     for (let p of m.visitors) journey(p, dt);
     m.visitors = m.visitors.filter((p) => !p.done);
   }
@@ -3378,11 +3796,18 @@ button.blue,
       p.waiting = false;
       return true;
     }
-    p.route ?? (p.route = s.lift && !sim.liftFault && !p.stairsOnly && p.id % 5 !== 4 && Number.isInteger(p.z) ? "lift" : "stairs");
+    const canRide = !sim.liftFault && !p.stairsOnly && p.id % 5 !== 4;
     if (p.riding) p.route = "lift";
-    if (p.route === "lift" && !p.riding && sim.liftFault) p.route = "stairs";
-    if (!p.riding && !p.waiting)
-      p.bank = p.wing ? 2 : sim.second && p.x > 288 ? 1 : 0;
+    else if (Number.isInteger(p.z) && !p.waiting && p.route !== "stairs") {
+      let n = canRide ? selectBank(p, f) : -1;
+      if (n >= 0) p.bank = n;
+      p.route = n >= 0 && p.z >= sim.lifts[n].lo && p.z <= sim.lifts[n].hi ? "lift" : "stairs";
+    }
+    let range2 = sim.lifts[p.bank];
+    if (p.route === "lift" && !p.riding && (!range2 || !canRide || clamp(f, range2.lo, range2.hi) === p.z)) {
+      p.waiting = false;
+      p.route = "stairs";
+    }
     if (p.route === "lift") {
       let car = carFor(p) ?? (p.bank === 2 ? sim.eastCar = { z: 0, goal: 0, stop: 1 } : sim.car = { z: 0, goal: 0, stop: 1 }), stopX = liftX(p);
       let q = [...sim.visitors, ...sim.staff].filter((v) => v.waiting && v.z === p.z && v.bank === p.bank).sort((a, b) => a.waitAt - b.waitAt);
@@ -3410,24 +3835,32 @@ button.blue,
       }
       p.x = stopX;
       p.z = car.z;
-      if (Math.abs(p.z - f) < 1e-3 && car.stop > 0) {
+      let stop = clamp(f, range2.lo, range2.hi);
+      if (Math.abs(p.z - stop) < 1e-3 && car.stop > 0) {
         p.riding = false;
         p.route = null;
-        p.z = f;
+        p.z = stop;
       }
       return false;
     }
     if (Number.isInteger(p.z) && !walk(p, (p.wing || 0) + stairX(p.z), dt))
       return false;
-    const startX = stairX(p.z);
+    const startZ = p.z, startX = stairX(p.z);
     let d = f - p.z;
-    p.z += Math.sign(d) * Math.min(Math.abs(d), dt * 0.46);
+    const landing = d > 0 ? Math.floor(p.z) + 1 : Math.ceil(p.z) - 1;
+    p.z += Math.sign(d) * Math.min(Math.abs(landing - p.z), dt * 0.46);
+    if (Math.abs(p.z - landing) < 1e-4) {
+      p.z = landing;
+      p.route = null;
+    }
     p.x = (p.wing || 0) + stairX(p.z);
     p.dir = Math.sign(stairX(p.z) - startX) || p.dir;
     p.moving = true;
     if (d > 0) {
       p.energy = clamp(p.energy - dt * 11);
-      if (!s.lift && p.energy < 80 && !p.tired) {
+      if (!sim.lifts.some(
+        (r, n) => r && !!p.wing === (n === 2) && startZ >= r.lo && startZ < r.hi
+      ) && p.energy < 80 && !p.tired) {
         p.tired = true;
         p.happy = clamp(p.happy - 6);
         s.complaints = (s.complaints || 0) + 1;
@@ -3488,7 +3921,7 @@ button.blue,
         let r = a.role === 8 ? active()[0] : active().find(
           (v) => v.worker === sim.staff.filter((b) => b.role === 9).indexOf(a) + 1
         );
-        a.job = r ? a.role === 8 ? "Supervising" : "Construction" : "On standby";
+        a.job = r ? a.role === 8 ? "Supervising" : r.t === 18 && !r.floor ? "Welding" : "Construction" : "On standby";
         a.dest = s.rooms.indexOf(r);
         a.hunger ?? (a.hunger = 0);
         a.happy ?? (a.happy = 92);
@@ -3750,6 +4183,7 @@ button.blue,
     if (!gameMode() && !sim.layout && !sim.clock) sim.style.name = "RURAL CLINIC";
     sim.layout ?? (sim.layout = Array.from({ length: s.floors }, (_, z) => ({ z, x: 0 })));
     sim.deep ?? (sim.deep = 0);
+    initLifts();
     sim.tickets ?? (sim.tickets = []);
     sim.parts ?? (sim.parts = 2);
     sim.sequence ?? (sim.sequence = 0);
@@ -4060,7 +4494,7 @@ button.blue,
     }
     if (m === "Campus" || m === "Floor") {
       h += row(
-        "<em>Campus expansion</em> \xB7 7 bays per floor" + (!sim.land ? buy("land", "Buy adjacent land \xB7 2,000") : !sim.east ? buy("east", "East Tower + F2 skybridge \xB7 6,000") : buy("eastFloor", "Add East floor \xB7 2,000")) + buy("dig", "Excavate basement B" + (sim.deep + 1) + " \xB7 1,600") + (s.lift && !sim.second ? buy("second", "Install second lift \xB7 3,000") : "") + '<div class="grid">' + sim.layout.map(
+        "<em>Campus expansion</em> \xB7 7 bays per floor" + (!sim.land ? buy("land", "Buy adjacent land \xB7 2,000") : !sim.east ? buy("east", "East Tower + F2 skybridge \xB7 6,000") : "") + '<div class="grid">' + sim.layout.map(
           (r, i) => btn(
             "visit " + i,
             levelLabel(i * 7) + " \xB7 " + s.rooms.slice(i * 7, i * 7 + 7).filter(Boolean).length + "/7"
@@ -4103,16 +4537,6 @@ button.blue,
             r.items?.includes(i)
           )
         ).join("") + "</div>"
-      );
-    }
-    if (m === "Preview" && preview) {
-      let d = data[preview.k];
-      h += row(
-        footprint(preview.i, preview.k) + '<div class="art">' + icon(preview.k, 72) + "</div><h2>" + d[0] + "</h2>" + levelLabel(preview.i) + " \xB7 Bay " + (bay(preview.i) + 1) + (roomWidth(preview.k) > 1 ? "\u2013" + (bay(preview.i) + roomWidth(preview.k)) : "") + " of 7<br>" + d[7] + " seconds \xB7 " + (d[4] < 0 ? "Supplies 16 power" : d[5] < 0 ? "Supplies 16 water" : "Power " + d[4] + " \xB7 Water " + d[5]) + "<br>" + (waiting().length || !supply()[2] ? "Will wait in construction queue" : "Builder available") + buy(
-          "confirm",
-          free() ? "Build now" : "Build for " + fmt(d[2]),
-          "green"
-        ) + buy("reselect", "Choose another bay")
       );
     }
     return h;
@@ -4237,19 +4661,6 @@ button.blue,
       case "land":
         if (reserve(2e3)) sim.land = true;
         break;
-      case "dig":
-        if (reserve(1600)) {
-          expandWorld(0, -++sim.deep);
-          visitSite(sim.layout.length - 1);
-          return true;
-        }
-        break;
-      case "second":
-        if (s.lift && reserve(3e3)) {
-          sim.second = { z: 0, goal: 0, stop: 1 };
-          resize();
-        }
-        break;
       case "east":
         if (s.floors < 2) {
           notify("Add floor 2 for the skybridge first");
@@ -4264,33 +4675,8 @@ button.blue,
           return true;
         }
         break;
-      case "eastFloor":
-        if (reserve(2e3)) {
-          expandWorld(wingX, sim.east++);
-          visitSite(sim.layout.length - 1);
-          return true;
-        }
-        break;
       case "visit":
         visitSite(i);
-        return true;
-      case "reselect":
-        pick = preview.k;
-        slot = -1;
-        show("");
-        return true;
-      case "confirm":
-        if (preview) {
-          let { k, i: i2 } = preview;
-          preview = null;
-          slot = i2;
-          approved = true;
-          try {
-            act("buy", k);
-          } finally {
-            approved = false;
-          }
-        }
         return true;
       default:
         return false;
@@ -4329,7 +4715,11 @@ button.blue,
     if (!r.worker) r.worker = i + 1;
   });
   function status(r, i) {
-    return r.ticket ? "Waiting #" + number(r) + " \xB7 " + data[r.t][7] + "s build" + btn("cancel " + i, "Cancel \xB7 Refund \u{1FA99} " + fmt(data[r.t][2]), "buy red") : "\u{1F477} " + crewName(r.worker) + ' \xB7 <span id="sec' + i + '">' + Math.max(0, Math.ceil((r.end - gameTime()) / 1e3)) + "s remaining</span>" + btn("rush " + i, "Finish now \xB7 \u{1F48E} 1", "buy");
+    return r.ticket ? "Waiting #" + number(r) + " \xB7 " + data[r.t][7] + "s build" + btn(
+      "cancel " + i,
+      "Cancel \xB7 Refund \u{1FA99} " + fmt(r.price ?? data[r.t][2]),
+      "buy red"
+    ) : "\u{1F477} " + crewName(r.worker) + ' \xB7 <span id="sec' + i + '">' + Math.max(0, Math.ceil((r.end - gameTime()) / 1e3)) + "s remaining</span>" + btn("rush " + i, "Finish now \xB7 \u{1F48E} 1", "buy");
   }
   function earn(i, l) {
     let r = s.rooms[i];
@@ -4435,8 +4825,8 @@ button.blue,
       let jobs = [...active(), ...waiting()];
       h += '<div class="row">\u{1F477}\u{1F3FB}\u200D\u2642\uFE0F Foreman Luis \xB7 ' + supply()[2] + " builders free<br><em>" + active().length + " building \xB7 " + waiting().length + " waiting</em><br>The first project in line starts when a builder is free. Add a Crew Office under Supply for more builders.</div>";
       for (let r of jobs) {
-        let i = s.rooms.indexOf(r);
-        h += '<div class="row">' + data[r.t][0] + (i === -1 ? " \xB7 All floors" : " \xB7 " + levelLabel(i) + " \xB7 Bay " + (bay(i) + 1)) + "<br>" + status(r, i) + "</div>";
+        let i = r.floor ? -2 : s.rooms.indexOf(r);
+        h += '<div class="row">' + (r.floor ? "Floor" : data[r.t][0]) + (i < 0 ? " \xB7 " + (r.floor ? floorTitle(r) : liftTitle(r)) : " \xB7 " + levelLabel(i) + " \xB7 Bay " + (bay(i) + 1)) + "<br>" + status(r, i) + "</div>";
       }
       h += btn("Build", "Choose a project", "buy blue");
     }
@@ -4463,20 +4853,11 @@ button.blue,
       h += row(
         icon("Boost", 46) + "<h2>Double room income</h2>" + fmt(rate()) + " \u2192 <em>" + fmt(2 * rate()) + "/min</em>" + btn("double", "2 minutes \xB7 " + icon("gem", 20) + " 2", "buy")
       );
-    if (m === "Floor")
-      h += btn(
-        "expand",
-        icon("Floor", 28) + " Add floor " + (s.floors + 1) + " \xB7 7 slots " + icon("coin", 22) + fmt(floorPrice()),
-        "buy"
-      ) + '<div class="row">' + (s.lift ? "\u{1F6D7} Elevator \xB7 All floors connected" : s.liftJob ? "Elevator installation<br>" + status(s.liftJob, -1) : "Stairs \xB7 " + (s.complaints || 0) + " tired visitors<br>Install one elevator for all current and future floors. Stops complaints about the stairs." + btn(
-        "lift",
-        "Install elevator \xB7 " + icon("coin", 20) + " 2.50K \xB7 10s",
-        "buy"
-      )) + "</div>";
+    if (m === "Floor") h += floorMenu() + liftPanel();
     if (m === "Floor")
       h += btn("shaftView", "View stairs & elevator", "buy blue") + hub(m);
     if (m === "Settings")
-      h += '<div class="row">Pixel Hospital Tycoon \xB7 3.3<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 10 ? "MAX" : s.xp % 30 + "/30 XP") + "<br>" + (storage ? "Autosave enabled" : "Storage unavailable") + "</div><p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Double-tap a room to zoom. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
+      h += '<div class="row">Pixel Hospital Tycoon \xB7 3.4<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 10 ? "MAX" : s.xp % 30 + "/30 XP") + "<br>" + (storage ? "Autosave enabled" : "Storage unavailable") + "</div><p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Double-tap a room to zoom. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
     if (m === "Reset") h += btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
@@ -4499,6 +4880,25 @@ button.blue,
     panel.scrollTop = keep ? scroll : 0;
   }
   function act(a, i) {
+    if (a === "confirm" && preview) {
+      const { k, i: idx } = preview;
+      if (fitSlots(idx, roomWidth(k)) !== idx)
+        return notify("Choose free spaces");
+      cancelPlan();
+      slot = idx;
+      approved = true;
+      try {
+        return act("buy", k);
+      } finally {
+        approved = false;
+        slot = -1;
+      }
+    }
+    if (preview) cancelPlan();
+    if (a === "cancelPlan") return show("");
+    if (a === "watchLift") return watchLift();
+    if (a === "watchFloor") return watchFloor();
+    if (["expand", "dig", "eastFloor"].includes(a)) return startFloor(a);
     if (a === "shaftView") {
       follow = cinema = null;
       pan = 0;
@@ -4565,20 +4965,8 @@ button.blue,
       notify("+" + fmt(m) + " coins \xB7 +1 gem");
       return show(mode, true);
     }
-    if (a === "lift") {
-      if (s.lift || s.liftJob) return;
-      if (s.cash < 2500) return notify("Need more coins");
-      let now2 = gameTime();
-      finish(now2);
-      book("Projects", 2500);
-      s.serial = (s.serial || 0) + 1;
-      s.liftJob = { t: 18, l: 1, ticket: s.serial, ordered: now2 };
-      assign(now2);
-      notify(
-        s.liftJob.ticket ? "Elevator queued #" + number(s.liftJob) : "Installing elevator"
-      );
-      return show("");
-    }
+    if (a === "lift" || a === "downlift")
+      return startLift(i || 0, a === "downlift");
     if (a === "buy") {
       if (!free() && lv() < data[i][6]) return notify("Level too low");
       if (!free() && rank() < stars(i))
@@ -4600,17 +4988,9 @@ button.blue,
       let width = roomWidth(i);
       if (!s.rooms.some((r, j) => !r && fitSlots(j, width) >= 0))
         return notify("Needs " + width + " adjacent slots");
-      if (slot < 0) {
-        pick = i;
-        return show("");
-      }
-      let start = fitSlots(slot, width);
-      if (start < 0) return notify("Needs " + width + " adjacent slots");
-      slot = start;
-      if (!approved) {
-        preview = { i: slot, k: i };
-        return show("Preview");
-      }
+      if (!approved) return startPlan(i);
+      if (slot < 0 || fitSlots(slot, width) !== slot)
+        return notify("Choose free spaces");
       let now2 = gameTime();
       finish(now2);
       book("Projects", d[2]);
@@ -4639,8 +5019,9 @@ button.blue,
     }
     if (a === "cancel") {
       if (!project(i)?.ticket) return;
-      book("Projects", -data[project(i).t][2]);
-      if (i === -1) delete s.liftJob;
+      book("Projects", -(project(i).price ?? data[project(i).t][2]));
+      if (i === -2) delete s.floorJob;
+      else if (i === -1) delete s.liftJob;
       else clearSlots(i);
       notify("Project canceled \xB7 Full refund");
       return show(mode === "Room" ? "" : mode, true);
@@ -4670,15 +5051,6 @@ button.blue,
       if (s.gems < 2) return notify("Need 2 gems");
       s.gems -= 2;
       s.boost = Math.max(s.boost, gameTime()) + 12e4;
-      return show("");
-    }
-    if (a === "expand") {
-      if (s.cash < floorPrice()) return notify("Need more coins");
-      if (sim.car) sim.car.goal = s.floors;
-      book("Projects", floorPrice());
-      expandWorld(0, s.floors++);
-      visitSite(sim.layout.length - 1);
-      xp(10);
       return show("");
     }
     if (a === "chat") s.chat = s.chat === false;
@@ -4724,6 +5096,8 @@ button.blue,
         if (el) el.textContent = Math.ceil((r.end - now2) / 1e3) + "s remaining";
       }
     });
+    if (s.floorJob?.end && $("#sec-2"))
+      $("#sec-2").textContent = Math.max(0, Math.ceil((s.floorJob.end - now2) / 1e3)) + "s remaining";
     if (s.liftJob?.end && $("#sec-1"))
       $("#sec-1").textContent = Math.max(0, Math.ceil((s.liftJob.end - now2) / 1e3)) + "s remaining";
     changed = finish(now2);
@@ -5095,28 +5469,31 @@ button.blue,
     drawRails(104, y, f, east);
   }
   function drawRails(x, y, f, east) {
+    const n = east ? 2 : x === extraLift ? 1 : 0, range2 = sim.lifts[n], connected = range2 && range2.lo <= f && f <= range2.hi;
     R(x - 19, y, 38, 45, "#253045");
     R(x - 17, y, 34, 45, "#303746");
-    for (let offset of [-13, 12]) {
-      R(x + offset, y, 2, 45, "#505c6c");
-      for (let v of [9, 30]) R(x + offset - 2, y + v, 6, 1, "#687486");
-    }
-    for (let dx of [-4, -2, 1, 3]) R(x + dx, y, 1, 45, "#535b6a");
+    if (connected)
+      for (let offset of [-13, 12]) {
+        R(x + offset, y, 2, 45, "#505c6c");
+        for (let v of [9, 30]) R(x + offset - 2, y + v, 6, 1, "#687486");
+      }
+    if (connected) for (let dx of [-4, -2, 1, 3]) R(x + dx, y, 1, 45, "#535b6a");
     R(x - 6, y + 4, 12, 5, "#222a39");
-    for (let dx of [-4, 2]) {
-      let up = dx < 0, col = up ? "#85dd88" : "#ffbb56";
-      R(x + dx, y + (up ? 6 : 5), 3, 1, col);
-      R(x + dx + 1, y + 5, 1, 2, col);
-    }
-    if (!s.lift) {
-      if (f === (east ? 0 : -sim.deep)) {
-        R(x - 7, y + 21, 14, 5, "#43d857");
-        R(x - 2, y + 16, 5, 15, "#43d857");
+    if (connected)
+      for (let dx of [-4, 2]) {
+        let up = dx < 0, col = up ? "#85dd88" : "#ffbb56";
+        R(x + dx, y + (up ? 6 : 5), 3, 1, col);
+        R(x + dx + 1, y + 5, 1, 2, col);
       }
-      if (f === 0) {
-        R(x - 11, y + 33, 22, 8, "#19253c");
-        label(s.liftJob ? "..." : "LIFT", x, y + 39, 6, "#ffdd87");
-      }
+    if (!connected) {
+      R(x - 12, y + 16, 24, 10, D);
+      label(
+        s.liftJob?.bank === n && s.liftJob.target === f ? "..." : f === 0 ? "LIFT" : "OFF",
+        x,
+        y + 23,
+        7,
+        "#d5b67e"
+      );
     }
     R(x - 19, y + 41, 38, 4, "#777e8b");
     R(x - 19, y + 41, 38, 1, "#b7bdcd");
@@ -5191,7 +5568,7 @@ button.blue,
     R(x - 3, y - 24, 6, 6, "#99df78");
     R(x - 5, y - 18, 3, 2, "#b6ee87");
   }
-  function worker(x, y, lead, id) {
+  function worker(x, y, lead, id, weld = false) {
     c.save();
     c.translate(x, y);
     const style = look(id, lead ? 8 : 9);
@@ -5229,6 +5606,11 @@ button.blue,
       R(6, -7, 1, 3, F);
       R(3, -6, 2, 2, skin);
     } else {
+      if (weld) {
+        torch();
+        c.restore();
+        return;
+      }
       let swing = (Math.sin(9 * t + id) + 1) / 2;
       c.translate(5, -8);
       c.rotate(-0.55 + 1.98 * swing);
@@ -5296,8 +5678,7 @@ button.blue,
       R(3, 36, 57 * fraction, 4, "#71f9a0");
     }
   }
-  function room(i, x, y) {
-    let r = s.rooms[i];
+  function room(i, x, y, r = s.rooms[i]) {
     c.save();
     c.translate(x, y);
     if (r?.span > 1) {
@@ -5439,7 +5820,7 @@ button.blue,
       R(50, 0, 13, 7, "#294661");
       label("L" + r.l, 56, 6, 6);
       roomLife(i, r);
-      if (growth() && open(r)) {
+      if (!r.preview && growth() && open(r)) {
         let v = data[r.t][3] ? fmt(earn(i)) : r.t === 12 || r.t === 13 ? 16 * r.l : r.t === 14 ? r.l : (r.t === 15 ? 15 : 25) * r.l + "%";
         R(1, 0, 27, 8, "#1c314eeb");
         R(
@@ -5620,6 +6001,13 @@ button.blue,
         let r = p.role === 8 ? active()[0] : active().find(
           (r2) => r2.worker === sim.staff.filter((a) => a.role === 9).indexOf(p) + 1
         );
+        if (r?.t === 18) {
+          p.screen = [
+            r.floor ? (r.east ? wingX : 0) + (p.role === 8 ? 245 : 202) : liftX(r) + (p.role === 8 ? 14 : -8),
+            ground - 45 * r.target - (r.floor ? 5 : 7)
+          ];
+          continue;
+        }
         let idx = s.rooms.indexOf(r);
         if (idx >= 0)
           p.screen = [
@@ -6073,7 +6461,8 @@ button.blue,
       R(8, y, towerWidth - 16, 45, sim.style.frame);
       R(9, y + 1, towerWidth - 18, 1, "#94b4c7");
       shaft(z, y, !!x);
-      if (!x && sim.second) drawRails(extraLift, y, z, false);
+      if (!x && (sim.second || s.liftJob?.bank === 1))
+        drawRails(extraLift, y, z, false);
       for (let n = 0; n < 7; n++) {
         let i = j * 7 + n, r = s.rooms[i], u = base + pitch * n;
         if (r?.parent != null) continue;
@@ -6376,7 +6765,7 @@ button.blue,
     );
     R(w - 16, 0, 16, 7, D);
     label("L" + r.l, w - 8, 6, 6);
-    if (growth()) {
+    if (!r.preview && growth()) {
       R(0, 0, 27, 7, D);
       label("+" + fmt(earn(i)), 13, 6, 6, "#fff19c");
     }
@@ -6502,13 +6891,14 @@ button.blue,
     skyline();
     R(0, ground - 5, world(), 8, "#71b87c");
     c.save();
-    if (sim.deep) {
-      R(0, ground, world(), sim.deep * 45, "#635750");
-      for (let n = 0; n < sim.deep; n++)
+    const depth = sim.deep + Number(s.floorJob?.target < 0);
+    if (depth) {
+      R(0, ground, world(), depth * 45, "#635750");
+      for (let n = 0; n < depth; n++)
         for (let j = 0; j < world(); j += 21)
           R(j, ground + n * 45 + 10 + j * 7 % 26, 8, 2, "#524843");
     }
-    c.translate(0, 45 * sim.deep);
+    c.translate(0, 45 * depth);
     R(0, ground, world(), 14, "#c6d5de");
     R(0, ground + 13, world(), 32, "#526581");
     R(0, ground + 15, world(), 1, "#98afc4");
@@ -6529,61 +6919,43 @@ button.blue,
     atmosphere();
     drawCampus();
     transit();
-    if (s.liftJob) {
-      let job = s.liftJob;
-      R(8, roof - 36, 39, 14, D);
-      label(
-        job.ticket ? "WAIT " + number(job) : "LIFT " + Math.max(0, Math.ceil((job.end - gameTime()) / 1e3)) + "s",
-        27,
-        roof - 26,
-        7,
-        "#ffe389"
-      );
-      if (job.end) {
-        worker(104, roof - 6, false, job.worker);
-        if (active()[0] === job) worker(199, roof - 6, true, 0);
+    liftWork();
+    roofPlot(false);
+    roofPlot(true);
+    if (!s.floorJob || s.floorJob.east || s.floorJob.target < 0) {
+      R(6, roof - 5, towerWidth - 12, 6, sim.style.frame);
+      R(7, roof - 6, towerWidth - 14, 2, F);
+      R(18, roof - 16, 26, 10, "#7692a8");
+      R(17, roof - 17, 28, 2, F);
+      for (let n = 0; n < 5; n++) R(20 + 5 * n, roof - 13, 2, 6, "#46617c");
+      if (!active().length) worker(392, roof - 6, true, 0);
+      R(443, roof - 25, 2, 19, D);
+      R(439, roof - 18, 10, 1, D);
+      R(442, roof - 26, 4, 3, Math.sin(t * 4) > 0 ? red : F);
+      for (let sx of [85, 153, 292, 339]) {
+        R(sx, roof - 17, 31, 11, "#2a5579");
+        R(sx + 1, roof - 16, 29, 8, "#478ec4");
+        for (let n = 1; n < 5; n++) R(sx + 6 * n, roof - 16, 1, 8, "#aedaff");
+        R(sx, roof - 13, 31, 1, "#aedaff");
       }
-    }
-    R(6, roof - 5, towerWidth - 12, 6, sim.style.frame);
-    R(7, roof - 6, towerWidth - 14, 2, F);
-    R(18, roof - 16, 26, 10, "#7692a8");
-    R(17, roof - 17, 28, 2, F);
-    for (let n = 0; n < 5; n++) R(20 + 5 * n, roof - 13, 2, 6, "#46617c");
-    if (!active().length) worker(392, roof - 6, true, 0);
-    R(443, roof - 25, 2, 19, D);
-    R(439, roof - 18, 10, 1, D);
-    R(442, roof - 26, 4, 3, Math.sin(t * 4) > 0 ? red : F);
-    for (let sx of [85, 153, 292, 339]) {
-      R(sx, roof - 17, 31, 11, "#2a5579");
-      R(sx + 1, roof - 16, 29, 8, "#478ec4");
-      for (let n = 1; n < 5; n++) R(sx + 6 * n, roof - 16, 1, 8, "#aedaff");
-      R(sx, roof - 13, 31, 1, "#aedaff");
+      c.save();
+      c.translate(zoom > 1.6 && pan < 90 ? sim.pad ? 0 : -45 : 130, 0);
+      R(52, roof - 26, 136, 21, D);
+      R(54, roof - 24, 132, 17, F);
+      R(57, roof - 22, 14, 13, G);
+      cross(59, roof - 20, F);
+      label(
+        sim.style.name,
+        128,
+        roof - 11,
+        Math.min(13, 170 / sim.style.name.length),
+        sim.style.frame
+      );
+      c.restore();
     }
     c.save();
-    c.translate(zoom > 1.6 && pan < 90 ? sim.pad ? 0 : -45 : 130, 0);
-    R(52, roof - 26, 136, 21, D);
-    R(54, roof - 24, 132, 17, F);
-    R(57, roof - 22, 14, 13, G);
-    cross(59, roof - 20, F);
-    label(
-      sim.style.name,
-      128,
-      roof - 11,
-      Math.min(13, 170 / sim.style.name.length),
-      sim.style.frame
-    );
-    c.restore();
-    if (sim.deep) {
-      c.save();
-      if (sim.deep) {
-        R(0, ground, world(), sim.deep * 45, "#635750");
-        for (let n = 0; n < sim.deep; n++)
-          for (let j = 0; j < world(); j += 21)
-            R(j, ground + n * 45 + 10 + j * 7 % 26, 8, 2, "#524843");
-      }
-      c.translate(0, 45 * sim.deep);
-    }
-    if (!sim.deep) entrance();
+    c.translate(0, 45 * depth);
+    if (!depth) entrance();
     cityMotion();
     for (let j = 0; j < 7; j++)
       actor(
@@ -6609,7 +6981,7 @@ button.blue,
       R(x + j, y + 13, 7, 6, D);
       R(x + j + 2, y + 14, 3, 3, "#aec6d7");
     }
-    if (sim.deep) c.restore();
+    c.restore();
   }
   var prev = performance.now();
   function draw(now2) {
@@ -6626,6 +6998,7 @@ button.blue,
     camera(wall);
     scene();
     overlays();
+    previewRoom();
     if (mode === "Person") portrait();
     if (ghost) {
       let gx = ghost.x / scale + pan, gy = ghost.y / scale;
@@ -6669,7 +7042,14 @@ button.blue,
     if (mode || hiddenUI) return;
     clearTimeout(holdTimer);
     ghost = null;
-    if (!points.size) dragRoom(e);
+    if (preview) {
+      let j = address(e);
+      if (j >= preview.i && j < preview.i + roomWidth(preview.k)) {
+        grab = { offset: j - preview.i, id: e.pointerId };
+        canvas.setPointerCapture(e.pointerId);
+        return;
+      }
+    } else if (!points.size) dragRoom(e);
     points.set(e.pointerId, [e.clientX, e.clientY]);
     if (points.size === 2) {
       pinch = distance();
@@ -6686,6 +7066,7 @@ button.blue,
     return Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1]));
   }
   canvas.onpointermove = (e) => {
+    if (grab?.id === e.pointerId) return placeAt(address(e), grab.offset);
     if (!points.has(e.pointerId)) return;
     points.set(e.pointerId, [e.clientX, e.clientY]);
     if (points.size >= 2) {
@@ -6726,12 +7107,18 @@ button.blue,
     }
   };
   canvas.onpointercancel = (e) => {
+    grab = null;
     clearTimeout(holdTimer);
     ghost = null;
     points.delete(e.pointerId);
     drag = null;
   };
   canvas.onpointerup = (e) => {
+    if (grab?.id === e.pointerId) {
+      placeAt(address(e), grab.offset);
+      grab = null;
+      return;
+    }
     points.delete(e.pointerId);
     clearTimeout(holdTimer);
     let d = drag;
@@ -6749,6 +7136,9 @@ button.blue,
     if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 7) return;
     let x = pan + (e.clientX - main.getBoundingClientRect().left) / scale, y = e.clientY / scale, f = Math.floor((ground - y) / 45), n = Math.floor((x - base) / pitch);
     if (mode || hiddenUI) return;
+    if (preview) return placeAt(hitBay(x, f));
+    if (x >= 8 && x < towerWidth - 8 && f === s.floors || sim.east && x >= wingX + 8 && x < wingX + towerWidth - 8 && f === sim.east)
+      return show("Floor");
     if (move < 0 && pick < 0 && tapPerson(x, y)) return;
     if (x >= 8 && x < base || sim.second && x >= extraLift - 19 && x < extraLift + 19 || sim.east && x > wingX && x < wingX + base) {
       slot = pick = -1;
