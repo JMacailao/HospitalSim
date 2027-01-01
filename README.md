@@ -1,14 +1,14 @@
-# Pixel Hospital Tycoon 3.5
+# Pixel Hospital Tycoon 3.8
 
 Open index.html in a browser. The game is self-contained and stores each mode in local browser storage. Use the same browser and address to resume a save.
 
 - Patients rotate through available treatment rooms. When diagnostics are staffed, every other consultation leads to a Laboratory, X-Ray or MRI visit before pharmacy and payment.
-- Tap the gray rooftop or open Floor to add a story. Choose Build basement for B1, B2 and deeper levels. A builder and crane work for ten game seconds before the seven slots and stairs open.
+- Tap the gray rooftop or open Floor to add a story. Tap the green plot below the railway to build B1, B2 and deeper levels. Stairs and elevators pass behind the road and tracks. A builder and crane work for ten game seconds before the seven slots and stairs open.
 - Install the main elevator for F1–F2. Extend it up or down one stop at a time. Riders use stairs beyond its current reach until welding finishes. Existing saves retain their previous elevator coverage.
 - Drag a room preview or tap a new location. Check the numbered boxes and tap Build to pay. Red means the room overlaps an occupied slot.
 - Tap an empty blue-gray slot to build. Green boxes preview the footprint. Each floor has seven compact slots. A patient ward occupies three adjacent slots with a shared entrance and three beds. Two-slot departments earn 1.5× and three-slot departments earn 2× their base income. Smaller matching rooms can also be merged.
 - Under Supply, build a Generator, Water Station or Crew Office. When builders are busy, new projects wait in order. Tap the stairs to add a lift. Choose Floor → View stairs & elevator for a close-up.
 - Growth mode automatically staffs new rooms, services equipment, restocks medicine, collects insurance and resolves IT issues. Turn off auto management in Settings for manual control.
 - Each IT Department seats two specialists. Add a Shared Office under Service for two additional desks. Assign specialists to tickets under IT.
-- Tap a character to inspect or follow them. Drag to pan, pinch to zoom, or use Fit 7.
+- Tap a character to inspect or follow them. Drag to pan, pinch to zoom, or use Fit all.
 - Manage the campus, handle emergencies and check your finances. Growth, Sandbox, Challenge and Survival have separate saves.
