@@ -3598,6 +3598,22 @@ nav button {
   } catch {
   }
   var tagalog = {
+    "Closed": "Sarado",
+    "Equipment worn out": "Sira na ang kagamitan",
+    "# room is closed": "# silid ang sarado",
+    "# rooms are closed": "# silid ang sarado",
+    "Worn-out equipment. They earn nothing.": "Sira na ang kagamitan. Wala silang kita.",
+    "Fix all": "Ayusin lahat",
+    "Auto": "Auto",
+    "All rooms are open again!": "Bukas na ulit ang lahat ng silid!",
+    "Auto management is on. Staff will service the rooms.": "Naka-on ang auto management. Ang staff na ang mag-aayos.",
+    "This room is closed": "Sarado ang silid na ito",
+    "The equipment is worn out, so it earns nothing until you replace it.": "Sira na ang kagamitan kaya walang kita hanggang mapalitan mo ito.",
+    "Fix all rooms": "Ayusin ang lahat ng silid",
+    "Turn on auto management": "I-on ang auto management",
+    "Staff service every room for free": "Libreng inaayos ng staff ang bawat silid",
+    "TAP TO FIX": "PINDUTIN PARA AYUSIN",
+    "WORN #s": "SIRA NA #s",
     "First responder": "Unang tumugon",
     "Answer # ambulance calls": "Sagutin ang # tawag sa ambulansya",
     "Steady hands": "Matatag na kamay",
@@ -6541,7 +6557,7 @@ nav button {
     if (m === "Floor")
       h += btn("shaftView", "View stairs & elevator", "buy blue") + hub(m);
     if (m === "Settings")
-      h += '<div class="row">Pixel Hospital Tycoon \xB7 6.0<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : s.xp % 30 + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
+      h += '<div class="row">Pixel Hospital Tycoon \xB7 6.0.1<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : s.xp % 30 + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
     if (m === "Reset") h += btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
@@ -6556,6 +6572,7 @@ nav button {
       h += buy("Style", "Customize hospital");
     else if (!(growth() && m === "Floor")) h += management(m) + additional(m);
     if (m === "Room" && s.rooms[focus]) {
+      if (worn(s.rooms[focus])) h += row("<b>This room is closed</b><br>The equipment is worn out, so it earns nothing until you replace it.") + btn("service", "Replace equipment \xB7 80", "buy") + (wornCount() > 1 ? btn("fixAll", "Fix all rooms \xB7 " + fixPrice(), "buy blue") : "") + (gameMode() === 0 ? btn("autoFix", "Turn on auto management<small>Staff service every room for free</small>", "buy choice blue") : "");
       if (open(s.rooms[focus]) && s.rooms[focus].t === 8) h += btn("surgery", surgWait() ? "Next surgery \xB7 " + surgWait() + "s left" : "Play surgery", "buy", !!surgWait());
       if (open(s.rooms[focus]) && s.rooms[focus].t === 5) h += btn("Ambulances", "Ambulances", "buy blue");
       if (open(s.rooms[focus])) h += btn("Decorate", "Decorate this room", "buy blue") + postButton(focus) + (data[s.rooms[focus].t][1] === 1 && s.rooms[focus].t ? btn("Team", "Train doctors and nurses", "buy blue") : "");
@@ -7102,8 +7119,14 @@ nav button {
     ["city", () => lv() >= 12, "Floor", "A new city is waiting", "Open a branch in Cebu.", "Cities"]
   ];
   var hintNow = () => sim.clock < 20 ? null : hints.find(([k, due]) => !s.hints?.includes(k) && due());
+  // Worn-out equipment closes a room until it is replaced
+  var worn = (r) => open(r) && r.age >= 600 && !free();
+  var wornCount = () => s.rooms.filter(worn).length;
+  var fixPrice = () => Math.min(180, 80 * wornCount());
   function sideCard() {
     const card = (pic, title, text, buttons) => '<div class="tour">' + icon(pic, 34) + "<span><b>" + title + "</b>" + text + "</span>" + buttons + "</div>";
+    const bad = wornCount();
+    if (bad) return card("Upgrade", bad === 1 ? "1 room is closed" : bad + " rooms are closed", "Worn-out equipment. They earn nothing.", btn("fixAll", "Fix all<br>" + icon("coin", 15) + fixPrice()) + (gameMode() === 0 ? btn("autoFix", "Auto") : ""));
     const q = sim.call, story = storyDue(), hint = !q && !story && hintNow();
     if (q) return card(5, "Ambulance call", callPlaces[q.k] + " \xB7 " + Math.max(0, Math.ceil(q.end - sim.clock)) + "s left", btn("sendCar", freeCars() ? "Send" : "Busy", "", !freeCars()));
     if (story) return card(2, stories[s.story.k].name, "is here to see you, Boss!", btn("Story", "Open"));
@@ -7512,7 +7535,7 @@ nav button {
   function collectBranch(since) {
     if (!s.manager || gameMode()) return 0;
     const minutes = clamp((Date.now() - since) / 6e4, 0, 480), coins = Math.floor(rate() * 0.3 * minutes);
-    if (coins < 1) return 0;
+    if (coins < 1 || minutes < 1) return 0;
     book("Revenue", coins);
     s.earned += coins;
     return coins;
@@ -7614,6 +7637,20 @@ nav button {
       storyResult = "";
       incoming = null;
       show(a);
+    } else if (a === "fixAll") {
+      if (!wornCount() || !pay2(fixPrice())) return true;
+      sim.wear = 0;
+      for (const r of s.rooms) if (r) r.age = 0;
+      notify("All rooms are open again!");
+      if (mode) show(mode, true);
+      else hud();
+    } else if (a === "autoFix") {
+      if (gameMode()) return true;
+      s.manual = false;
+      autoRun();
+      notify("Auto management is on. Staff will service the rooms.");
+      if (mode) show(mode, true);
+      else hud();
     } else if (a === "sendCar") sendCar();
     else if (a === "car") {
       if (fleet().n < 4 && pay2(carPrice())) {
@@ -8842,9 +8879,9 @@ nav button {
   }
   // Room construction: frame, painted walls, furniture, then power
   var popped = {};
-  function fit(v, x, y, size, room2) {
+  function fit(v, x, y, size, room2, col = F) {
     c.font = size + "px P";
-    label(v, x, y, Math.min(size, size * room2 / c.measureText(signText(v)).width));
+    label(v, x, y, Math.min(size, size * room2 / c.measureText(signText(v)).width), col);
   }
   function site(i, r, w) {
     R(0, 0, w, 42, "#425773");
@@ -9315,7 +9352,7 @@ nav button {
       R(24, 5, 21, 15, G);
       label(k === 20 ? "PAY" : k === 22 ? "STAFF" : "WC", 34, 15, 7);
     }
-    if (closed(i)) {
+    if (closed(i) && !worn(s.rooms[i])) {
       R(3, 1, 35, 8, "#8f3850");
       label("NO STAFF", 20, 7, 6);
     }
@@ -9704,7 +9741,7 @@ nav button {
       );
     if (m === "Room")
       return row(
-        "Bay " + (1 + bay(focus)) + " of 7 \xB7 " + (closed(focus) ? "Closed \xB7 Hire a " + roles[required(s.rooms[focus].t)] : open(s.rooms[focus]) ? "Open" : "Construction") + "<br>Dirt " + pct(sim.dirt[focus] || 0) + " \xB7 Equipment wear " + pct(sim.wear)
+        "Bay " + (1 + bay(focus)) + " of 7 \xB7 " + (worn(s.rooms[focus]) ? "Closed \xB7 Equipment worn out" : closed(focus) ? "Closed \xB7 Hire a " + roles[required(s.rooms[focus].t)] : open(s.rooms[focus]) ? "Open" : "Construction") + "<br>Dirt " + pct(sim.dirt[focus] || 0) + " \xB7 Equipment wear " + pct(sim.wear)
       );
     return "";
   }
@@ -9861,9 +9898,15 @@ nav button {
     });
   }
   function furniture(r, x, y) {
-    if (r.age >= 600 && !free()) {
-      R(x + 2, y + 4, 57, 10, red);
-      label("REPLACE", x + 30, y + 12, 7);
+    if (worn(r)) {
+      R(x, y + 9, 63, 33, "#14294588");
+      R(x + 3, y + 13, 57, 19, D);
+      R(x + 4, y + 14, 55, 17, Math.sin(t * 4) > 0 ? "#e8455a" : "#c9354a");
+      fit("CLOSED", x + 31, y + 21, 8, 50);
+      fit("TAP TO FIX", x + 31, y + 29, 6, 50, "#ffe193");
+    } else if (r.age >= 540 && !free() && !growth()) {
+      R(x + 6, y + 10, 51, 8, "#8a5a10");
+      fit("WORN " + Math.ceil(600 - r.age) + "s", x + 31, y + 17, 6, 46, "#ffe193");
     }
     for (let k of r.items || []) {
       if (k === 0) {
