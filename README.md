@@ -1,4 +1,4 @@
-# Pixel Hospital Tycoon 8.0
+# Pixel Hospital Tycoon 9.0
 
 Open index.html in a browser. The game is self-contained and stores each mode in local browser storage. Use the same browser and address to resume a save.
 
@@ -10,7 +10,7 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 - Under Supply, build a Generator, Water Station or Crew Office. When builders are busy, new projects wait in order. Tap the stairs to add a lift. Choose Floor → View stairs & elevator for a close-up.
 - Build a Marketing Office under Service to attract more patients. Each level adds 20% more arrivals. Add clinics and beds to keep up.
 - Customize your own character under Settings, or tap the Boss walking around the hospital. Staff and patients call you Boss.
-- Claim a daily bonus and three missions under Goals. There are 42 goals, 34 achievements and 50 levels.
+- Claim a daily bonus and three missions under Goals. There are 42 goals, 39 achievements and 50 levels.
 - Patients have illnesses. Treating them in the right rooms pays more. Build shows which rooms they ask for.
 - Run ad campaigns from a Marketing Office. Upgrade elevator speed and capacity under Floor.
 - Switch the menus between English and Tagalog, or turn music off, under Settings. The game can be installed and played offline.
@@ -31,6 +31,13 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 - An inspector visits every 7 game days. Check your score under Goals and prepare.
 - Build a Medical School to train your own doctors and nurses, and a Blood Bank for emergencies.
 - Design the roof garden under Floor, and choose themes under Decorate in each room.
+- Goals has tiles for everything you can play. Tiles unlock by level, and a red dot marks new ones. The Games page shows every small game, its level and when it is ready.
+- Buy the helipad to fly helicopter rescues. Power cuts can happen at night from level 5: choose which rooms get power.
+- Doctors and nurses sometimes want to talk. Hearts make them treat patients faster.
+- Each month has a festival with three goals and a keepsake.
+- Under Floor, Beside, build a children's wing and a train station. Parking, the dormitory and the children's wing can stand left or right, and can move for free.
+- A Research Center can find cures. Mix the formula, then treat rare patients.
+- Photo mode (under Goals) hides the buttons and saves a picture.
 - Disaster days (under Goals) bring a typhoon, fire or dengue season. Prepare three things, then treat patients for a score.
 - Food Court, Gift Shop and Mini Mart earn more when the hospital is busy and on floor 1.
 - Smart upgrade under Rooms upgrades the cheapest rooms first, up to a share of your coins.
