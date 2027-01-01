@@ -1,4 +1,4 @@
-# Pixel Hospital Tycoon 4.0
+# Pixel Hospital Tycoon 5.0
 
 Open index.html in a browser. The game is self-contained and stores each mode in local browser storage. Use the same browser and address to resume a save.
 
@@ -16,6 +16,10 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 - Switch the menus between English and Tagalog, or turn music off, under Settings. The game can be installed and played offline.
 - Random events ask the Boss to decide. Ignoring one costs nothing.
 - Helper rooms improve the whole hospital: Utility Room (power and water), Security Office (patient fees), Nurse Station (Care income), Accounting Office (total income) and Research Center (permanent upgrades).
+- Nights bring fewer visitors but more emergencies, which pay 50% more. Emergency missions ask you to treat a rush of patients in time.
+- Tap an income room and send the Boss there for +50% income. Train doctors and nurses, rename them and choose a specialty.
+- Open branches in Cebu and Baguio under Goals > Cities. Each hospital has its own save, and only the one you visit is running.
+- Holiday decorations follow the calendar. Turn them off, or change the sound volume, under Settings.
 - Growth mode automatically staffs new rooms, services equipment, restocks medicine, collects insurance and resolves IT issues. Turn off auto management in Settings for manual control.
 - Each IT Department seats two specialists. Add a Shared Office under Service for two additional desks. Assign specialists to tickets under IT.
 - Tap a character to inspect or follow them. Drag to pan, pinch to zoom, or use Fit all.
