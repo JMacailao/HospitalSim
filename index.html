@@ -3656,7 +3656,6 @@ nav button {
       uid: 11,
       ledger: ledger(),
       history: [],
-      weather: 0,
       incident: null,
       events: [],
       serial: 0,
@@ -4143,7 +4142,6 @@ nav button {
       m.history = m.history.slice(0, 7);
       m.day++;
       m.ledger = ledger();
-      m.weather = Math.floor(Math.random() * 3);
       message("Day " + m.day + " \xB7 Bills paid. See Finance.");
     }
     liftStep(dt);
@@ -4221,7 +4219,7 @@ nav button {
     }
     if (m === "Floor" || m === "Campus")
       h += row(
-        "Campus \xB7 " + cols() + " bays per floor<br>Stairs and lift have dedicated space.<br>" + (!a.parking ? buy("parking", "Basement parking \xB7 1,500 \xB7 More arrivals") : "Parking open<br>") + (!a.utility ? buy("utility", "Basement utilities \xB7 1,200 \xB7 +8 power & water") : "Utility plant online<br>") + (!a.pad ? buy("pad", "Helipad \xB7 3,500 \xB7 Air emergencies") : "Helipad open") + buy("forecast", "Weather \xB7 " + ["Sunny", "Rain", "Storm"][a.weather]) + buy("emergency", "Request emergency transfer")
+        "Campus \xB7 " + cols() + " bays per floor<br>Stairs and lift have dedicated space.<br>" + (!a.parking ? buy("parking", "Basement parking \xB7 1,500 \xB7 More arrivals") : "Parking open<br>") + (!a.utility ? buy("utility", "Basement utilities \xB7 1,200 \xB7 +8 power & water") : "Utility plant online<br>") + (!a.pad ? buy("pad", "Helipad \xB7 3,500 \xB7 Air emergencies") : "Helipad open") + buy("emergency", "Request emergency transfer")
       );
     if (m === "Campus") h += buy("Floor", "Floors and elevator");
     if (m === "Room" && open(s.rooms[focus]))
@@ -4299,7 +4297,6 @@ nav button {
         watchRepair();
       } else m.incident.phase = "Remote";
     }
-    if (a === "forecast") m.weather = (m.weather + 1) % 3;
     if (a === "emergency" && !m.ambulance) {
       m.transfer = m.ambulance = m.clock + 5;
       startScene();
@@ -4657,7 +4654,7 @@ nav button {
     "Highway pileup",
     "Dengue outbreak",
     "Earthquake",
-    "Typhoon & flooding",
+    "Burst water main",
     "Emergency surgery",
     "Overcrowding",
     "Generator failure",
@@ -4907,7 +4904,6 @@ nav button {
   function crisis(k) {
     if (sim.crisis) return notify("Resolve the current emergency first");
     sim.crisis = { k, end: sim.clock + 38 };
-    if (k === 3) sim.weather = 2;
     if (k === 2) {
       sim.wear = 92;
       for (let r of s.rooms) if (open(r)) r.age = (r.age || 0) + 110;
@@ -4924,7 +4920,6 @@ nav button {
   }
   function resolveCrisis(ok) {
     let k = sim.crisis.k;
-    if (k === 3) sim.weather = 0;
     if (k === 6) sim.liftFault = false;
     sim.rep = clamp(sim.rep + (ok ? 5 : -9));
     if (ok) {
@@ -5492,7 +5487,7 @@ nav button {
     if (m === "Floor")
       h += btn("shaftView", "View stairs & elevator", "buy blue") + hub(m);
     if (m === "Settings")
-      h += '<div class="row">Pixel Hospital Tycoon \xB7 3.9<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : s.xp % 30 + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
+      h += '<div class="row">Pixel Hospital Tycoon \xB7 3.9.1<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : s.xp % 30 + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
     if (m === "Reset") h += btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
@@ -5702,7 +5697,7 @@ nav button {
         p.met = near;
         p.greet = sim.clock + 9;
         const lines = near.role == null ? bossLines[1] : bossLines[0];
-        say(near, lines[Math.floor(Math.random() * lines.length)].replace("Boss", bossName()), null, 2.4, true);
+        say(near, lines[Math.floor(Math.random() * lines.length)].replace("Boss", bossName()).replace("morning", hour() < 5 || hour() >= 18 ? "evening" : hour() >= 12 ? "afternoon" : "morning"), null, 2.4, true);
       }
     }
   }
@@ -6983,7 +6978,8 @@ nav button {
     }
   }
   function atmosphere() {
-    let night = (1 - Math.cos(sim.clock * Math.PI / 60)) * 0.5;
+    // Full day 7:00-17:00, full night 19:30-4:30, with a short dusk and dawn between.
+    const late = clamp((Math.abs((sim.clock / 5 + 7) % 24 - 12) - 5) / 2.5, 0, 1), night = late * late * (3 - 2 * late);
     R(-world(), 0, world() * 3, H, "rgba(18,23,75," + night * 0.78 + ")");
     if (night > 0.55) {
       for (let j = 0; j < 60; j++)
@@ -7150,18 +7146,6 @@ nav button {
         R(x2, y2 - 4, 2, 4, D);
         R(x2 - 14, y2 - 5, 29, 1, D);
       }
-    }
-    if (sim.weather) {
-      R(0, 0, world(), H, "#28487335");
-      for (let j = 0; j < 90; j++)
-        R(
-          (j * 57 + t * 13) % world(),
-          (j * 103 + t * 165) % H,
-          1,
-          5,
-          "#ceefffb0"
-        );
-      if (sim.weather === 2 && t % 9 < 0.1) R(0, 0, world(), H, "#fff8");
     }
     let u = speech;
     if (!u || hiddenUI || mode || s.chat === false || drag || pick >= 0 || u.end < sim.clock || !u.p.screen) {
@@ -7577,12 +7561,6 @@ nav button {
     R(b + 6, y - 6, 6, 8, "#199688");
     R(b + 6, y - 10, 7, 5, D);
     R(b + 10, y - 9, 4, 2, "#b1edff");
-    if (sim.weather)
-      for (let n = 0; n < 28; n++) {
-        let a = n * 89 % world(), h = (t * 10 + n) % 4;
-        R(a - h, y + 10 - h, 1, 1, F);
-        R(a + h, y + 10 - h, 1, 1, F);
-      }
     if (hazard(3)) R(0, y - 17, world(), 26, "#458bd687");
     for (let j = 0; j < 5; j++) {
       let xx = world() + 40 - (t * (7 + j) + j * 98) % (world() + 60), yy = ground + 12;
