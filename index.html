@@ -4950,7 +4950,7 @@ button.blue,
     if (m === "Floor")
       h += btn("shaftView", "View stairs & elevator", "buy blue") + hub(m);
     if (m === "Settings")
-      h += '<div class="row">Pixel Hospital Tycoon \xB7 3.8<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 10 ? "MAX" : s.xp % 30 + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div><p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Double-tap a room to zoom. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
+      h += '<div class="row">Pixel Hospital Tycoon \xB7 3.8<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 10 ? "MAX" : s.xp % 30 + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div><p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
     if (m === "Reset") h += btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
@@ -6259,7 +6259,6 @@ button.blue,
   var cinema = null;
   var hiddenUI = false;
   var tapping;
-  var priorTap = -1;
   var identity = (p) => p.role == null ? "patient " + p.id : "employee " + p.id;
   var initialZoom = () => clamp(1.2 * world() / main.clientWidth, 1, 2.4);
   function toolsHud() {
@@ -6323,23 +6322,7 @@ button.blue,
     if (a && sim.cinematic !== false) cinema = { p: a, end: sim.clock + 25 };
   }
   function delayTap(i) {
-    if (tapping && priorTap === i) {
-      clearTimeout(tapping);
-      tapping = 0;
-      slot = -1;
-      cinema = follow = null;
-      focusAt(
-        origin(i) + pitch * (s.rooms[i]?.span || 1) / 2,
-        -rise(fl(i)) - 22,
-        Math.min(
-          3.7 * world() / main.clientWidth,
-          world() / (pitch * (s.rooms[i]?.span || 1) + 14)
-        )
-      );
-      return;
-    }
     clearTimeout(tapping);
-    priorTap = i;
     tapping = setTimeout(() => {
       tapping = 0;
       if (!mode && !drag) {
