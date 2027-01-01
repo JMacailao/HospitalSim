@@ -1,4 +1,4 @@
-# Pixel Hospital Tycoon 5.0
+# Pixel Hospital Tycoon 6.0
 
 Open index.html in a browser. The game is self-contained and stores each mode in local browser storage. Use the same browser and address to resume a save.
 
@@ -10,7 +10,7 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 - Under Supply, build a Generator, Water Station or Crew Office. When builders are busy, new projects wait in order. Tap the stairs to add a lift. Choose Floor → View stairs & elevator for a close-up.
 - Build a Marketing Office under Service to attract more patients. Each level adds 20% more arrivals. Add clinics and beds to keep up.
 - Customize your own character under Settings, or tap the Boss walking around the hospital. Staff and patients call you Boss.
-- Claim a daily bonus and three missions under Goals. There are 42 goals, 21 achievements and 50 levels.
+- Claim a daily bonus and three missions under Goals. There are 42 goals, 26 achievements and 50 levels.
 - Patients have illnesses. Treating them in the right rooms pays more. Build shows which rooms they ask for.
 - Run ad campaigns from a Marketing Office. Upgrade elevator speed and capacity under Floor.
 - Switch the menus between English and Tagalog, or turn music off, under Settings. The game can be installed and played offline.
@@ -20,6 +20,11 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 - Tap an income room and send the Boss there for +50% income. Train doctors and nurses, rename them and choose a specialty.
 - Open branches in Cebu and Baguio under Goals > Cities. Each hospital has its own save, and only the one you visit is running.
 - Holiday decorations follow the calendar. Turn them off, or change the sound volume, under Settings.
+- Upgrade rooms to level 10. Decorate any room, and add a garden, helipad and light sign to the roof under Floor.
+- Buy ambulances to answer calls, play the surgery game in an Operating Room, and follow patient stories.
+- Goals has a weekly ranking against five computer-run hospitals and a weekly challenge with a trophy.
+- Hire a manager under Cities to keep a hospital earning while you visit another.
+- Save backup under Settings copies every hospital on this device to a code or file, and loads it on another device. Light graphics helps slower phones.
 - Growth mode automatically staffs new rooms, services equipment, restocks medicine, collects insurance and resolves IT issues. Turn off auto management in Settings for manual control.
 - Each IT Department seats two specialists. Add a Shared Office under Service for two additional desks. Assign specialists to tickets under IT.
 - Tap a character to inspect or follow them. Drag to pan, pinch to zoom, or use Fit all.

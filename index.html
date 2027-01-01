@@ -625,6 +625,58 @@ button.blue,
   background: #c43d50;
 }
 #tour,
+#backupText {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 6px 0;
+  padding: 8px;
+  border: 2px solid #4a6a96;
+  border-radius: 7px;
+  background: #16283f;
+  color: white;
+  font-size: 16px;
+  resize: none;
+}
+#backupPick {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.op {
+  position: relative;
+  height: 40px;
+  margin: 12px 0;
+  border-radius: 7px;
+  background: #16283f;
+  overflow: hidden;
+}
+.op i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: #27b36f;
+}
+.op b {
+  position: absolute;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  margin-left: -2px;
+  background: #ffce34;
+}
+.rank {
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+.rank span {
+  flex: 1;
+}
+.rank.me {
+  background: #27b36f55;
+}
 #volume {
   width: 100%;
   height: 34px;
@@ -2787,7 +2839,7 @@ nav button {
         "detail " + i,
         icon(r.t, 42) + "<span>" + data[r.t][0] + " <small>Lv " + r.l + "</small><br><small>" + levelLabel(i) + " \xB7 " + (bay(i) + 1) + (r.span ? "\u2013" + (bay(i) + r.span) : "") + "</small> <em>" + benefit(i, r.l) + "</em></span>",
         "details"
-      ) + (r.l < 5 ? btn("up " + i, icon("coin", 18) + fmt(cost(i)), "blue") : "<em>MAX</em>") + "</div>";
+      ) + (r.l < TOP ? btn("up " + i, icon("coin", 18) + fmt(cost(i)), "blue") : "<em>MAX</em>") + "</div>";
     }).join("") || row("No rooms here yet." + buy("Build", "Build a room")));
   }
   function initLifts() {
@@ -3525,7 +3577,9 @@ nav button {
     hair: ["#2a2030", "#5b3520", "#a5622f", "#e9bd55", "#c0392f", "#8c8f9c", "#6b50d8", "#ff7eb0"],
     suit: ["#253a6b", "#1f1f2c", "#7a2340", "#1d6b57", "#6a3fa0", "#d9822b", "#d64f7c", "#e9edf5"],
     cut: ["Pigtails", "Short", "Top bun", "Long", "Spiky", "Curly", "Bald", "Cap", "Wavy", "Ponytail"],
-    extra: ["None", "Glasses", "Crown"]
+    extra: ["None", "Glasses", "Crown", "Flower crown", "Cowboy hat"],
+    wear: ["None", "Doctor coat", "Barong", "Cape"],
+    pet: ["None", "Dog", "Cat", "Duck"]
   };
   var bossLines = [
     ["Good morning, Boss!", "Kumusta po, Boss?", "Okay na po lahat, Boss!", "Boss, kami na po bahala dito!", "Salamat sa trabaho, Boss!", "Boss, kape po tayo!"],
@@ -3544,6 +3598,304 @@ nav button {
   } catch {
   }
   var tagalog = {
+    "First responder": "Unang tumugon",
+    "Answer # ambulance calls": "Sagutin ang # tawag sa ambulansya",
+    "Steady hands": "Matatag na kamay",
+    "Finish # surgeries": "Tapusin ang # operasyon",
+    "Good heart": "Mabuting puso",
+    "Finish # patient stories": "Tapusin ang # kuwento ng pasyente",
+    "Champion": "Kampeon",
+    "Win # weekly trophies": "Manalo ng # lingguhang tropeo",
+    "Top class": "Pinakamahusay",
+    "Mang Tomas sells fish at the market. He coughs all night but says he cannot pay.": "Nagtitinda ng isda si Mang Tomas sa palengke. Magdamag siyang inuubo pero wala raw siyang pambayad.",
+    "Treat him for free": "Gamutin siya nang libre",
+    "Give him a list of cheap medicine": "Bigyan ng listahan ng murang gamot",
+    "He is back and breathes better. His boat is broken, so he cannot work.": "Bumalik siya at maayos na ang paghinga. Sira ang bangka niya kaya hindi siya makapagtrabaho.",
+    "Help fix the boat": "Tumulong ayusin ang bangka",
+    "Wish him luck": "Batiin siya ng suwerte",
+    "Mang Tomas brings a big basket of fish for the whole staff.": "May dalang malaking basket ng isda si Mang Tomas para sa buong staff.",
+    "Share it with the patients": "Ibahagi sa mga pasyente",
+    "Cook it for the staff": "Lutuin para sa staff",
+    "Maya is seven and afraid of needles. She is hiding under a chair.": "Pitong taon si Maya at takot sa karayom. Nagtatago siya sa ilalim ng upuan.",
+    "Ask a nurse to tell a story": "Pakuwentuhan siya sa nurse",
+    "Ask her to be quick": "Sabihing bilisan niya",
+    "Maya needs to stay for two nights. She misses her dog.": "Dalawang gabi kailangang manatili ni Maya. Nami-miss niya ang aso niya.",
+    "Let the dog visit": "Papasukin ang aso",
+    "Give her a toy dog": "Bigyan ng laruang aso",
+    "Maya is healthy! She says she wants to be a doctor.": "Magaling na si Maya! Gusto raw niyang maging doktor.",
+    "Give her a small white coat": "Bigyan ng maliit na puting coat",
+    "Give her a sticker": "Bigyan ng sticker",
+    "Lola Nena forgets her medicine. She lives alone.": "Nakakalimutan ni Lola Nena ang gamot niya. Mag-isa lang siya sa bahay.",
+    "Send a nurse every morning": "Magpadala ng nurse tuwing umaga",
+    "Write a big note for her": "Sulatan siya ng malaking paalala",
+    "She remembers now, but she feels lonely in her house.": "Naaalala na niya, pero malungkot siya sa bahay.",
+    "Invite her to the garden club": "Anyayahan sa samahan ng mga naghahalaman",
+    "Give her a radio": "Bigyan ng radyo",
+    "Lola Nena turned #! Her family wants to thank you.": "# taon na si Lola Nena! Gusto kang pasalamatan ng pamilya niya.",
+    "Hold the party here": "Dito gawin ang handaan",
+    "Send flowers": "Magpadala ng bulaklak",
+    "is here to see you, Boss!": "Hinahanap ka, Boss!",
+    "A happy ending!": "Masayang wakas!",
+    "The story ends here.": "Dito nagtatapos ang kuwento.",
+    "You made their day.": "Napasaya mo sila.",
+    "Thank you, Boss.": "Salamat, Boss.",
+    "Nobody is waiting.": "Walang naghihintay.",
+    "Double emergencies": "Dobleng emergency",
+    "Twice as many night emergencies and ambulance calls.": "Doble ang emergency sa gabi at tawag sa ambulansya.",
+    "Treat # emergencies": "Gamutin ang # emergency",
+    "Crowded week": "Siksikang linggo",
+    "#% more patients arrive.": "#% mas maraming pasyente ang dumarating.",
+    "Boss week": "Linggo ng Boss",
+    "Boss visits give +#% income.": "+#% kita kapag bumisita ang Boss.",
+    "Send the Boss # times": "Papuntahin ang Boss nang # beses",
+    "Upgrade sale": "Sale sa upgrade",
+    "Room upgrades cost #% less.": "#% mas mura ang upgrade ng silid.",
+    "Night owls": "Mga gising sa gabi",
+    "Night emergencies pay double.": "Doble ang bayad ng emergency sa gabi.",
+    "What's new": "Ano ang bago",
+    "See what changed in version #": "Tingnan ang nagbago sa bersyon #",
+    "Put your Boss to work": "Patulungin ang Boss",
+    "Tap a room, then send the Boss there for more income.": "Pindutin ang silid at papuntahin doon ang Boss para lumaki ang kita.",
+    "Train your team": "Sanayin ang mga tauhan",
+    "Better doctors and nurses treat patients faster.": "Mas mabilis manggamot ang mahuhusay na doktor at nurse.",
+    "Buy an ambulance": "Bumili ng ambulansya",
+    "Answer calls around town and earn extra coins.": "Sumagot ng mga tawag sa bayan at kumita ng dagdag na barya.",
+    "Decorate your rooms": "Palamutian ang mga silid",
+    "Tap a room to change its walls, floor and decor.": "Pindutin ang silid para palitan ang dingding, sahig at dekorasyon.",
+    "A new city is waiting": "May bagong lungsod na naghihintay",
+    "Open a branch in Cebu.": "Magbukas ng sangay sa Cebu.",
+    "Show me": "Ipakita",
+    "Ambulance call": "Tawag sa ambulansya",
+    "Send": "Ipadala",
+    "Busy": "Abala",
+    "Public market": "Palengke",
+    "Elementary school": "Paaralan",
+    "Bus terminal": "Terminal ng bus",
+    "Basketball court": "Basketbolan",
+    "Town church": "Simbahan",
+    "Rice field": "Palayan",
+    "Ambulance on the way!": "Papunta na ang ambulansya!",
+    "Ops": "Gawain",
+    "Community Hospital": "Ospital ng Komunidad",
+    "Reputation #%": "Reputasyon #%",
+    "Cleanliness #%": "Kalinisan #%",
+    "Medicine": "Gamot",
+    "# doses": "# dosis",
+    "Trash #%": "Basura #%",
+    "Wear": "Pagkasira",
+    "Every # patients and # reputation above # earn a star. Stars increase arrivals and unlock specialty rooms.": "Bawat # pasyente at # reputasyon na lampas sa # ay may isang bituin. Mas maraming bituin, mas maraming pasyente at espesyal na silid.",
+    "All services online": "Gumagana ang lahat ng serbisyo",
+    "# IT tickets resolved": "# problema sa IT ang naayos",
+    "Income boost": "Dagdag na kita",
+    "Hospital log": "Talaan ng ospital",
+    "Operations": "Operasyon",
+    "Accreditation": "Akreditasyon",
+    "Requires reputation # cleanliness # ten visits and a pharmacy.": "Kailangan ng reputasyong # kalinisang # sampung pagbisita at botika.",
+    "Apply": "Mag-apply",
+    "# expire on day #": "# ang mapapaso sa araw #",
+    "Buy # doses": "Bumili ng # dosis",
+    "# service seconds": "# segundo ng serbisyo",
+    "At expiry the department closes.": "Magsasara ang departamento kapag naubos.",
+    "Service all rooms": "Ayusin ang lahat ng silid",
+    "Patient reviews": "Komento ng mga pasyente",
+    "Insurance and accounts": "Insurance at mga account",
+    "Insurance claims": "Mga claim sa insurance",
+    "Government": "Gobyerno",
+    "Private": "Pribado",
+    "Submit pending claims": "Ipasa ang mga nakabinbing claim",
+    "No active emergency. Start a live scenario below. Respond within # seconds for a reward.": "Walang emergency ngayon. Magsimula ng sitwasyon sa ibaba. Tumugon sa loob ng # segundo para sa gantimpala.",
+    "Highway pileup": "Salpukan sa highway",
+    "Earthquake": "Lindol",
+    "Burst water main": "Pumutok na tubo ng tubig",
+    "Emergency surgery": "Agarang operasyon",
+    "Overcrowding": "Siksikan",
+    "Generator failure": "Sira ang henerador",
+    "DOH inspection": "Inspeksyon ng DOH",
+    "IT tickets": "Mga problema sa IT",
+    "Discharged": "Nakauwi",
+    "#\u3000Inside": "# Nasa loob",
+    "Reception also handles payments until you build a cashier. Essential staff must be on duty to keep departments open.": "Tanggapan muna ang tumatanggap ng bayad hanggang may kahera. Dapat may naka-duty na staff para manatiling bukas ang mga departamento.",
+    "Energy #%": "Lakas #%",
+    "Patience #%": "Pasensya #%",
+    "Happy #%": "Saya #%",
+    "\ud83d\udda5 IT Department": "\ud83d\udda5 Kagawaran ng IT",
+    "# open": "# bukas",
+    "IT specialists on duty": "IT specialist na naka-duty",
+    "Internet": "Internet",
+    "Hospital system": "Sistema ng ospital",
+    "Online": "Gumagana",
+    "Local simulation only. Upgrade IT to speed up repairs.": "Simulasyon lang ito. I-upgrade ang IT para bumilis ang pag-aayos.",
+    "Two desks per IT room. Extra staff use shared offices.": "Dalawang mesa bawat silid ng IT. Sa opisina ng staff ang iba.",
+    "Build IT Department": "Magtayo ng Kagawaran ng IT",
+    "# / # desks occupied": "# / # mesa ang may gumagamit",
+    "Help desk": "Help desk",
+    "# resolved": "# naayos",
+    "# spare kits": "# ekstrang piyesa",
+    "one per local repair": "isa bawat pag-aayos",
+    "Buy # spare kits": "Bumili ng # ekstrang piyesa",
+    "Create a ticket": "Gumawa ng ticket",
+    "Live simulation": "Simulasyon",
+    "Internet offline": "Walang internet",
+    "Hospital system down": "Sira ang sistema ng ospital",
+    "Laboratory system down": "Sira ang sistema ng laboratoryo",
+    "Printer jam": "Bara sa printer",
+    "Frozen workstation": "Nag-hang na computer",
+    "Wi-Fi failure": "Sira ang Wi-Fi",
+    "Disconnected cable": "Natanggal na kable",
+    "Keyboard failure": "Sirang keyboard",
+    "Server overheating": "Umiinit ang server",
+    "Resolved tickets": "Mga naayos na ticket",
+    "Two desks per department. Extra hires use shared offices. Mobile workers need no desk.": "Dalawang mesa bawat departamento. Sa opisina ng staff ang dagdag na tauhan. Hindi kailangan ng mesa ng mga umiikot.",
+    "Daily payroll": "Sahod araw-araw",
+    "Day #\u2013#": "Araw #\u2013#",
+    "Night #\u2013#": "Gabi #\u2013#",
+    "Shift changes apply immediately. Higher experience speeds up service. Construction crews stay available.": "Agad ang pagpalit ng shift. Mas mabilis ang may karanasan. Laging handa ang mga manggagawa.",
+    "#/day": "#/araw",
+    "On duty": "Naka-duty",
+    "Off shift": "Wala sa shift",
+    "Absent": "Liban",
+    "#% energy": "#% lakas",
+    "Inspect": "Tingnan",
+    "Promote": "Itaas ang posisyon",
+    "All hours": "Buong araw",
+    "Day": "Araw",
+    "Night": "Gabi",
+    "Break": "Pahinga",
+    "Release": "Tanggalin",
+    "Receptionist": "Tagatanggap",
+    "Janitor": "Tagalinis",
+    "Foreman": "Kapatas",
+    "Pharmacist": "Parmasyutiko",
+    "Needs a desk": "Kailangan ng mesa",
+    "Security": "Guard",
+    "Recruit": "Kumuha ng tauhan",
+    "Engineer": "Inhinyero",
+    "Construction team": "Pangkat ng konstruksyon",
+    "Day #": "Araw #",
+    "Daily payroll #": "Sahod araw-araw #",
+    "Loan balance": "Utang",
+    "#% daily interest": "#% tubo araw-araw",
+    "Stock": "Imbak",
+    "Service equipment": "Ayusin ang kagamitan",
+    "Visit fee": "Bayad sa pagbisita",
+    "# (tap to change)": "# (pindutin para palitan)",
+    "Borrow #": "Umutang ng #",
+    "Live": "Ngayon",
+    "Revenue": "Kita",
+    "Payroll": "Sahod",
+    "Power": "Kuryente",
+    "Water": "Tubig",
+    "Maintenance": "Pag-aayos",
+    "Projects": "Mga proyekto",
+    "Recruitment": "Pagkuha ng tauhan",
+    "Interest": "Tubo",
+    "Loans": "Mga utang",
+    "Cash change": "Pagbabago sa pera",
+    "Roof": "Bubong",
+    "Roof garden": "Hardin sa bubong",
+    "A VIP lands every # minutes": "May VIP na lumalapag bawat # minuto",
+    "Big light sign": "Malaking karatulang may ilaw",
+    "Your roof looks great!": "Ang ganda ng bubong mo!",
+    "Decorate this room": "Palamutian ang silid",
+    "MAX": "MAX",
+    "Save backup": "Kopya ng save",
+    "Graphics": "Graphics",
+    "Full": "Buo",
+    "Light": "Magaan",
+    "Move to another bay": "Ilipat sa ibang puwesto",
+    "Bay # of #": "Puwesto # sa #",
+    "Dirt #%": "Dumi #%",
+    "Equipment wear #%": "Pagkasira ng kagamitan #%",
+    "Room equipment": "Kagamitan ng silid",
+    "Replace equipment": "Palitan ang kagamitan",
+    "Doctor desks": "Mesa ng doktor",
+    "Ranking and weekly challenge": "Ranggo at lingguhang hamon",
+    "Ambulances": "Mga Ambulansya",
+    "Flower crown": "Koronang bulaklak",
+    "Cowboy hat": "Sombrerong koboy",
+    "Outfit": "Kasuotan",
+    "Doctor coat": "Coat ng doktor",
+    "Cape": "Kapa",
+    "Pet": "Alaga",
+    "Dog": "Aso",
+    "Cat": "Pusa",
+    "Duck": "Pato",
+    "Need more gems": "Kulang ang hiyas",
+    "Hire a manager": "Kumuha ng manager",
+    "Earns #% of this hospital's income while you visit another city": "Kumikita ng #% ng kita ng ospital na ito habang nasa ibang lungsod ka",
+    "The manager keeps #% of the income coming while you visit another city, for up to # hours.": "Tuloy ang #% ng kita dahil sa manager habang nasa ibang lungsod ka, hanggang # oras.",
+    "Higher levels": "Mas mataas na level",
+    "Rooms now go up to level # with a new look at levels # and #": "Hanggang level # na ang mga silid, may bagong itsura sa level # at #",
+    "Buy ambulances and answer calls around town.": "Bumili ng ambulansya at sumagot ng mga tawag sa bayan.",
+    "Surgery": "Operasyon",
+    "Play a short game in the Operating Room for bonus coins.": "Maglaro sandali sa Silid-Operahan para sa dagdag na barya.",
+    "Play surgery": "Maglaro ng operasyon",
+    "Next surgery": "Susunod na operasyon",
+    "Patient stories": "Mga kuwento ng pasyente",
+    "Some patients come back. Your choices change how it ends.": "May mga pasyenteng bumabalik. Ikaw ang magpapasya sa wakas.",
+    "Beat five other hospitals and win a trophy for your roof.": "Talunin ang limang ospital at manalo ng tropeo para sa bubong.",
+    "Decorate": "Palamuti",
+    "Change walls, floors and decor in every room, and build on the roof.": "Palitan ang dingding, sahig at dekorasyon ng bawat silid, at magtayo sa bubong.",
+    "Boss wardrobe": "Aparador ng Boss",
+    "Use gems for outfits and a pet.": "Gamitin ang hiyas para sa kasuotan at alaga.",
+    "Branch managers": "Manager ng sangay",
+    "A manager keeps a hospital earning while you visit another.": "Tuloy ang kita ng ospital dahil sa manager habang nasa iba ka.",
+    "Copy your progress or move it to another phone under Settings.": "Kopyahin ang progreso o ilipat sa ibang phone sa Settings.",
+    "Ambulances answer calls around town. Each trip pays coins and brings an emergency patient.": "Sumasagot ang mga ambulansya sa mga tawag sa bayan. May barya at pasyenteng emergency bawat biyahe.",
+    "ambulances": "ambulansya",
+    "# calls answered": "# tawag ang nasagot",
+    "Story": "Kuwento",
+    "Visit # / #": "Pagbisita # / #",
+    "Kind choices lead to a better ending.": "Mas maganda ang wakas kapag mabait ang pasya.",
+    "Ranking": "Ranggo",
+    "Weekly challenge": "Lingguhang hamon",
+    "Claim trophy": "Kunin ang tropeo",
+    "Trophy won!": "Nanalo ng tropeo!",
+    "Trophies": "Mga tropeo",
+    "Your trophies stand on the roof.": "Nasa bubong ang mga tropeo mo.",
+    "Last week: place": "Nakaraang linggo: ika-",
+    "Hospital ranking": "Ranggo ng mga ospital",
+    "# days left": "# araw na lang",
+    "# day left": "# araw na lang",
+    "Patients give # points, upgrades # and emergencies # First place wins # gems.": "# puntos bawat pasyente, # bawat upgrade at # bawat emergency. # hiyas ang una.",
+    "Step # / #": "Hakbang # / #",
+    "Make the cut": "Simulan ang hiwa",
+    "Fix the problem": "Ayusin ang problema",
+    "Close with stitches": "Tahiin ang sugat",
+    "Tap when the marker is in the green zone.": "Pindutin kapag nasa berde ang marka.",
+    "Tap now!": "Pindutin na!",
+    "Stop": "Itigil",
+    "Perfect!": "Perpekto!",
+    "Missed!": "Sablay!",
+    "Each change costs": "Halaga ng bawat palit",
+    "# The first choice is the original look.": "# Ang unang pagpipilian ang orihinal na itsura.",
+    "Walls": "Dingding",
+    "Plant": "Halaman",
+    "Lamp": "Lampara",
+    "Aquarium": "Akwaryum",
+    "Painting": "Larawan",
+    "Backup": "Kopya ng save",
+    "Your progress lives only in this browser. Keep a copy, or use it to move to another phone.": "Nasa browser na ito lang ang progreso mo. Magtago ng kopya, o gamitin ito para lumipat sa ibang phone.",
+    "Copy backup code": "Kopyahin ang code",
+    "Download backup file": "I-download ang file",
+    "Load a backup": "Mag-load ng kopya",
+    "Paste your code here": "I-paste ang code dito",
+    "Load code": "I-load ang code",
+    "Or choose a file": "O pumili ng file",
+    "Backup code copied!": "Nakopya ang code!",
+    "Copy the code from the box": "Kopyahin ang code mula sa kahon",
+    "Backup saved to your downloads": "Nasa downloads na ang kopya",
+    "This backup cannot be read": "Hindi mabasa ang kopyang ito",
+    "This device blocked the save": "Hinarang ng device ang pag-save",
+    "Replace the progress on this device?": "Palitan ang progreso sa device na ito?",
+    "Your current hospitals will be overwritten.": "Mapapalitan ang mga ospital mo ngayon.",
+    "Replace my progress": "Palitan ang progreso ko",
+    "Keep what I have": "Panatilihin ang akin",
+    "# coins": "# barya",
+    "Restart": "Magsimulang muli",
+    "Erase only your Growth save?": "Burahin ang save ng Growth lang?",
+    "Start over": "Magsimulang muli",
+    "Basement": "Basement",
     "Supply": "Suplay",
     "Lab": "Pagsusuri",
     "Boost": "Pampabilis",
@@ -3656,7 +4008,7 @@ nav button {
     "You are here": "Nandito ka",
     "Travel": "Maglakbay",
     "Open branch": "Magbukas ng sangay",
-    "Open a branch in a new city. Research, achievements and your character come along. Branches earn #% more, and each branch adds #% income to your other hospitals. Only the hospital you visit is running.": "Magbukas ng sangay sa bagong lungsod. Kasama ang pananaliksik, mga parangal at karakter mo. #% mas malaki ang kita ng sangay, at may +#% kita ang iba mong ospital sa bawat sangay. Ang binibisita mong ospital lang ang tumatakbo.",
+    "Open a branch in a new city. Research, achievements and your character come along. Branches earn #% more, and each branch adds #% income to your other hospitals. Only the hospital you visit is running, unless the others have a manager.": "Magbukas ng sangay sa bagong lungsod. Kasama ang pananaliksik, mga parangal at karakter mo. #% mas malaki ang kita ng sangay, at may +#% kita ang iba mong ospital sa bawat sangay. Ang binibisita mong ospital lang ang tumatakbo, maliban kung may manager ang iba.",
     "Volume": "Lakas ng tunog",
     "Holiday decorations": "Dekorasyon sa kapistahan",
     "Smart hospital": "Matalinong ospital",
@@ -4053,6 +4405,8 @@ nav button {
       const nums = [], k = core.replace(/\d[\d,.]*/g, (n) => (nums.push(n), "#"));
       const opened2 = part.match(/^(.+) is open!$/);
       if (opened2) return "Bukas na ang " + trText(opened2[1]) + "!";
+      const named = part.match(/^(Inspect|Follow) (.+)$/);
+      if (named) return (named[1] === "Follow" ? "Sundan si " : "Tingnan si ") + named[2];
       const place = part.match(/^Place (.+)$/);
       if (place) return "Ilagay: " + trText(place[1]);
       return tagalog[k] ? before + tagalog[k].replace(/#/g, () => nums.shift()) + after : part;
@@ -4099,6 +4453,7 @@ nav button {
     storage = false;
   }
   function save() {
+    if (frozen) return;
     s.saved = Date.now();
     s.gameTime = nowGame;
     try {
@@ -4692,8 +5047,9 @@ nav button {
     sim.dirt[p.goal] = (sim.dirt[p.goal] || 0) + 12;
     if (p.step === 2) dose();
     if (p.step === 3) {
-      let charge = sim.fee * (p.type === "VIP" ? 300 : p.type === "ER" ? 180 : 100) * careBonus(p) * (1 + 0.1 * study(4)) * (1 + 0.06 * levels(26, 10)) * (adOn() && sim.ad.k === 1 ? 0.8 : 1) * (p.type === "ER" ? (p.night ? 1.5 : 1) * (1 + 0.1 * study(7)) : 1) * (1 + 0.1 * expert(p.ill));
+      let charge = sim.fee * (p.type === "VIP" ? 300 : p.type === "ER" ? 180 : 100) * careBonus(p) * (1 + 0.1 * study(4)) * (1 + 0.06 * levels(26, 10)) * (adOn() && sim.ad.k === 1 ? 0.8 : 1) * (p.type === "ER" ? (p.night ? wk(4) ? 2 : 1.5 : 1) * (1 + 0.1 * study(7)) : 1) * (1 + 0.1 * expert(p.ill));
       if (p.rush && sim.rush) sim.rush.n++;
+      if (p.type === "ER") s.urgent = (s.urgent || 0) + 1;
       if (adOn() && sim.ad.k === 1) sim.rep = clamp(sim.rep + 0.5);
       billing(p, charge);
       s.treated++;
@@ -4725,7 +5081,7 @@ nav button {
   }
   // Every Marketing Office level brings 20% more patients, up to three times the usual rate.
   var marketing = () => Math.min(10, s.rooms.reduce((n, r) => n + (open(r) && r.t === 24 ? r.l : 0), 0));
-  var arrivalGap = () => Math.max(1.5, (isNight() ? 1.5 : 1) / (1 + 0.08 * study(9)) * (issue(5) ? 2 : Math.max(3, 8 - rank() * 0.75 - (sim.parking ? 1 : 0))) / (1 + 0.2 * marketing() + [0.5, 1, 0][adOn() ? sim.ad.k : 2] + (buzzing() ? 0.5 : 0)));
+  var arrivalGap = () => Math.max(1.5, (isNight() ? 1.5 : 1) / (1 + 0.08 * study(9)) / (wk(1) ? 1.5 : 1) / (roofHas("sign") ? 1.15 : 1) * (issue(5) ? 2 : Math.max(3, 8 - rank() * 0.75 - (sim.parking ? 1 : 0))) / (1 + 0.2 * marketing() + [0.5, 1, 0][adOn() ? sim.ad.k : 2] + (buzzing() ? 0.5 : 0)));
   function simulate(dt) {
     let m = sim;
     m.clock += dt;
@@ -4736,6 +5092,8 @@ nav button {
     studyStep();
     nightStep();
     rushStep();
+    fleetStep();
+    roofStep();
     sim.crowd = (sim.crowd || 0) - Math.sign(sim.crowd || 0) * Math.min(Math.abs(sim.crowd || 0), dt / 30);
     repair(dt);
     economicStep(dt);
@@ -5470,6 +5828,7 @@ nav button {
     }
     s = !restart && old ? JSON.parse(old) : fresh();
     s.play = n;
+    const since = s.saved;
     const founding = town && !s.sim;
     if (town) s.city = town;
     if (!n) try {
@@ -5477,7 +5836,7 @@ nav button {
     } catch {
     }
     if (founding) {
-      for (const k of ["study", "badges", "boss", "daily", "sound", "music", "volume", "chat", "decor"])
+      for (const k of ["study", "badges", "boss", "daily", "sound", "music", "volume", "chat", "decor", "low", "hints"])
         if (before[k] !== void 0) s[k] = JSON.parse(JSON.stringify(before[k]));
       s.tour = null;
       s.cash = 1e4;
@@ -5508,7 +5867,8 @@ nav button {
     cat = 0;
     preview = null;
     resize();
-    show("");
+    away = collectBranch(since);
+    show(away ? "Welcome" : "");
     save();
     notify((town ? cities[town][0] : campaigns[n]) + " \xB7 " + (old && !restart ? "Resumed" : "New hospital"));
   }
@@ -6022,11 +6382,11 @@ nav button {
     for (let a of s.rooms.slice(j, j + cols()))
       if (open(a)) m += a.l * (a.t === 15 ? 0.15 : a.t === 16 ? 0.25 : 0);
     if (data[r.t][1] === 1) m *= 1 + 0.06 * levels(27, 10);
-    if (bossAt(i)) m *= 1.5;
+    if (bossAt(i)) m *= wk(2) ? 2 : 1.5;
     return Math.round(data[r.t][3] * 1.42 ** ((l || r.l) - 1) * m);
   }
-  var rate = () => (sim.accredited ? 1.15 : 1) * speedFactor() * (issue(1) && !paper() ? 0.45 : issue(0) ? 0.75 : 1) * moodNow() * (1 + 0.04 * levels(28, 10)) * (1 + 0.04 * study(5)) * cityBonus() * s.rooms.reduce((a, r, i) => a + earn(i), 0);
-  var cost = (i) => Math.round((1 - 0.06 * study(1)) * data[s.rooms[i].t][2] * 0.35 * 1.65 ** (s.rooms[i].l - 1));
+  var rate = () => (sim.accredited ? 1.15 : 1) * speedFactor() * (issue(1) && !paper() ? 0.45 : issue(0) ? 0.75 : 1) * moodNow() * (1 + 0.04 * levels(28, 10)) * (1 + 0.04 * study(5)) * cityBonus() * (roofHas("garden") ? 1.05 : 1) * s.rooms.reduce((a, r, i) => a + earn(i), 0);
+  var cost = (i) => Math.round((wk(3) ? 0.8 : 1) * (1 - 0.06 * study(1)) * data[s.rooms[i].t][2] * 0.35 * 1.65 ** (s.rooms[i].l - 1));
   var floorPrice = () => Math.round(1200 * 1.35 ** (s.floors - 3));
   var goals = [
     ["Build a Pharmacy", 3, 1, 800],
@@ -6118,7 +6478,7 @@ nav button {
   var ids = () => s.rooms.map((r, i) => i).filter(
     (i) => s.rooms[i] && s.rooms[i].parent == null && (!cat || data[s.rooms[i].t][1] === cat)
   );
-  var upIds = () => ids().filter((i) => open(s.rooms[i]) && s.rooms[i].l < 5);
+  var upIds = () => ids().filter((i) => open(s.rooms[i]) && s.rooms[i].l < TOP);
   var stars = (i) => ({ 8: 2, 9: 2, 10: 3, 11: 2, 17: 4 })[i] || 1;
   function show(m, keep = false) {
     mode = m;
@@ -6126,7 +6486,7 @@ nav button {
     panel.hidden = !m;
     hud();
     if (!m) return;
-    let h = '<div class="top"><div class="flex"><h2>' + m + (m === "Build" && slot >= 0 ? " \xB7 " + levelLabel(slot) : "") + "</h2><div>" + btn("close", "\u2715", "red") + "</div></div>";
+    let h = '<div class="top"><div class="flex"><h2>' + (m === "News" ? "What's new" : m) + (m === "Build" && slot >= 0 ? " \xB7 " + levelLabel(slot) : "") + "</h2><div>" + btn("close", "\u2715", "red") + "</div></div>";
     if (["Build", "Rooms"].includes(m))
       h += '<div class="flex tabs">' + [0, 4, 1, 2, 3, 5].map(
         (i) => btn(
@@ -6162,7 +6522,7 @@ nav button {
     if (m === "Room") {
       h += [focus].map((i) => {
         let r = s.rooms[i], d = data[r.t];
-        return '<div class="row">' + icon(r.t, 35) + " " + d[0] + " \xB7 " + levelLabel(i) + " \xB7 Lv " + r.l + footprint(i, r.t) + "<br>" + (!open(r) ? status(r, i) : "<em>" + benefit(i, r.l) + "</em>" + (r.l < 5 ? " \u2192 " + benefit(i, r.l + 1) + btn(
+        return '<div class="row">' + icon(r.t, 35) + " " + d[0] + " \xB7 " + levelLabel(i) + " \xB7 Lv " + r.l + footprint(i, r.t) + "<br>" + (!open(r) ? status(r, i) : "<em>" + benefit(i, r.l) + "</em>" + (r.l < TOP ? " \u2192 " + benefit(i, r.l + 1) + btn(
           "up " + i,
           "Upgrade \xB7 " + icon("coin", 19) + " " + fmt(cost(i)),
           "buy"
@@ -6172,16 +6532,16 @@ nav button {
     if (m === "Goals")
       h += row(
         icon("Floor", 38) + " " + count() + " rooms \xB7 " + sim.layout.length + " floors \xB7 " + rank() + " stars<br>" + (growth() ? "Earn another star every 4 rooms or floors. " : "") + "Level " + lv() + " \xB7 " + (lv() === 50 ? "MAX" : s.xp % 30 + " / 30 XP")
-      ) + btn("Achievements", icon("Goals", 24) + " Achievements \xB7 " + (s.badges || []).length + " / " + badges.length, "buy blue") + (gameMode() === 0 ? btn("Cities", icon("Floor", 24) + " Cities \xB7 " + cities.filter((v, c2) => cityOpen(c2)).length + " / 3", "buy blue") : "") + dailyPanel() + '<p>Each goal gives coins, 1 gem and 12 XP.</p><div class="grid">' + tasks(99) + "</div>";
+      ) + btn("Achievements", icon("Goals", 24) + " Achievements \xB7 " + (s.badges || []).length + " / " + badges.length, "buy blue") + (gameMode() === 0 ? btn("Cities", icon("Floor", 24) + " Cities \xB7 " + cities.filter((v, c2) => cityOpen(c2)).length + " / 3", "buy blue") : "") + btn("Ranking", icon("star", 24) + " Ranking and weekly challenge", "buy blue") + btn("Ambulances", icon(5, 24) + " Ambulances \xB7 " + fleet().n + " / 4", "buy blue") + dailyPanel() + '<p>Each goal gives coins, 1 gem and 12 XP.</p><div class="grid">' + tasks(99) + "</div>";
     if (m === "Boost")
       h += row(
         icon("Boost", 46) + "<h2>Double room income</h2>" + fmt(rate()) + " \u2192 <em>" + fmt(2 * rate()) + "/min</em>" + btn("double", "2 minutes \xB7 " + icon("gem", 20) + " 2", "buy")
       );
-    if (m === "Floor") h += floorMenu() + liftPanel();
+    if (m === "Floor") h += floorMenu() + liftPanel() + roofPanel();
     if (m === "Floor")
       h += btn("shaftView", "View stairs & elevator", "buy blue") + hub(m);
     if (m === "Settings")
-      h += '<div class="row">Pixel Hospital Tycoon \xB7 5.0<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : s.xp % 30 + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
+      h += '<div class="row">Pixel Hospital Tycoon \xB7 6.0<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : s.xp % 30 + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
     if (m === "Reset") h += btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
@@ -6196,7 +6556,9 @@ nav button {
       h += buy("Style", "Customize hospital");
     else if (!(growth() && m === "Floor")) h += management(m) + additional(m);
     if (m === "Room" && s.rooms[focus]) {
-      if (open(s.rooms[focus])) h += postButton(focus) + (data[s.rooms[focus].t][1] === 1 && s.rooms[focus].t ? btn("Team", "Train doctors and nurses", "buy blue") : "");
+      if (open(s.rooms[focus]) && s.rooms[focus].t === 8) h += btn("surgery", surgWait() ? "Next surgery \xB7 " + surgWait() + "s left" : "Play surgery", "buy", !!surgWait());
+      if (open(s.rooms[focus]) && s.rooms[focus].t === 5) h += btn("Ambulances", "Ambulances", "buy blue");
+      if (open(s.rooms[focus])) h += btn("Decorate", "Decorate this room", "buy blue") + postButton(focus) + (data[s.rooms[focus].t][1] === 1 && s.rooms[focus].t ? btn("Team", "Train doctors and nurses", "buy blue") : "");
       if (s.rooms[focus].t === 24 && open(s.rooms[focus])) h += adPanel();
       if (perkInfo[s.rooms[focus].t] && open(s.rooms[focus])) h += row(perkInfo[s.rooms[focus].t]);
       if (s.rooms[focus].t === 29 && open(s.rooms[focus])) h += studyPanel();
@@ -6205,6 +6567,8 @@ nav button {
     }
     if (m === "Event") h += eventPanel();
     if (m === "Achievements") h += badgePanel();
+    const more = { News: newsPanel, Ambulances: fleetPanel, Story: storyPanel, Ranking: rankPanel, Surgery: surgeryPanel, Decorate: decorPanel, Backup: backupPanel }[m];
+    if (more) h += more();
     if (m === "Team") h += teamPanel();
     if (m === "Cities") h += cityPanel();
     if (m === "Boss") h += bossPanel();
@@ -6425,7 +6789,7 @@ nav button {
       if (!first && tourStep() < 0) notify(night ? "Night shift \xB7 Emergencies pay +50%" : "Day shift \xB7 More patients are coming");
     }
     if (night && tourStep() < 0 && canTreat() && sim.clock >= sim.nightER && !sim.ambulance) {
-      sim.nightER = sim.clock + 12 + Math.random() * 6;
+      sim.nightER = sim.clock + (12 + Math.random() * 6) / (wk(0) ? 2 : 1);
       sim.transfer = sim.ambulance = sim.clock + 5;
     }
   }
@@ -6446,6 +6810,7 @@ nav button {
   function postBoss(i) {
     if (!open(s.rooms[i]) || sim.post || sim.clock < (sim.postReady || 0)) return;
     sim.post = { i, end: 0 };
+    s.visits = (s.visits || 0) + 1;
     notify("The Boss is on the way!");
     show("Room", true);
   }
@@ -6453,7 +6818,7 @@ nav button {
     if (!data[s.rooms[i].t][3]) return "";
     const q = sim.post, wait = Math.ceil((sim.postReady || 0) - sim.clock);
     const text = q ? q.end ? "Boss is helping \xB7 " + Math.max(0, Math.ceil(q.end - sim.clock)) + "s left" : "The Boss is on the way!" : wait > 0 ? "Boss is resting \xB7 " + wait + "s left" : "Send the Boss here";
-    return btn("post " + i, icon("star", 22) + " " + text + "<small>+50% income in this room for 60 seconds</small>", "buy choice blue", !!q || wait > 0);
+    return btn("post " + i, icon("star", 22) + " " + text + "<small>+" + (wk(2) ? 100 : 50) + "% income in this room for 60 seconds</small>", "buy choice blue", !!q || wait > 0);
   }
   // Doctors and nurses: names, five training levels and a specialty
   var expert = (ill) => ill == null ? 0 : Math.max(0, ...sim.staff.filter((a) => a.role < 2 && a.grade && a.spec === ill && on(a)).map((a) => Math.min(5, a.grade)));
@@ -6561,9 +6926,9 @@ nav button {
     selectMode(0, false, n);
   }
   function cityPanel() {
-    return row("Open a branch in a new city. Research, achievements and your character come along. Branches earn 50% more, and each branch adds 10% income to your other hospitals. Only the hospital you visit is running.") + cities.map(([name, level, price, text], n) => {
+    return row("Open a branch in a new city. Research, achievements and your character come along. Branches earn 50% more, and each branch adds 10% income to your other hospitals. Only the hospital you visit is running, unless the others have a manager.") + cities.map(([name, level, price, text], n) => {
       const here = n === (s.city || 0), opened2 = cityOpen(n), low = !opened2 && lv() < level;
-      return row("<b>" + name + "</b>" + (text ? "<br>" + text : "") + btn("city " + n, here ? "You are here" : opened2 ? "Travel" : low ? "Level " + level : "Open branch \xB7 " + (free() ? "Free" : icon("coin", 18) + fmt(price)), here ? "buy" : "buy blue", here || low));
+      return row("<b>" + name + "</b>" + (text ? "<br>" + text : "") + btn("city " + n, here ? "You are here" : opened2 ? "Travel" : low ? "Level " + level : "Open branch \xB7 " + (free() ? "Free" : icon("coin", 18) + fmt(price)), here ? "buy" : "buy blue", here || low) + (here ? s.manager ? "<small>The manager keeps 30% of the income coming while you visit another city, for up to 8 hours.</small>" : btn("manager", "Hire a manager \xB7 " + (free() ? "Free" : icon("coin", 18) + fmt(25e3)) + "<small>Earns 30% of this hospital's income while you visit another city</small>", "buy choice") : ""));
     }).join("");
   }
   function hills() {
@@ -6724,6 +7089,588 @@ nav button {
   // Signs inside the hospital follow the menu language
   var signs = {};
   var signText = (v) => lang === "tl" && typeof v === "string" ? signs[v] ?? (Object.keys(signs).length > 400 && (signs = {}), signs[v] = trText(v.replace(/\s+\xB7\s+/g, " \xB7 "))) : v;
+  // ---- 6.0: hints, stories, ambulances, ranking, weekly challenge, surgery, decor, roof, backup
+  var TOP = 10;
+  var wk = (k) => s.week?.ch === k;
+  // One small card at a time above the toolbar
+  var hints = [
+    ["news", () => s.built > 0, "star", "What's new", "See what changed in version 6.0.", "News"],
+    ["boss", () => count() >= 5, "star", "Put your Boss to work", "Tap a room, then send the Boss there for more income.", "Rooms"],
+    ["team", () => lv() >= 4, 1, "Train your team", "Better doctors and nurses treat patients faster.", "Team"],
+    ["cars", () => lv() >= 5 && count(5), 5, "Buy an ambulance", "Answer calls around town and earn extra coins.", "Ambulances"],
+    ["decor", () => lv() >= 6, 15, "Decorate your rooms", "Tap a room to change its walls, floor and decor.", "Rooms"],
+    ["city", () => lv() >= 12, "Floor", "A new city is waiting", "Open a branch in Cebu.", "Cities"]
+  ];
+  var hintNow = () => sim.clock < 20 ? null : hints.find(([k, due]) => !s.hints?.includes(k) && due());
+  function sideCard() {
+    const card = (pic, title, text, buttons) => '<div class="tour">' + icon(pic, 34) + "<span><b>" + title + "</b>" + text + "</span>" + buttons + "</div>";
+    const q = sim.call, story = storyDue(), hint = !q && !story && hintNow();
+    if (q) return card(5, "Ambulance call", callPlaces[q.k] + " \xB7 " + Math.max(0, Math.ceil(q.end - sim.clock)) + "s left", btn("sendCar", freeCars() ? "Send" : "Busy", "", !freeCars()));
+    if (story) return card(2, stories[s.story.k].name, "is here to see you, Boss!", btn("Story", "Open"));
+    if (hint) return card(hint[2], hint[3], hint[4], btn("hintGo", "Show me") + btn("hintNo", "\u2715"));
+    return "";
+  }
+  function newsPanel() {
+    return [
+      ["star", "Higher levels", "Rooms now go up to level 10, with a new look at levels 7 and 10."],
+      [5, "Ambulances", "Buy ambulances and answer calls around town."],
+      [8, "Surgery", "Play a short game in the Operating Room for bonus coins."],
+      [2, "Patient stories", "Some patients come back. Your choices change how it ends."],
+      ["Goals", "Ranking and weekly challenge", "Beat five other hospitals and win a trophy for your roof."],
+      [15, "Decorate", "Change walls, floors and decor in every room, and build on the roof."],
+      ["gem", "Boss wardrobe", "Use gems for outfits and a pet."],
+      ["Floor", "Branch managers", "A manager keeps a hospital earning while you visit another."],
+      ["coin", "Save backup", "Copy your progress or move it to another phone under Settings."]
+    ].map(([pic, title, text]) => row(icon(pic, 30) + " <b>" + title + "</b><br>" + text)).join("") + btn("close", "Continue", "buy");
+  }
+  // Ambulances
+  var callPlaces = ["Public market", "Elementary school", "Bus terminal", "Basketball court", "Town church", "Rice field"];
+  var fleet = () => s.fleet || { n: 0, v: 0 };
+  var freeCars = () => fleet().n - (sim.trips || []).length;
+  var carPrice = () => 1500 * 3 ** fleet().n;
+  var enginePrice = () => 1200 * 2 ** fleet().v;
+  function fleetStep() {
+    for (const q of [...sim.trips || []])
+      if (sim.clock >= q.end) {
+        sim.trips.splice(sim.trips.indexOf(q), 1);
+        arrive("ER", true);
+        s.calls = (s.calls || 0) + 1;
+        notify(gainCoins(q.pay) + " \xB7 " + callPlaces[q.k]);
+      } else if (!q.near && sim.clock >= q.end - 5) {
+        q.near = true;
+        if (!sim.ambulance) sim.transfer = q.end;
+        fx("siren");
+      }
+    if (sim.call && sim.clock > sim.call.end) {
+      sim.call = null;
+      sim.nextCall = sim.clock + 50;
+    }
+    if (!sim.call && fleet().n && freeCars() && tourStep() < 0 && canTreat() && sim.clock >= (sim.nextCall ?? (sim.nextCall = sim.clock + 15)))
+      sim.call = { k: Math.floor(Math.random() * callPlaces.length), end: sim.clock + 40 };
+  }
+  function sendCar() {
+    if (!sim.call || !freeCars()) return;
+    const long = (16 + 5 * sim.call.k % 9) / (1 + 0.15 * fleet().v);
+    (sim.trips ?? (sim.trips = [])).push({ k: sim.call.k, end: sim.clock + long, pay: Math.round(1.2 * eventUnit()) });
+    sim.call = null;
+    sim.nextCall = sim.clock + (wk(0) ? 20 : 45) + Math.random() * 25;
+    notify("Ambulance on the way!");
+    hud();
+  }
+  function fleetPanel() {
+    const f = fleet(), price = (n) => free() ? "Free" : icon("coin", 18) + fmt(n);
+    return row("Ambulances answer calls around town. Each trip pays coins and brings an emergency patient.<br><b>" + f.n + " / 4</b> ambulances \xB7 " + (s.calls || 0) + " calls answered") + (sim.trips || []).map((q) => row(icon(5, 26) + " " + callPlaces[q.k] + " \xB7 " + Math.max(0, Math.ceil(q.end - sim.clock)) + "s left")).join("") + (sim.call ? btn("sendCar", "Send to: " + callPlaces[sim.call.k], "buy", !freeCars()) : "") + btn("car", f.n >= 4 ? "MAX" : "Buy an ambulance \xB7 " + price(carPrice()), "buy blue", f.n >= 4) + (f.n ? btn("engine", "Speed \xB7 Lv " + f.v + " \xB7 " + (f.v >= 5 ? "MAX" : price(enginePrice())), "buy blue", f.v >= 5) : "");
+  }
+  // Patient stories: three visits, two choices each
+  var stories = [
+    { name: "Mang Tomas", scenes: [
+      ["Mang Tomas sells fish at the market. He coughs all night but says he cannot pay.", ["Treat him for free", 0.5, 1], ["Give him a list of cheap medicine", 0, 0]],
+      ["He is back and breathes better. His boat is broken, so he cannot work.", ["Help fix the boat", 1, 1], ["Wish him luck", 0, 0]],
+      ["Mang Tomas brings a big basket of fish for the whole staff.", ["Share it with the patients", 0, 1], ["Cook it for the staff", 0, 0]]
+    ] },
+    { name: "Little Maya", scenes: [
+      ["Maya is seven and afraid of needles. She is hiding under a chair.", ["Ask a nurse to tell a story", 0, 1], ["Ask her to be quick", 0, 0]],
+      ["Maya needs to stay for two nights. She misses her dog.", ["Let the dog visit", 0.5, 1], ["Give her a toy dog", 0.2, 0]],
+      ["Maya is healthy! She says she wants to be a doctor.", ["Give her a small white coat", 0.5, 1], ["Give her a sticker", 0, 0]]
+    ] },
+    { name: "Lola Nena", scenes: [
+      ["Lola Nena forgets her medicine. She lives alone.", ["Send a nurse every morning", 1, 1], ["Write a big note for her", 0, 0]],
+      ["She remembers now, but she feels lonely in her house.", ["Invite her to the garden club", 0, 1], ["Give her a radio", 0.3, 0]],
+      ["Lola Nena turned 90! Her family wants to thank you.", ["Hold the party here", 1, 1], ["Send flowers", 0.2, 0]]
+    ] }
+  ];
+  var storyResult = "";
+  function storyDue() {
+    if (tourStep() >= 0 || lv() < 3) return false;
+    const q = s.story ?? (s.story = { k: 0, c: 0, score: 0, at: sim.clock + 100 });
+    return sim.clock >= q.at;
+  }
+  function storyPanel() {
+    if (storyResult || !storyDue()) return row('<div class="big">' + (storyResult || "Nobody is waiting.") + "</div>") + btn("close", "Continue", "buy");
+    const q = s.story, v = stories[q.k], [text, ...options] = v.scenes[q.c], u = eventUnit();
+    return row(icon(2, 42) + '<div class="big">' + v.name + "</div><b>Visit " + (q.c + 1) + " / 3</b><br>" + text) + options.map(([name, price], i) => btn("tale " + i, name + " \xB7 " + (price && !free() ? icon("coin", 18) + fmt(price * u) : "Free"), "buy " + (i ? "blue" : ""))).join("") + "<p>Kind choices lead to a better ending.</p>";
+  }
+  function tellStory(i) {
+    if (!storyDue()) return;
+    const q = s.story, pick2 = stories[q.k].scenes[q.c][i + 1], price = free() || !pick2 ? 0 : pick2[1] * eventUnit();
+    if (!pick2) return;
+    if (s.cash < price) return notify("Need more coins");
+    if (price) book("Projects", price);
+    q.score += pick2[2];
+    q.c++;
+    q.at = sim.clock + 170;
+    if (q.c > 2) {
+      storyResult = (q.score > 1 ? "A happy ending!" : "The story ends here.") + " \xB7 " + gainCoins((1 + 2 * q.score) * eventUnit()) + " \xB7 " + gainGems(1 + q.score);
+      s.tales = (s.tales || 0) + 1;
+      s.story = { k: (q.k + 1) % stories.length, c: 0, score: 0, at: sim.clock + 300 };
+    } else storyResult = pick2[2] ? "You made their day." : "Thank you, Boss.";
+    xp(4);
+    show("Story", true);
+  }
+  // Weekly ranking and challenge. Weeks start on Monday, by the clock on this device.
+  var weekNow = () => Math.floor((today() + 3) / 7);
+  var weekPart = () => ((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5 + 3) / 7 % 1;
+  var rivals = [["Saint Luna Hospital", 1.45], ["City General", 1.12], ["Sunrise Clinic", 0.85], ["Green Valley", 0.6], ["Harbor Clinic", 0.35]];
+  var weekTally = () => [s.treated, s.upgrades || 0, s.urgent || 0, s.visits || 0];
+  var weekGain = (k) => s.week ? Math.max(0, Math.floor(weekTally()[k] - s.week.from[k])) : 0;
+  var weekPoints = () => 10 * weekGain(0) + 15 * weekGain(1) + 20 * weekGain(2);
+  var challenges = [
+    ["Double emergencies", "Twice as many night emergencies and ambulance calls.", "Treat # emergencies", 2, 40],
+    ["Crowded week", "50% more patients arrive.", "Treat # patients", 0, 250],
+    ["Boss week", "Boss visits give +100% income.", "Send the Boss # times", 3, 12],
+    ["Upgrade sale", "Room upgrades cost 20% less.", "Upgrade # times", 1, 20],
+    ["Night owls", "Night emergencies pay double.", "Treat # patients", 0, 200]
+  ];
+  var prizes = [10, 6, 4, 2, 1, 1];
+  function weekStep() {
+    const id = weekNow(), q = s.week;
+    if (q && id <= q.id) return;
+    let base = 400;
+    if (q) {
+      const points = weekPoints(), place = rivals.filter(([, x]) => q.base * x > points).length;
+      base = Math.max(400, Math.round(points * 1.1));
+      if (points) {
+        s.gems += prizes[place];
+        party(say2("Last week: place") + " " + (place + 1), "+" + prizes[place] + " " + say2("gems"));
+      }
+    }
+    s.week = { id, ch: id % challenges.length, base, from: weekTally(), won: false };
+  }
+  function rankPanel() {
+    const q = s.week, part = weekPart(), mine = weekPoints(), [title, rule, aim, key2, goal] = challenges[q.ch], at = Math.min(goal, weekGain(key2));
+    const list = [...rivals.map(([name, x]) => [name, Math.round(q.base * x * part)]), [sim.style.name, mine, true]].sort((a, b) => b[1] - a[1]);
+    const left = Math.ceil((1 - part) * 7);
+    return row("<b>Weekly challenge</b><br><em>" + title + "</em> \xB7 " + rule + "<br>" + aim.replace("#", goal) + " \xB7 " + at + " / " + goal + meter(at / goal * 100) + (q.won ? "<em>Done</em>" : btn("trophy", "Claim trophy \xB7 " + icon("gem", 18) + " 5", "buy", at < goal))) + row("<b>Hospital ranking</b><br>" + left + (left === 1 ? " day left" : " days left") + list.map(([name, n, me], i) => '<div class="flex rank' + (me ? " me" : "") + '"><b>' + (i + 1) + "</b><span>" + name + "</span><b>" + fmt(n) + "</b></div>").join("") + "<small>Patients give 10 points, upgrades 15 and emergencies 20. First place wins 10 gems.</small>") + (s.trophies?.length ? row("<b>Trophies</b> \xB7 " + s.trophies.length + "<br>Your trophies stand on the roof.") : "");
+  }
+  // Surgery: stop the marker inside the green zone, three times
+  var surg = null;
+  var surgPos = () => {
+    const k = (performance.now() - surg.start) / surg.pace % 2;
+    return k > 1 ? 2 - k : k;
+  };
+  var surgWait = () => Math.max(0, Math.ceil((sim.surgery || 0) - sim.clock));
+  function surgeryPanel() {
+    if (!surg) return btn("close", "Continue", "buy");
+    if (surg.n > 2) return row('<div class="big">' + surg.hit + " / 3</div>" + surg.text) + btn("close", "Continue", "buy");
+    return row("<b>Step " + (surg.n + 1) + " / 3 \xB7 " + ["Make the cut", "Fix the problem", "Close with stitches"][surg.n] + '</b><br>Tap when the marker is in the green zone.<div class="op"><i style="left:' + surg.zone + "%;width:" + surg.wide + '%"></i><b id="needle"></b></div>' + surg.text) + btn("cut", "Tap now!", "buy") + btn("close", "Stop", "buy blue");
+  }
+  function surgeryStep() {
+    surg.start = performance.now() + 300;
+    surg.pace = [1100, 900, 750][surg.n];
+    surg.wide = [26, 20, 16][surg.n];
+    surg.zone = 15 + Math.floor(Math.random() * 50);
+  }
+  function startSurgery() {
+    if (!count(8) || surgWait()) return;
+    surg = { n: 0, hit: 0, text: "" };
+    surgeryStep();
+    show("Surgery");
+  }
+  function cut() {
+    if (!surg || surg.n > 2) return;
+    const at = surgPos() * 100, ok = at >= surg.zone - 1 && at <= surg.zone + surg.wide + 1;
+    surg.hit += +ok;
+    surg.n++;
+    sound(ok ? 880 : 220);
+    surg.text = ok ? "<em>Perfect!</em>" : "Missed!";
+    if (surg.n > 2) {
+      sim.surgery = sim.clock + 90;
+      s.surgeries = (s.surgeries || 0) + 1;
+      surg.text = gainCoins((0.5 + surg.hit) * eventUnit()) + (surg.hit === 3 ? " \xB7 " + gainGems(1) : "");
+      xp(3);
+    } else surgeryStep();
+    show("Surgery", true);
+  }
+  // Room decoration
+  var decorParts = {
+    w: ["", "#f0a6b6", "#f2c879", "#9fd8a8", "#8fc4ee", "#b9a5e8", "#e8e2d4"],
+    f: ["", "#c99a6b", "#8fb6c9", "#e6c8a0", "#b5a4d6", "#9cc4a2", "#6f7f96"],
+    x: ["None", "Plant", "Lamp", "Aquarium", "Painting"]
+  };
+  function decorPanel() {
+    const r = s.rooms[focus];
+    if (!open(r)) return btn("close", "Continue", "buy");
+    const at = r.look || {}, price = free() ? "Free" : icon("coin", 16) + 150;
+    const colors = (k, title) => row("<b>" + title + '</b><div class="flex">' + decorParts[k].map((v, i) => '<button aria-label="' + title + " " + (i + 1) + '" data-a="look' + k + " " + i + '" style="flex:1;height:41px;color:#14283f;background:' + (v || "repeating-linear-gradient(45deg,#dfe7ef 0 6px,#aebdcd 6px 12px)") + '">' + (i === (at[k] || 0) ? "\u2714" : "") + "</button>").join("") + "</div>");
+    return row(icon(r.t, 32) + " <b>" + data[r.t][0] + "</b> \xB7 " + levelLabel(focus) + "<br>Each change costs " + price + ". The first choice is the original look.") + colors("w", "Walls") + colors("f", "Floor") + row('<b>Decor</b><div class="grid quick">' + decorParts.x.map((v, i) => btn("lookx " + i, v, i === (at.x || 0) ? "green" : "blue")).join("") + "</div>") + btn("close", "View hospital", "buy");
+  }
+  function drawDecor(r, u, y, w) {
+    const k = r.look?.x;
+    if (k === 1) {
+      R(u + 3, y + 29, 6, 6, "#c46f45");
+      R(u + 3, y + 29, 6, 1, "#e39463");
+      for (const [a, b] of [[1, 0], [4, -2], [7, 1], [3, -5], [6, -5]]) R(u + a + Math.sin(t + a) * 0.4, y + 23 + b, 3, 6, a % 2 ? "#2f9d6a" : "#45c487");
+    }
+    if (k === 2) {
+      R(u + 5, y + 20, 1, 15, D);
+      R(u + 3, y + 34, 5, 1, D);
+      R(u + 2, y + 15, 7, 5, "#ffd978");
+      R(u - 1 + 1, y + 20, 11, 9, "#fff2a82e");
+    }
+    if (k === 3) {
+      R(u + 2, y + 23, 14, 9, D);
+      R(u + 3, y + 24, 12, 7, "#4fb9e6");
+      R(u + 3, y + 30, 12, 1, "#f2d9a0");
+      for (let j = 0; j < 2; j++) {
+        const f = u + 4 + (Math.sin(t * (0.8 + j * 0.5) + j * 2) + 1) * 4;
+        R(f, y + 25 + j * 3, 3, 1, j ? "#ffce34" : "#ff7a4d");
+      }
+      R(u + 3, y + 32, 2, 3, D);
+      R(u + 13, y + 32, 2, 3, D);
+    }
+    if (k === 4) {
+      const x = u + w / 2 - 6;
+      R(x, y + 11, 13, 10, "#a86f3a");
+      R(x + 1, y + 12, 11, 8, "#9fdcf5");
+      R(x + 1, y + 17, 11, 3, "#4caf7a");
+      R(x + 8, y + 13, 2, 2, "#ffce34");
+      R(x + 3, y + 15, 4, 2, "#2f8a5c");
+    }
+  }
+  // Rooms at level 7 and 10 look richer
+  function drawRank(r, u, y, w) {
+    if (r.l < 7) return;
+    R(u, y + 34, w, 1, "#ffce34");
+    for (const x of [u + 2, u + w - 4]) {
+      R(x, y + 13, 2, 3, "#c98b1c");
+      R(x - 1, y + 10, 4, 3, "#fff2a8");
+      R(x - 2, y + 9, 6, 6, "#fff2a82e");
+    }
+    if (r.l < TOP) return;
+    R(u, y + 2, 1, 41, "#ffce34");
+    R(u + w - 1, y + 2, 1, 41, "#ffce34");
+    R(u, y + 42, w, 1, "#ffce34");
+    R(u + 6, y + 35, w - 12, 5, "#b32f4a");
+    R(u + 6, y + 35, w - 12, 1, "#ffce34");
+    R(u + 6, y + 39, w - 12, 1, "#ffce34");
+    for (let j = 0; j < 3; j++) {
+      const k = (t * 0.6 + j / 3) % 1;
+      if (k < 0.5) R(u + 6 + (j * 17 + Math.floor(t * 0.6 + j / 3) * 11) % (w - 12), y + 12 + j * 7, 2, 2, "#fff2a8");
+    }
+  }
+  // Roof
+  var roofParts = [["garden", "Roof garden", "+5% total income", 6e3], ["pad", "Helipad", "A VIP lands every 2 minutes", 9e3], ["sign", "Big light sign", "+15% patients", 7500]];
+  var roofHas = (k) => k === "pad" ? !!sim.pad : !!s.roof?.[k];
+  function roofPanel() {
+    return row("<b>Roof</b>" + roofParts.map(([k, name, text, price], i) => roofHas(k) ? "<br>" + name + " \xB7 <em>" + text + "</em>" : btn("roof " + i, name + " \xB7 " + (free() ? "Free" : icon("coin", 18) + fmt(price)) + "<small>" + text + "</small>", "buy choice blue")).join(""));
+  }
+  function roofStep() {
+    if (!sim.pad || tourStep() >= 0) return;
+    sim.heli ?? (sim.heli = sim.clock + 30);
+    if (sim.clock >= sim.heli) {
+      arrive("VIP");
+      sim.heli = sim.clock + 120;
+    } else if (sim.heli - sim.clock < 5 && !(sim.transfer > sim.clock - 5)) sim.transfer = sim.heli;
+  }
+  function drawRoof() {
+    if (s.floorJob && !s.floorJob.east && s.floorJob.target >= 0) return;
+    if (roofHas("garden")) {
+      const x0 = zoom > 1.6 && pan < 90 ? 196 : 76;
+      R(x0, roof - 10, 92, 5, "#8a5a3c");
+      R(x0, roof - 11, 92, 2, "#57b36c");
+      for (let j = 0; j < 7; j++) {
+        const x = x0 + 3 + j * 13, h = 6 + j * 5 % 7;
+        R(x, roof - 10 - h, 7, h, j % 2 ? "#2f9d6a" : "#45b87c");
+        R(x + 2, roof - 12 - h, 4, 3, "#6fd394");
+        R(x + 1 + j % 4, roof - 8 - h, 2, 2, ["#ff7eb0", "#ffce34", F][j % 3]);
+      }
+    }
+    if (roofHas("sign")) {
+      const on2 = ["#ffce34", "#ff7eb0", "#54caff"], x0 = (zoom > 1.6 && pan < 90 ? sim.pad ? 0 : -45 : 130) + 52;
+      for (let j = 0; j < 24; j++) {
+        const col = on2[(j + Math.floor(t * 4)) % 3];
+        R(x0 + j * 5.9, roof - 28, 3, 2, col);
+        R(x0 + j * 5.9, roof - 5, 3, 2, col);
+      }
+      for (let j = 0; j < 4; j++) {
+        const col = on2[(j + Math.floor(t * 4)) % 3];
+        R(x0 - 2, roof - 24 + j * 5, 2, 3, col);
+        R(x0 + 136, roof - 24 + j * 5, 2, 3, col);
+      }
+    }
+    (s.trophies || []).slice(-5).forEach((k, j) => {
+      const x = 352 + j * 9, y = roof - 6;
+      R(x + 1, y - 2, 5, 2, D);
+      R(x + 3, y - 5, 1, 3, "#c98b1c");
+      R(x + 1, y - 11, 5, 6, ["#ff8a65", "#ffce34", "#c79bff", "#54caff", "#9db7ff"][k]);
+      R(x, y - 10, 7, 2, "#ffe9a3");
+    });
+  }
+  // Light graphics: a finished room is drawn once a second and reused in between
+  var pics = new Map();
+  function roomFast(i, x, y) {
+    const r = s.rooms[i];
+    if (!s.low || !open(r) || pick >= 0 || move >= 0) return room(i, x, y);
+    const w = pitch * (r.span || 1), sx = canvas.width / world() * zoom, sy = canvas.height / H;
+    const key2 = [r.t, r.l, r.reno, r.span, sx.toFixed(3), r.look?.w, r.look?.f, lang, s.city].join();
+    let q = pics.get(i);
+    if (!q || q.key !== key2 || t - q.at > 1 || t < q.at) {
+      if (pics.size > 120) pics.clear();
+      const pic = q?.pic || document.createElement("canvas"), screen = c;
+      pic.width = Math.ceil((w + 1) * sx);
+      pic.height = Math.ceil(44 * sy);
+      c = pic.getContext("2d");
+      c.setTransform(sx, 0, 0, sy, 0, 0);
+      try {
+        room(i, 0, 0);
+      } finally {
+        c = screen;
+      }
+      q = { key: key2, at: t - i % 9 / 20, pic };
+      pics.set(i, q);
+    }
+    c.drawImage(q.pic, x, y, q.pic.width / sx, q.pic.height / sy);
+  }
+  // Street life grows with the hospital
+  function streetLife() {
+    if (s.low) return;
+    let y = ground + 20, x = (t * 33 + 120) % (world() + 90) - 55;
+    R(x, y - 8, 44, 13, "#d9dfe8");
+    R(x + 32, y - 3, 15, 8, "#d9dfe8");
+    R(x, y - 10, 36, 3, "#e8455a");
+    R(x, y + 1, 47, 2, "#ffce34");
+    R(x, y + 3, 47, 2, "#2c7fd6");
+    for (let j = 0; j < 5; j++) R(x + 2 + j * 6, y - 6, 5, 5, "#33506e");
+    R(x + 45, y - 2, 2, 3, "#fff2a8");
+    for (const u of [x + 5, x + 35]) {
+      R(u, y + 3, 7, 7, D);
+      R(u + 2, y + 5, 3, 3, F);
+    }
+    x = world() + 30 - (t * 27 + 300) % (world() + 110);
+    y = ground + 35;
+    R(x, y - 7, 15, 11, "#2fa87a");
+    R(x - 1, y - 9, 18, 2, "#ffce34");
+    R(x + 2, y - 5, 7, 5, "#bfe9ff");
+    R(x - 8, y - 2, 9, 4, "#e8455a");
+    R(x - 6, y - 8, 4, 6, "#f0a040");
+    R(x - 6, y - 11, 4, 4, D);
+    for (const u of [x - 9, x + 9]) R(u, y + 2, 6, 6, D);
+    const n = count();
+    [[8, 244, "#ff7a4d", "FISHBALL"], [14, 395, "#54b8e8", "TAHO"], [20, 290, "#ffce34", "KAPE"], [28, 340, "#ff7eb0", "PRUTAS"]].forEach(([need, u, col, name], k) => {
+      if (n < need) return;
+      const v = ground + 13;
+      for (let j = 0; j < 6; j++) R(u + j * 5, v - 19, 5, 4, j % 2 ? F : col);
+      R(u + 1, v - 15, 1, 12, D);
+      R(u + 28, v - 15, 1, 12, D);
+      R(u, v - 7, 30, 6, col);
+      R(u, v - 7, 30, 1, F);
+      label(name, u + 15, v - 2, 4, D);
+      R(u + 4, v - 1, 4, 4, D);
+      R(u + 22, v - 1, 4, 4, D);
+      for (let j = 0; j < 4; j++) R(u + 5 + j * 6, v - 9, 4, 2, ["#c98f58", F, "#8a5a3c", "#57b36c"][(k + j) % 4]);
+      const q = (t * 0.7 + k * 0.3) % 1;
+      R(u + 12 + Math.sin(t * 3) * 2, v - 11 - q * 6, 2, 2, "rgba(255,255,255," + 0.6 * (1 - q) + ")");
+    });
+  }
+  // Boss wardrobe
+  var bossPrices = { extra3: 8, extra4: 10, wear1: 8, wear2: 12, wear3: 15, pet1: 15, pet2: 15, pet3: 20 };
+  var bossOwns = (id) => !bossPrices[id] || (bossOf().own || []).includes(id);
+  function bossDress(x, y, dir, speed) {
+    const b = bossOf(), bob = speed ? Math.abs(Math.sin(t * 9)) : 0;
+    if (b.wear === 1) {
+      R(x - 5, y - 9, 3, 8, F);
+      R(x + 2, y - 9, 3, 8, F);
+      R(x - 1, y - 9, 1, 3, "#54caff");
+    }
+    if (b.wear === 2) {
+      R(x - 4, y - 9, 8, 7, "#f3e6c4");
+      for (let j = 0; j < 3; j++) R(x - 1, y - 8 + j * 2, 2, 1, "#c9a25c");
+    }
+    if (b.wear === 3) {
+      R(x - dir * 5 - 2, y - 10, 4, 10 - bob, "#d8344f");
+      R(x - 4, y - 10, 8, 2, "#ffce34");
+    }
+    if (b.extra === 3) {
+      R(x - 5, y - 20, 11, 2, "#ff7eb0");
+      for (const j of [-5, -1, 3]) R(x + j, y - 21, 3, 3, j === -1 ? "#ffce34" : F);
+    }
+    if (b.extra === 4) {
+      R(x - 8, y - 20, 17, 2, "#a8743f");
+      R(x - 4, y - 25, 9, 5, "#c08a50");
+      R(x - 4, y - 21, 9, 1, "#5b3520");
+    }
+    const pet = b.pet || 0, u = x - dir * 15, v = y - bob;
+    if (pet === 3) {
+      R(u - 3, v - 5, 7, 4, "#ffe066");
+      R(u + dir * 2 - 1, v - 9, 4, 4, "#ffe066");
+      R(u + dir * 4, v - 7, 2, 1, "#ff8a3c");
+      R(u - 1, y - 1, 1, 1, "#ff8a3c");
+      R(u + 1, y - 1, 1, 1, "#ff8a3c");
+    } else if (pet) {
+      const col = pet === 1 ? "#c98f58" : "#8c8f9c";
+      R(u - 4, v - 5, 8, 3, col);
+      R(u + dir * 4 - 2, v - 9, 5, 5, col);
+      R(u + dir * 4 - 2, v - 11, 1, 2, pet === 1 ? "#7a4a2a" : col);
+      R(u + dir * 4 + 2, v - 11, 1, 2, pet === 1 ? "#7a4a2a" : col);
+      R(u + dir * 5, v - 7, 1, 1, D);
+      R(u - 4, v - 2, 1, 2, col);
+      R(u + 3, v - 2, 1, 2, col);
+      R(u - dir * 5, v - 8 + Math.sin(t * 10), 1, 4, col);
+    }
+  }
+  // Branch managers
+  function collectBranch(since) {
+    if (!s.manager || gameMode()) return 0;
+    const minutes = clamp((Date.now() - since) / 6e4, 0, 480), coins = Math.floor(rate() * 0.3 * minutes);
+    if (coins < 1) return 0;
+    book("Revenue", coins);
+    s.earned += coins;
+    return coins;
+  }
+  // Save backup: every hospital on this device in one code
+  var saveKeys = ["", "-1", "-2", "-3", "-c1", "-c2"].map((v) => "pixel-hospital-tycoon-v1" + v);
+  var frozen = false, incoming = null;
+  function backupCode() {
+    save();
+    const saves = {};
+    for (const k of saveKeys) {
+      let v = memory[k];
+      try {
+        v = localStorage.getItem(k) || v;
+      } catch {
+      }
+      if (k === key) v = JSON.stringify(s);
+      if (v) saves[k] = JSON.parse(v);
+    }
+    const bytes = new TextEncoder().encode(JSON.stringify({ current: key, saves }));
+    let text = "";
+    for (let j = 0; j < bytes.length; j += 8192) text += String.fromCharCode(...bytes.subarray(j, j + 8192));
+    return "PHT1." + btoa(text);
+  }
+  // Saved text is shown in menus, so markup characters are never restored
+  var clean = (v) => typeof v === "string" ? v.replace(/[<>&"]/g, "") : Array.isArray(v) ? v.map(clean) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== "__proto__").map(([k, x]) => [clean(k), clean(x)])) : v;
+  function readBackup(code) {
+    try {
+      const [head, body] = code.replace(/\s+/g, "").split(".");
+      if (head !== "PHT1") return null;
+      const box = clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(body), (v) => v.charCodeAt(0)))));
+      const list = Object.entries(box.saves).filter(([k]) => saveKeys.includes(k));
+      const whole = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
+      const good = ([, v]) => v && whole(v.floors, 1, 200) && Array.isArray(v.rooms) && v.rooms.length <= 7e3 && v.rooms.every((r) => r == null || r.parent != null || whole(r.t, 0, data.length - 1) && whole(r.l, 1, TOP)) && ["cash", "gems", "xp", "treated"].every((k) => Number.isFinite(v[k]));
+      return list.length && list.every(good) ? { current: list.some(([k]) => k === box.current) ? box.current : list[0][0], saves: Object.fromEntries(list) } : null;
+    } catch {
+      return null;
+    }
+  }
+  function backupPanel() {
+    if (incoming) return row("<b>Replace the progress on this device?</b>" + Object.entries(incoming.saves).map(([k, v]) => "<br>" + (v.city ? cities[v.city]?.[0] || "Cebu" : campaigns[v.play || 0]) + " \xB7 Level " + Math.min(50, 1 + Math.floor(v.xp / 30)) + " \xB7 " + fmt(v.cash) + " coins").join("") + "<br>Your current hospitals will be overwritten.") + btn("restoreYes", "Replace my progress", "buy red") + btn("restoreNo", "Keep what I have", "buy blue");
+    return row("Your progress lives only in this browser. Keep a copy, or use it to move to another phone.") + btn("backupCopy", "Copy backup code", "buy") + btn("backupFile", "Download backup file", "buy blue") + row('<b>Load a backup</b><br><label>Paste your code here<textarea id="backupText" rows="3" spellcheck="false" autocomplete="off"></textarea></label>' + btn("backupRead", "Load code", "buy blue") + '<label>Or choose a file<input id="backupPick" type="file" accept=".txt,text/plain"></label>');
+  }
+  function loadBackup(code) {
+    incoming = readBackup(code);
+    if (!incoming) return notify("This backup cannot be read");
+    show("Backup");
+  }
+  function restoreBackup() {
+    if (!incoming) return;
+    const old = {};
+    try {
+      for (const k of saveKeys) old[k] = localStorage.getItem(k);
+      for (const k of saveKeys) if (incoming.saves[k]) localStorage.setItem(k, JSON.stringify(incoming.saves[k]));
+      else localStorage.removeItem(k);
+      localStorage.setItem("hospital-current", incoming.current);
+      localStorage.setItem("hospital-city", /-c(\d)$/.exec(incoming.current)?.[1] || 0);
+    } catch {
+      for (const k in old) try {
+        old[k] == null ? localStorage.removeItem(k) : localStorage.setItem(k, old[k]);
+      } catch {
+      }
+      return notify("This device blocked the save");
+    }
+    frozen = true;
+    location.reload();
+  }
+  async function copyBackup() {
+    const code = backupCode();
+    try {
+      await navigator.clipboard.writeText(code);
+      notify("Backup code copied!");
+    } catch {
+      const el = $("#backupText");
+      if (!el) return;
+      el.value = code;
+      el.select();
+      notify(document.execCommand("copy") ? "Backup code copied!" : "Copy the code from the box");
+    }
+  }
+  function saveBackupFile() {
+    const url = URL.createObjectURL(new Blob([backupCode()], { type: "text/plain" }));
+    Object.assign(document.createElement("a"), { href: url, download: "pixel-hospital-backup.txt" }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 5e3);
+    notify("Backup saved to your downloads");
+  }
+  // Buttons added in 6.0
+  function action6(a, i) {
+    const pay2 = (n) => !free() && s.cash < n ? (notify("Need more coins"), false) : (book("Projects", n), true);
+    const seen = (k) => s.hints = [...new Set([...s.hints || [], k])];
+    if (a === "hintGo" || a === "hintNo") {
+      const q = hintNow();
+      if (q) {
+        seen(q[0]);
+        if (a === "hintGo") show(q[5]);
+        else hud();
+      }
+    } else if (["Story", "Ambulances", "Ranking", "Decorate", "Backup"].includes(a)) {
+      storyResult = "";
+      incoming = null;
+      show(a);
+    } else if (a === "sendCar") sendCar();
+    else if (a === "car") {
+      if (fleet().n < 4 && pay2(carPrice())) {
+        s.fleet = { ...fleet(), n: fleet().n + 1 };
+        seen("cars");
+        show("Ambulances", true);
+      }
+    } else if (a === "engine") {
+      if (fleet().v < 5 && pay2(enginePrice())) {
+        s.fleet = { ...fleet(), v: fleet().v + 1 };
+        show("Ambulances", true);
+      }
+    } else if (a === "tale") tellStory(i);
+    else if (a === "trophy") {
+      const q = s.week, v = challenges[q.ch];
+      if (!q.won && weekGain(v[3]) >= v[4]) {
+        q.won = true;
+        (s.trophies ?? (s.trophies = [])).push(q.ch);
+        s.gems += 5;
+        party(say2("Trophy won!"), "+5 " + say2("gems"));
+        show("Ranking", true);
+      }
+    } else if (a === "surgery") startSurgery();
+    else if (a === "cut") cut();
+    else if (/^look[wfx]$/.test(a)) {
+      const r = s.rooms[focus], k = a[4];
+      if (open(r) && decorParts[k][i] != null && (r.look?.[k] || 0) !== i && pay2(150)) {
+        r.look = { ...r.look, [k]: i };
+        show("Decorate", true);
+      }
+    } else if (a === "roof") {
+      const v = roofParts[i];
+      if (v && !roofHas(v[0]) && pay2(v[3])) {
+        if (v[0] === "pad") sim.pad = true;
+        else s.roof = { ...s.roof, [v[0]]: true };
+        notify("Your roof looks great!");
+        show("Floor", true);
+      }
+    } else if (a === "manager") {
+      if (!s.manager && pay2(25e3)) {
+        s.manager = true;
+        show("Cities", true);
+      }
+    } else if (a === "low") {
+      s.low = !s.low;
+      resize();
+      show("Settings", true);
+    } else if (a === "backupCopy") copyBackup();
+    else if (a === "backupFile") saveBackupFile();
+    else if (a === "backupRead") loadBackup($("#backupText").value);
+    else if (a === "restoreYes") restoreBackup();
+    else if (a === "restoreNo") {
+      incoming = null;
+      show("Backup");
+    } else return false;
+    return true;
+  }
   // Random events: a short story with choices. Ignoring one never costs anything.
   var eventResult = "";
   var buzzing = () => sim.clock < (sim.buzz || 0);
@@ -6747,9 +7694,9 @@ nav button {
   function eventHud() {
     const el = $("#event"), mood = moodNow(), q = sim.event;
     const effect = mood !== 1 ? (mood > 1 ? "+" : "\u2212") + Math.round(Math.abs(mood - 1) * 100) + "% income \xB7 " + Math.ceil(sim.mood.end - sim.clock) + "s left" : buzzing() ? "+50% patients \xB7 " + Math.ceil(sim.buzz - sim.clock) + "s left" : "";
-    const rush = !q && sim.rush, lines = !q && !rush && crowded();
-    el.hidden = !!mode || tourStep() >= 0 || !q && !rush && !lines && !effect;
-    set("#event", q ? '<div class="tour">' + icon(events[q.k].icon, 34) + "<span><b>" + events[q.k].title + "</b>Your decision, Boss!</span>" + btn("Event", "Open") + "</div>" : rush ? '<div class="tour">' + icon(5, 34) + "<span><b>" + rushes[rush.k][0] + "</b>Treated " + Math.min(rush.n, rush.aim) + " / " + rush.aim + " \xB7 " + Math.max(0, Math.ceil(rush.end - sim.clock)) + "s left" + meter(Math.min(100, rush.n / rush.aim * 100)) + "</span></div>" : lines ? '<div class="tour">' + icon(18, 34) + "<span><b>Long elevator lines</b>Upgrade speed or capacity.</span>" + btn("crowd", "Open") + "</div>" : effect ? '<div class="effect">' + effect + "</div>" : "");
+    const rush = !q && sim.rush, lines = !q && !rush && crowded(), side = !mode && tourStep() < 0 && !q && !rush && !lines ? sideCard() : "";
+    el.hidden = !!mode || tourStep() >= 0 || !q && !rush && !lines && !side && !effect;
+    set("#event", q ? '<div class="tour">' + icon(events[q.k].icon, 34) + "<span><b>" + events[q.k].title + "</b>Your decision, Boss!</span>" + btn("Event", "Open") + "</div>" : rush ? '<div class="tour">' + icon(5, 34) + "<span><b>" + rushes[rush.k][0] + "</b>Treated " + Math.min(rush.n, rush.aim) + " / " + rush.aim + " \xB7 " + Math.max(0, Math.ceil(rush.end - sim.clock)) + "s left" + meter(Math.min(100, rush.n / rush.aim * 100)) + "</span></div>" : lines ? '<div class="tour">' + icon(18, 34) + "<span><b>Long elevator lines</b>Upgrade speed or capacity.</span>" + btn("crowd", "Open") + "</div>" : side ? side : effect ? '<div class="effect">' + effect + "</div>" : "");
   }
   function eventPanel() {
     const q = sim.event;
@@ -6855,7 +7802,12 @@ nav button {
     ["Loyal Boss", "Reach a #-day streak", 7, () => s.daily?.streak, "gem"],
     ["Millionaire", "Earn # coins", 1e6, () => s.earned, "coin"],
     ["Boss level", "Reach level #", 20, () => lv(), "star"],
-    ["Scientist", "Finish # research projects", 10, () => studyCount(), 29]
+    ["Scientist", "Finish # research projects", 10, () => studyCount(), 29],
+    ["First responder", "Answer # ambulance calls", 20, () => s.calls || 0, 5],
+    ["Steady hands", "Finish # surgeries", 15, () => s.surgeries || 0, 8],
+    ["Good heart", "Finish # patient stories", 3, () => s.tales || 0, 2],
+    ["Champion", "Win # weekly trophies", 3, () => (s.trophies || []).length, "Goals"],
+    ["Top class", "Upgrade a room to level #", 10, () => Math.max(...s.rooms.map((r) => open(r) ? r.l : 0)), "star"]
   ];
   var badgeAt = (v) => Math.floor(v[3]() || 0);
   function awardBadges() {
@@ -6883,6 +7835,7 @@ nav button {
   }
   function bossActor(x, y, dir, speed, talk) {
     actor(x, y, BOSS, true, dir, speed, talk, "", 10);
+    bossDress(x, y, dir, speed);
     if (bossOf().extra === 2) {
       R(x - 4, y - 23, 9, 3, "#ffce34");
       for (const j of [-4, 0, 4]) R(x + j, y - 25, 1, 2, "#ffce34");
@@ -6923,7 +7876,7 @@ nav button {
     const x = p.z % 1 ? stairX(p.z) : p.x, y = floorY(p.z) - 1;
     p.screen = [x, y];
     bossActor(x, y, p.moving || p.z % 1 ? p.dir || 1 : 1, p.moving || p.z % 1 ? 1 : 0, false);
-    label("BOSS", x, y - (bossOf().extra === 2 ? 27 : 23), 7, "#ffd733");
+    label("BOSS", x, y - (bossOf().extra === 2 || bossOf().extra === 4 ? 27 : 23), 7, "#ffd733");
   }
   function bossPortrait() {
     const el = $("#avatar");
@@ -6942,14 +7895,18 @@ nav button {
     const b = bossOf(), swatch = (k, title) => row(
       "<b>" + title + '</b><div class="flex">' + bossParts[k].map((v, i) => '<button aria-label="' + title + " " + (i + 1) + '" data-a="boss' + k + " " + i + '" style="flex:1;height:41px;background:' + v + ';color:' + (i === b[k] ? "white;text-shadow:0 0 3px #000,0 0 3px #000" : "white") + '">' + (i === b[k] ? "\u2714" : "") + "</button>").join("") + "</div>"
     ), choice = (k, title) => row(
-      "<b>" + title + '</b><div class="grid quick">' + bossParts[k].map((v, i) => btn("boss" + k + " " + i, v, i === b[k] ? "green" : "blue")).join("") + "</div>"
+      "<b>" + title + '</b><div class="grid quick">' + bossParts[k].map((v, i) => btn("boss" + k + " " + i, v + (bossOwns(k + i) ? "" : " \xB7 " + icon("gem", 16) + bossPrices[k + i]), i === (b[k] || 0) ? "green" : "blue")).join("") + "</div>"
     );
-    return '<div class="portrait" id="bossCard"><canvas id="avatar" width="48" height="32"></canvas><span id="bossTitle">' + bossName() + "<br><small>Hospital owner</small></span></div>" + row('<label>Your name<input id="bossName" maxlength="12" autocomplete="off" value="' + b.name + '"></label>') + swatch("skin", "Skin") + choice("cut", "Hair style") + swatch("hair", "Hair color") + swatch("suit", "Suit") + choice("extra", "Accessory") + btn("close", "View hospital", "buy");
+    return '<div class="portrait" id="bossCard"><canvas id="avatar" width="48" height="32"></canvas><span id="bossTitle">' + bossName() + "<br><small>Hospital owner</small></span></div>" + row('<label>Your name<input id="bossName" maxlength="12" autocomplete="off" value="' + b.name + '"></label>') + swatch("skin", "Skin") + choice("cut", "Hair style") + swatch("hair", "Hair color") + swatch("suit", "Suit") + choice("extra", "Accessory") + choice("wear", "Outfit") + choice("pet", "Pet") + btn("close", "View hospital", "buy");
   }
   panel.addEventListener("input", (e) => {
     if (e.target.id === "volume") {
       s.volume = e.target.value / 100;
       return sound(660);
+    }
+    if (e.target.id === "backupPick") {
+      e.target.files[0]?.text().then(loadBackup);
+      return;
     }
     if (e.target.dataset.staff) {
       const b = sim.staff.find((v) => v.id === +e.target.dataset.staff), name = e.target.value.replace(/[<>&"]/g, "").trim().slice(0, 12);
@@ -7016,7 +7973,7 @@ nav button {
     addEventListener("appinstalled", () => installer = null);
   }
   function settingsExtra() {
-    return btn("Boss", "Customize your character", "buy blue") + row('<label>Volume<input id="volume" type="range" min="0" max="100" value="' + Math.round(volume() * 100) + '"></label>') + btn("decor", "Holiday decorations \xB7 " + (s.decor === false ? "Off" : "On"), "buy blue") + btn("language", "Language \xB7 " + (lang === "tl" ? "Tagalog" : "English"), "buy blue") + btn("music", "Music \xB7 " + (s.music === false ? "Off" : "On"), "buy") + (installer ? btn("install", "Install on this device", "buy blue") : matchMedia("(display-mode: standalone)").matches || !/^http/.test(location.protocol) ? "" : row("To install, open your browser menu and choose Add to Home Screen. The game also works offline after your first visit."));
+    return btn("Boss", "Customize your character", "buy blue") + row('<label>Volume<input id="volume" type="range" min="0" max="100" value="' + Math.round(volume() * 100) + '"></label>') + btn("decor", "Holiday decorations \xB7 " + (s.decor === false ? "Off" : "On"), "buy blue") + btn("Backup", "Save backup", "buy blue") + btn("low", "Graphics \xB7 " + (s.low ? "Light" : "Full"), "buy blue") + btn("language", "Language \xB7 " + (lang === "tl" ? "Tagalog" : "English"), "buy blue") + btn("music", "Music \xB7 " + (s.music === false ? "Off" : "On"), "buy") + (installer ? btn("install", "Install on this device", "buy blue") : matchMedia("(display-mode: standalone)").matches || !/^http/.test(location.protocol) ? "" : row("To install, open your browser menu and choose Add to Home Screen. The game also works offline after your first visit."));
   }
   function moreAction(a, i) {
     const pay2 = (n) => !free() && s.cash < n ? (notify("Need more coins"), false) : (book("Projects", n), true);
@@ -7024,6 +7981,7 @@ nav button {
       eventResult = "";
       if (sim.event) show("Event");
     } else if (a === "choose") chooseEvent(i);
+    else if (action6(a, i)) return true;
     else if (a === "study") startStudy(i);
     else if (a === "crowd") {
       sim.crowd = -6;
@@ -7044,7 +8002,13 @@ nav button {
     else if (a === "Boss") show("Boss");
     else if (a.startsWith("boss")) {
       const k = a.slice(4);
-      bossOf()[k] = clamp(i, 0, bossParts[k].length - 1);
+      if (!bossParts[k]?.[i]) return true;
+      if (!bossOwns(k + i)) {
+        if (s.gems < bossPrices[k + i]) return notify("Need more gems"), true;
+        s.gems -= bossPrices[k + i];
+        bossOf().own = [...bossOf().own || [], k + i];
+      }
+      bossOf()[k] = i;
       show("Boss", true);
     } else if (a === "language") {
       lang = lang === "tl" ? "en" : "tl";
@@ -7325,6 +8289,7 @@ nav button {
     if (dt > 60) away = Math.floor(coins);
     daily();
     awardBadges();
+    weekStep();
     let old = Math.floor(s.treated / 10), changed = false;
     s.rooms.forEach((r, i) => {
       if (!r) return;
@@ -7343,6 +8308,8 @@ nav button {
       "Goals",
       "Event",
       "Achievements",
+      "Ambulances",
+      "Ranking",
       "Room",
       "Operations",
       "Response",
@@ -7394,7 +8361,7 @@ nav button {
   function resize() {
     scale = main.clientWidth / world() * zoom;
     H = main.clientHeight / scale;
-    let d = Math.min(3, devicePixelRatio || 1);
+    let d = Math.min(s.low ? 1.5 : 3, devicePixelRatio || 1);
     canvas.width = main.clientWidth * d;
     canvas.height = main.clientHeight * d;
     c.setTransform(
@@ -7965,6 +8932,8 @@ nav button {
   function roomFlourish(i, r, u, y) {
     if (!open(r)) return;
     const w = pitch * (r.span || 1) - 2, k = (t - popped[i]) / 1.4;
+    drawRank(r, u, y, w);
+    drawDecor(r, u, y, w);
     if (k >= 0 && k < 1) {
       R(u + k * w * 1.2 - 8, y + 2, Math.max(0, Math.min(10, w - k * w * 1.2 + 8)), 40, "rgba(255,250,205," + 0.7 * (1 - k) + ")");
       for (let j = 0; j < 12; j++) R(u + w / 2 + Math.cos(j * 0.52) * k * w * 0.55, y + 22 + Math.sin(j * 0.52) * k * 22, 2, 2, ["#ffce34", F, "#37dd94"][j % 3]);
@@ -8030,11 +8999,11 @@ nav button {
         "#c9a25c",
         "#9a84d6"
       ][k];
-      R(0, 0, 63, 42, sim.style.wall || col);
+      R(0, 0, 63, 42, decorParts.w[r.look?.w || 0] || sim.style.wall || col);
       R(0, 0, 63, 25, "#ffffff96");
       R(0, 0, 63, 3, "#334d6a24");
       R(19, 1, 24, 2, F);
-      R(0, 32, 63, 10, sim.style.tile || "#afc3d3");
+      R(0, 32, 63, 10, decorParts.f[r.look?.f || 0] || sim.style.tile || "#afc3d3");
       R(0, 32, 63, 1, F);
       for (let j = 0; j < 6; j++) R(11 * j, 33, 1, 9, "#819ab455");
       R(4, 6, 16, 15, "#6796af");
@@ -8133,7 +9102,7 @@ nav button {
           r.t === 13 ? "#54caff" : r.t === 14 ? "#ff9b43" : { 24: "#ff7eb0", 25: "#54caff", 26: "#9db7ff", 27: "#37dd94", 29: "#c79bff" }[r.t] || "#ffce34"
         );
         label((v === "LAB" ? "" : "+") + v, 17, 6, 6, F);
-        if (r.l < 5 && s.cash >= cost(i)) {
+        if (r.l < TOP && s.cash >= cost(i)) {
           R(39, 0, 10, 10, "#087b59");
           R(40, 0, 8, 8, "#22c777");
           R(43, 2, 2, 5, F);
@@ -8876,7 +9845,7 @@ nav button {
       for (let n = 0; n < 7; n++) {
         let i = j * 7 + n, r = s.rooms[i], u = base + pitch * n;
         if (r?.parent != null) continue;
-        room(i, u, y + 2);
+        roomFast(i, u, y + 2);
         roomFlourish(i, r, u, y);
         if (open(r)) {
           c.save();
@@ -8957,7 +9926,7 @@ nav button {
     R(b + 6, y - 10, 7, 5, D);
     R(b + 10, y - 9, 4, 2, "#b1edff");
     if (hazard(3)) R(0, y - 17, world(), 26, "#458bd687");
-    for (let j = 0; j < 5; j++) {
+    for (let j = 0; j < (s.low ? 1 : 5); j++) {
       let xx = world() + 40 - (t * (7 + j) + j * 98) % (world() + 60), yy = ground + 12;
       actor(xx, yy, 62 + j, false, -1, 1, false);
       if (j % 3 === 0) {
@@ -9114,7 +10083,7 @@ nav button {
   }
   function suite(i, r) {
     const k = r.t, w = pitch * r.span - 2, clinical = [2, 5, 8, 9, 11].includes(k);
-    const tone = sim.style.wall || {
+    const tone = decorParts.w[r.look?.w || 0] || sim.style.wall || {
       2: "#66a9d3",
       5: "#e67674",
       9: "#9b8adb",
@@ -9127,7 +10096,7 @@ nav button {
     R(0, 0, w, 23, "#ffffff9c");
     R(0, 0, w, 2, "#2a507433");
     R(0, 30, w, 2, "#507293");
-    R(0, 32, w, 9, sim.style.tile || "#b8cfdc");
+    R(0, 32, w, 9, decorParts.f[r.look?.f || 0] || sim.style.tile || "#b8cfdc");
     R(0, 32, w, 1, F);
     for (let x = 3; x < w; x += 12) R(x, 33, 1, 7, "#7394af4d");
     for (let x of [11, w - 29]) {
@@ -9382,12 +10351,14 @@ nav button {
       );
       c.restore();
     }
+    drawRoof();
     floorOpened();
-    holidayDecor();
+    if (!s.low) holidayDecor();
     c.save();
     entrance();
     cityMotion();
-    for (let j = 0; j < 7; j++)
+    streetLife();
+    for (let j = 0; j < (s.low ? 2 : 7); j++)
       actor(
         (t * (9 + j * 2) + j * 79) % 550 - 12,
         ground + 11,
@@ -9415,6 +10386,7 @@ nav button {
   }
   var prev = performance.now();
   function draw(now2) {
+    if (s.low && now2 - prev < 30) return requestAnimationFrame(draw);
     let wall = clamp((now2 - prev) / 1e3, 0, 0.24);
     prev = now2;
     let dt = wall * pace;
@@ -9431,6 +10403,7 @@ nav button {
     previewRoom();
     if (mode === "Person") portrait();
     if (mode === "Boss") bossPortrait();
+    if (mode === "Surgery" && surg && $("#needle")) $("#needle").style.left = surgPos() * 100 + "%";
     if (ghost) {
       let gx = ghost.x / scale + pan, gy = ghost.y / scale;
       let w = pitch * (s.rooms[ghost.i]?.span || 1);
@@ -9605,7 +10578,7 @@ nav button {
     else aim = Math.max(bottom(), Math.min(maxCam(), aim - e.deltaY * 0.35));
   };
   window.onkeydown = (e) => {
-    if (e.target.tagName === "INPUT") return;
+    if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
     if (e.key === "Escape") act("close");
     if (e.key === "b") act("Build");
     if (e.key === "r") act("Rooms");
