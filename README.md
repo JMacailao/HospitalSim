@@ -1,4 +1,4 @@
-# Pixel Hospital Tycoon 7.0
+# Pixel Hospital Tycoon 7.1
 
 Open index.html in a browser. The game is self-contained and stores each mode in local browser storage. Use the same browser and address to resume a save.
 
@@ -10,7 +10,7 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 - Under Supply, build a Generator, Water Station or Crew Office. When builders are busy, new projects wait in order. Tap the stairs to add a lift. Choose Floor → View stairs & elevator for a close-up.
 - Build a Marketing Office under Service to attract more patients. Each level adds 20% more arrivals. Add clinics and beds to keep up.
 - Customize your own character under Settings, or tap the Boss walking around the hospital. Staff and patients call you Boss.
-- Claim a daily bonus and three missions under Goals. There are 42 goals, 29 achievements and 50 levels.
+- Claim a daily bonus and three missions under Goals. There are 42 goals, 30 achievements and 50 levels.
 - Patients have illnesses. Treating them in the right rooms pays more. Build shows which rooms they ask for.
 - Run ad campaigns from a Marketing Office. Upgrade elevator speed and capacity under Floor.
 - Switch the menus between English and Tagalog, or turn music off, under Settings. The game can be installed and played offline.
@@ -25,6 +25,7 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 - Build a separate parking building under Floor, up to 6 decks. Each deck adds 2% income and 4% more patients.
 - Under Floor, build an ambulance garage on the left side, a staff dormitory, and car chargers, a motorcycle area and VIP spaces for the parking building.
 - Tap a patient with a ? and choose the right room for a bonus. Play the medicine game in a Pharmacy.
+- Build a Server Room under Supply for more total income. Supply rooms sometimes break down: tap one and play a short game, use a gem, or watch a pretend ad to fix it.
 - Disaster days (under Goals) bring a typhoon, fire or dengue season. Prepare three things, then treat patients for a score.
 - Food Court, Gift Shop and Mini Mart earn more when the hospital is busy and on floor 1.
 - Smart upgrade under Rooms upgrades the cheapest rooms first, up to a share of your coins.

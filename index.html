@@ -638,6 +638,49 @@ button.blue,
   font-size: 16px;
   resize: none;
 }
+.op .hot {
+  background: linear-gradient(90deg, #ffce34, #ff4f4f);
+}
+.big2 {
+  min-height: 72px;
+  font-size: 20px;
+  touch-action: manipulation;
+}
+.tv {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 12px;
+  border: 5px solid #16283f;
+  border-radius: 9px;
+  background: #fff3cc;
+  color: #203856;
+  text-align: center;
+}
+.tv b {
+  font-size: 20px;
+}
+.wires {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+.wires span {
+  flex: 1;
+  padding: 10px 0;
+  border-radius: 6px;
+  color: #14233a;
+  font-weight: bold;
+  text-align: center;
+}
+.wires .on {
+  outline: 3px solid #fff;
+}
+.wirepad .buy {
+  color: #14233a;
+  text-shadow: none;
+}
 #fly {
   position: absolute;
   inset: 0;
@@ -2686,6 +2729,15 @@ nav button {
           disc(19, 18, 4, gold);
           r(18, 16, 2, 5, orange);
           break;
+        case 33:
+          box(3, 1, 18, 22, "#33415c", ink);
+          for (let y = 4; y < 20; y += 5) {
+            r(5, y, 14, 3, "#56677c");
+            r(6, y + 1, 2, 1, mint);
+            r(9, y + 1, 2, 1, blue);
+            r(15, y + 1, 2, 1, y > 12 ? rose : gold);
+          }
+          break;
         case 30:
           disc(12, 14, 9, ink);
           r(3, 12, 19, 3, white);
@@ -2857,7 +2909,7 @@ nav button {
     return '<div class="grid catalogue">' + data.map(([name, k, v, e, p, w, l, sec], i) => {
       if (i === 18 || cat && cat !== k) return "";
       const n = count(i), width = roomWidth(i), lock = !free() && (lv() < l ? "Level " + l : rank() < stars(i) ? stars(i) + " stars" : ""), short = !free() && s.cash < v;
-      const info = e ? "+" + fmt(e * (width + 1) / 2) + "/min" : i >= 24 && i < 30 ? perk(i, 1) : [
+      const info = e ? "+" + fmt(e * (width + 1) / 2) + "/min" : i >= 24 && !isShop(i) ? perk(i, 1) : [
         "+16 power",
         "+16 water",
         "+1 builder",
@@ -3589,7 +3641,8 @@ nav button {
     ["Research Center", 3, 5200, 0, 4, 2, 3, 14, "\u{1F9EA}"],
     ["Food Court", 3, 4200, 1700, 2, 2, 2, 10, "\u{1F35C}"],
     ["Gift Shop", 3, 1500, 620, 1, 0, 2, 7, "\u{1F381}"],
-    ["Mini Mart", 3, 2100, 860, 1, 0, 3, 8, "\u{1F6D2}"]
+    ["Mini Mart", 3, 2100, 860, 1, 0, 3, 8, "\u{1F6D2}"],
+    ["Server Room", 4, 2800, 0, 3, 1, 2, 9, "\u{1F5A7}"]
   );
   // Short effect text for rooms that help the whole hospital
   var perk = (k, l) => ({
@@ -3598,10 +3651,12 @@ nav button {
     26: "+" + 6 * l + "% patient fees",
     27: "+" + 6 * l + "% Care income",
     28: "+" + 4 * l + "% total income",
+    33: "+" + 3 * l + "% total income",
     29: "+" + l + (l === 1 ? " research level" : " research levels")
   })[k];
-  var perkTag = (k, l) => ({ 24: 20 * l + "%", 25: 8 * l, 26: 6 * l + "%", 27: 6 * l + "%", 28: 4 * l + "%", 29: "LAB" })[k];
+  var perkTag = (k, l) => ({ 24: 20 * l + "%", 25: 8 * l, 26: 6 * l + "%", 27: 6 * l + "%", 28: 4 * l + "%", 29: "LAB", 33: 3 * l + "%" })[k];
   var perkInfo = {
+    33: "Fast computers help every room work better. Each level adds 3% total income.",
     25: "Each level adds 8 power and 8 water. A Generator or Water Station gives more of one.",
     26: "Patients pay more where they feel safe, and guards keep the queues calm. Risky event choices also go well more often.",
     27: "Nurses help every Care room earn more. They also make treatment 10% faster per level.",
@@ -3653,6 +3708,48 @@ nav button {
   } catch {
   }
   var tagalog = {
+    "Server Room": "Silid ng Server",
+    "Fast computers help every room work better. Each level adds #% total income.": "Mas gumaganda ang takbo ng lahat ng silid dahil sa mabilis na computer. +#% kabuuang kita bawat level.",
+    "Generator overheated": "Uminit ang henerador",
+    "It is too hot to run.": "Sobrang init kaya hindi gumagana.",
+    "Water pipe burst": "Pumutok ang tubo ng tubig",
+    "Water is spraying everywhere.": "Tumatalsik ang tubig kahit saan.",
+    "Fuse blown": "Pumutok ang piyus",
+    "The wires came loose.": "Natanggal ang mga kable.",
+    "The computers are too hot.": "Sobrang init ng mga computer.",
+    "The crew fixed the problem": "Naayos na ng mga manggagawa ang sira",
+    "Fixed! Everything works again.": "Ayos na! Gumagana na ulit ang lahat.",
+    "Everything works.": "Gumagana ang lahat.",
+    "Total income is #% lower until it is fixed.": "Mas mababa nang #% ang kabuuang kita hanggang maayos ito.",
+    "Play to fix it": "Maglaro para maayos",
+    "You also get bonus coins": "May dagdag na barya ka rin",
+    "Fix now": "Ayusin na",
+    "Watch a short ad": "Manood ng maikling patalastas",
+    "This is a pretend ad made for the game.": "Kunwaring patalastas lang ito na ginawa para sa laro.",
+    "Cool it down": "Palamigin ito",
+    "Tap fast until the heat is gone.": "Pindutin nang mabilis hanggang mawala ang init.",
+    "Cool it!": "Palamigin!",
+    "Close the valve": "Isara ang balbula",
+    "Turn the valve!": "Pihitin ang balbula!",
+    "Good!": "Ayos!",
+    "Connect the wires": "Ikonekta ang mga kable",
+    "Tap the colors in this order.": "Pindutin ang mga kulay ayon sa pagkakasunod.",
+    "Wrong color. Start again.": "Maling kulay. Ulitin mula sa simula.",
+    "Red": "Pula",
+    "Blue": "Asul",
+    "Yellow": "Dilaw",
+    "Green": "Berde",
+    "Hot, crispy and only on our street!": "Mainit, malutong at dito lang sa kalye namin!",
+    "Good morning starts with one cup.": "Sa isang tasa nagsisimula ang magandang umaga.",
+    "We take you there. Mostly on time.": "Ihahatid ka namin. Madalas sa oras.",
+    "#% less income until you fix it.": "#% bawas sa kita hanggang maayos mo.",
+    "Fix": "Ayusin",
+    "Repair": "Pag-aayos",
+    "Breakdowns": "Mga sira",
+    "Supply rooms can overheat or burst. Tap them to fix.": "Puwedeng uminit o pumutok ang mga silid ng suplay. Pindutin para ayusin.",
+    "A Supply room that adds income to the whole hospital.": "Silid ng suplay na nagpapalaki ng kita ng buong ospital.",
+    "Repair hero": "Bayani ng pag-aayos",
+    "Fix # breakdowns": "Ayusin ang # sira",
     "Food Court": "Food Court",
     "Gift Shop": "Tindahan ng Regalo",
     "Mini Mart": "Mini Mart",
@@ -5311,6 +5408,7 @@ nav button {
     lotStep();
     parkExtraStep();
     disasterStep();
+    outageStep();
     sim.crowd = (sim.crowd || 0) - Math.sign(sim.crowd || 0) * Math.min(Math.abs(sim.crowd || 0), dt / 30);
     repair(dt);
     economicStep(dt);
@@ -6603,7 +6701,7 @@ nav button {
     if (isShop(r.t)) m *= shopBoost(i);
     return Math.round(data[r.t][3] * 1.42 ** ((l || r.l) - 1) * m);
   }
-  var rate = () => (sim.accredited ? 1.15 : 1) * speedFactor() * (issue(1) && !paper() ? 0.45 : issue(0) ? 0.75 : 1) * moodNow() * (1 + 0.04 * levels(28, 10)) * (1 + 0.04 * study(5)) * cityBonus() * (roofHas("garden") ? 1.05 : 1) * (1 + 0.02 * (parkDecks() + lotSize("dorm") + +parkHas("ev"))) * disasterHit() * s.rooms.reduce((a, r, i) => a + earn(i), 0);
+  var rate = () => (sim.accredited ? 1.15 : 1) * speedFactor() * (issue(1) && !paper() ? 0.45 : issue(0) ? 0.75 : 1) * moodNow() * (1 + 0.04 * levels(28, 10)) * (1 + 0.04 * study(5)) * cityBonus() * (roofHas("garden") ? 1.05 : 1) * (1 + 0.02 * (parkDecks() + lotSize("dorm") + +parkHas("ev"))) * (1 + 0.03 * levels(33, 10)) * disasterHit() * outageHit() * s.rooms.reduce((a, r, i) => a + earn(i), 0);
   var cost = (i) => Math.round((wk(3) ? 0.8 : 1) * (1 - 0.06 * study(1)) * data[s.rooms[i].t][2] * 0.35 * 1.65 ** (s.rooms[i].l - 1));
   var floorPrice = () => Math.round(1200 * 1.35 ** (s.floors - 3));
   var goals = [
@@ -6691,7 +6789,7 @@ nav button {
   }
   var benefit = (i, l) => {
     let k = s.rooms[i].t;
-    return k === 12 ? "+" + 16 * l + " power" : k === 13 ? "+" + 16 * l + " water" : k === 14 ? "+" + l + " crew" : k === 15 || k === 16 ? "+" + (k === 15 ? 15 : 25) * l + "% floor income" : k >= 24 && k < 30 ? perk(k, l) : "+" + fmt(earn(i, l)) + "/min";
+    return k === 12 ? "+" + 16 * l + " power" : k === 13 ? "+" + 16 * l + " water" : k === 14 ? "+" + l + " crew" : k === 15 || k === 16 ? "+" + (k === 15 ? 15 : 25) * l + "% floor income" : k >= 24 && !isShop(k) ? perk(k, l) : "+" + fmt(earn(i, l)) + "/min";
   };
   var ids = () => s.rooms.map((r, i) => i).filter(
     (i) => s.rooms[i] && s.rooms[i].parent == null && (!cat || data[s.rooms[i].t][1] === cat)
@@ -6759,7 +6857,7 @@ nav button {
     if (m === "Floor")
       h += btn("shaftView", "View stairs & elevator", "buy blue") + hub(m);
     if (m === "Settings")
-      h += '<div class="row">Pixel Hospital Tycoon \xB7 7.0<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : s.xp % 30 + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
+      h += '<div class="row">Pixel Hospital Tycoon \xB7 7.1<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 50 ? "MAX" : s.xp % 30 + "/30 XP") + '<br><span id="localStatus">' + saveStatus() + "</span><br>Progress stays in this browser profile. No cloud sync.</div>" + settingsExtra() + "<p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
     if (m === "Reset") h += btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
@@ -6787,7 +6885,7 @@ nav button {
     }
     if (m === "Event") h += eventPanel();
     if (m === "Achievements") h += badgePanel();
-    const more = { News: newsPanel, Ambulances: fleetPanel, Story: storyPanel, Ranking: rankPanel, Surgery: surgeryPanel, Decorate: decorPanel, Backup: backupPanel, Parking: parkPanel, Dormitory: dormPanel, Garage: garagePanel, Medicine: medPanel, Disaster: disasterPanel }[m];
+    const more = { News: newsPanel, Ambulances: fleetPanel, Story: storyPanel, Ranking: rankPanel, Surgery: surgeryPanel, Decorate: decorPanel, Backup: backupPanel, Parking: parkPanel, Dormitory: dormPanel, Garage: garagePanel, Medicine: medPanel, Disaster: disasterPanel, Repair: repairPanel }[m];
     if (more) h += more();
     if (m === "Team") h += teamPanel();
     if (m === "Cities") h += cityPanel();
@@ -8768,12 +8866,192 @@ nav button {
     }
   }
 
+  // ---- 7.1: supply rooms break down. Fix them with a short game, a gem or a pretend ad
+  var faults = {
+    12: ["Generator overheated", "It is too hot to run.", "heat"],
+    13: ["Water pipe burst", "Water is spraying everywhere.", "valve"],
+    25: ["Fuse blown", "The wires came loose.", "wires"],
+    33: ["Server overheating", "The computers are too hot.", "heat"]
+  };
+  var wires = [["Red", "#e8455a"], ["Blue", "#3f8fd0"], ["Yellow", "#ffce34"], ["Green", "#37b98a"]];
+  // These shops are made up for the game. No real advertiser is involved.
+  var tvSpots = [["Aling Nena's Fishball", "Hot, crispy and only on our street!", 30], ["Kape ni Mang Ben", "Good morning starts with one cup.", 7], ["Tricycle Express", "We take you there. Mostly on time.", 5]];
+  var repair2 = null;
+  var faultOf = () => sim.outage && faults[s.rooms[sim.outage.i]?.t];
+  var outageHit = () => faultOf() ? 0.85 : 1;
+  function breakRoom(i) {
+    sim.outage = { i, end: sim.clock + 240 };
+    sim.nextOutage = sim.clock + 300;
+    repair2 = null;
+    fx("crane");
+  }
+  function outageStep() {
+    const q = sim.outage;
+    if (q) {
+      if (!open(s.rooms[q.i]) || !faultOf()) sim.outage = null;
+      else if (sim.clock > q.end && mode !== "Repair") {
+        sim.outage = null;
+        sim.nextOutage = sim.clock + 240;
+        notify("The crew fixed the problem");
+      }
+      return;
+    }
+    if (!growth() || tourStep() >= 0 || lv() < 3) return;
+    sim.nextOutage ?? (sim.nextOutage = sim.clock + 120);
+    if (sim.clock < sim.nextOutage || sim.dis || sim.rush || sim.event) return;
+    const list = roomsFor((k) => !!faults[k]).filter((i) => i !== sim.lastFault), all = list.length ? list : roomsFor((k) => !!faults[k]);
+    if (!all.length) return;
+    breakRoom(sim.lastFault = all[Math.floor(Math.random() * all.length)]);
+  }
+  function repairDone(bonus) {
+    if (!sim.outage) return;
+    sim.outage = repair2 = null;
+    sim.nextOutage = sim.clock + 200 + Math.random() * 120;
+    s.fixed = (s.fixed || 0) + 1;
+    xp(2);
+    show("");
+    sound(880);
+    notify("Fixed! Everything works again." + (bonus ? " \xB7 " + gainCoins(Math.round(0.5 * eventUnit())) : ""));
+  }
+  function repairZone() {
+    repair2.zone = 15 + Math.floor(Math.random() * 50);
+    repair2.start = performance.now();
+  }
+  var valvePos = () => {
+    const k = (performance.now() - repair2.start) / 1100 % 2;
+    return (k > 1 ? 2 - k : k) * 100;
+  };
+  function repairPanel() {
+    const v = faultOf(), q = repair2;
+    if (!v) return row("Everything works.") + btn("close", "Continue", "buy");
+    const head = row(icon(s.rooms[sim.outage.i].t, 40) + " <b>" + v[0] + "</b><br>" + v[1] + "<br>Total income is 15% lower until it is fixed.");
+    if (!q) return head + btn("fixPlay", "Play to fix it \xB7 Free<small>You also get bonus coins</small>", "buy choice") + btn("fixGem", "Fix now \xB7 " + icon("gem", 19) + " 1", "buy blue", !free() && s.gems < 1) + btn("fixAd", "Watch a short ad \xB7 10s", "buy blue");
+    if (q.ad) return row('<div class="tv">' + icon(q.ad[2], 64) + "<b>" + q.ad[0] + "</b><span>" + q.ad[1] + '</span></div><div class="op"><i id="fixBar" style="left:0;width:0"></i></div>This is a pretend ad made for the game.');
+    if (v[2] === "heat") return row('<b>Cool it down</b><br>Tap fast until the heat is gone.<div class="op"><i id="fixBar" class="hot" style="left:0;width:' + q.heat + '%"></i></div>') + btn("fixTap", "Cool it!", "buy big2") + btn("close", "Stop", "buy blue");
+    if (v[2] === "valve") return row("<b>Close the valve \xB7 " + q.n + ' / 3</b><br>Tap when the marker is in the green zone.<div class="op"><i style="left:' + q.zone + '%;width:26%"></i><b id="fixNeedle"></b></div>' + q.text) + btn("fixTap", "Turn the valve!", "buy big2") + btn("close", "Stop", "buy blue");
+    return row("<b>Connect the wires</b><br>Tap the colors in this order." + '<div class="wires">' + q.list.map((k, i) => '<span style="background:' + wires[k][1] + '"' + (i < q.n ? ' class="on"' : "") + ">" + (i < q.n ? "\u2713" : i + 1) + "</span>").join("") + "</div>" + q.text) + '<div class="grid wirepad">' + wires.map(([name, col], k) => '<button data-a="fixWire ' + k + '" class="buy" style="background:' + col + '">' + name + "</button>").join("") + "</div>" + btn("close", "Stop", "buy blue");
+  }
+  function repairStart(ad) {
+    const v = faultOf();
+    if (!v) return show("");
+    if (ad) repair2 = { ad: tvSpots[Math.floor(Math.random() * tvSpots.length)], left: 10 };
+    else {
+      repair2 = { heat: 100, n: 0, text: "", list: [0, 1, 2, 3].sort(() => Math.random() - 0.5) };
+      repairZone();
+    }
+    show("Repair", true);
+  }
+  function repairTap() {
+    const q = repair2, v = faultOf();
+    if (!q || q.ad || !v) return;
+    if (v[2] === "heat") {
+      q.heat -= 8;
+      if (q.heat <= 0) repairDone(true);
+    } else if (v[2] === "valve") {
+      const at = valvePos(), ok = at >= q.zone - 1 && at <= q.zone + 27;
+      q.n += +ok;
+      q.text = ok ? "<em>Good!</em>" : "Missed!";
+      if (q.n > 2) return repairDone(true);
+      repairZone();
+      show("Repair", true);
+    }
+  }
+  function repairWire(k) {
+    const q = repair2;
+    if (!q?.list || faultOf()?.[2] !== "wires" || !wires[k]) return;
+    const ok = q.list[q.n] === k;
+    q.n = ok ? q.n + 1 : 0;
+    q.text = ok ? "" : "Wrong color. Start again.";
+    if (q.n > 3) return repairDone(true);
+    show("Repair", true);
+  }
+  function repairTick(wall) {
+    const q = repair2, v = faultOf();
+    if (!v) return sim.outage || show("Repair", true);
+    if (!q) return;
+    const bar = $("#fixBar"), needle = $("#fixNeedle");
+    if (q.ad) {
+      if (!document.hidden) q.left -= wall;
+      if (bar) bar.style.width = 100 - q.left * 10 + "%";
+      if (q.left <= 0) repairDone(false);
+    } else if (v[2] === "heat") {
+      q.heat = Math.min(100, q.heat + wall * 10);
+      if (bar) bar.style.width = q.heat + "%";
+    } else if (needle) needle.style.left = valvePos() + "%";
+  }
+  function drawOutage(i, r, u, y, w) {
+    if (sim.outage?.i !== i || !faults[r.t]) return;
+    const blink = Math.sin(t * 6) > 0;
+    R(u, y + 2, w, 40, blink ? "rgba(255,60,60,.30)" : "rgba(255,60,60,.14)");
+    if (r.t === 13) {
+      for (let j = 0; j < 16; j++) {
+        const q = (t * 1.1 + j / 16) % 1, side = j % 2 ? 1 : -1;
+        R(u + w * 0.45 + side * q * (8 + j % 5 * 3), y + 16 - Math.sin(q * 3.1) * 8 + q * 19, 2, 2, j % 3 ? "#7fd4ff" : F);
+      }
+      R(u + 3, y + 35, w - 14, 3, "#4bb3e6");
+      R(u + 7 + Math.sin(t * 2) * 3, y + 35, 9, 1, "#c8f1ff");
+    } else if (r.t === 25) {
+      for (let j = 0; j < 9; j++) {
+        const q = (t * 1.8 + j / 9) % 1, a = j * 2.3;
+        R(u + w * 0.4 + Math.cos(a) * q * 17, y + 20 + Math.sin(a) * q * 13, 2, 2, q < 0.5 ? "#fff7a8" : "#ff9f2e");
+      }
+    } else {
+      for (let j = 0; j < 7; j++) puff(u + 6 + j * 5, y + 18, j / 7, "70,74,88", 4);
+      for (let j = 0; j < 5; j++) {
+        const z = 4 + 4 * Math.abs(Math.sin(t * 6 + j * 2));
+        R(u + 7 + j * 6, y + 34 - z, 3, z, "#ff6a3c");
+        R(u + 8 + j * 6, y + 34 - z * 0.5, 1, z * 0.5, "#ffce34");
+      }
+    }
+    const up = Math.sin(t * 5) * 1.3;
+    R(u + w / 2 - 21, y + 9 + up, 42, 11, D);
+    R(u + w / 2 - 20, y + 10 + up, 40, 9, blink ? "#ffce34" : "#fff2a8");
+    fit("TAP TO FIX", u + w / 2, y + 17 + up, 7, 36, D);
+  }
+  function serverArt(l) {
+    const g = l >= 10 ? 3 : l >= 7 ? 2 : l >= 4 ? 1 : 0, led = ["#6dffb0", "#54caff", "#c79bff", "#ffce34"][g], racks = g ? 3 : 2;
+    // Cable tray and cold air
+    R(3, 7, 44, 2, "#56677c");
+    for (let j = 0; j < 8; j++) R(5 + j * 5, 9, 1, 2 + j % 3, ["#e8455a", "#54caff", "#ffce34"][j % 3]);
+    for (let n = 0; n < racks; n++) {
+      const x = 3 + n * 12;
+      R(x, 10, 11, 23, "#141c2c");
+      R(x, 10, 1, 23, "#3c4b66");
+      R(x + 10, 10, 1, 23, "#0b101b");
+      for (let j = 0; j < 6; j++) {
+        const y = 12 + j * 3;
+        R(x + 1, y, 9, 2, "#2b3a55");
+        for (let u = 0; u < 4; u++) R(x + 2 + u * 2, y, 1, 1, Math.sin(t * (4 + u) + j * 2.1 + n * 3 + u) > -0.1 ? led : "#25324a");
+      }
+      if (g > 1) R(x, 31, 11, 1, Math.sin(t * 3 + n) > 0 ? led : "#25324a");
+    }
+    const x = racks * 12 + 4;
+    R(x, 11, 47 - x, 20, "#dfe9f1");
+    R(x, 11, 47 - x, 1, F);
+    const m = x + (47 - x) / 2;
+    for (const y of [17, 25]) if (47 - x > 12 || y === 17) {
+      const z = Math.min(4, Math.floor((47 - x) / 2) - 1);
+      disc(m, y, z, "#8fa2b5");
+      disc(m, y, z - 1, D);
+      spin(m, y, 9, () => {
+        R(-z + 1, -0.5, 2 * z - 2, 1, "#8ff0ff");
+        R(-0.5, -z + 1, 1, 2 * z - 2, "#8ff0ff");
+      });
+    }
+    R(x, 31, 47 - x, 2, D);
+    for (let j = 0; j < 3; j++) {
+      const q = (t * 0.7 + j / 3) % 1;
+      R(x - 2 - q * 8, 16 + j * 4, 4, 1, `rgba(180,235,255,${0.7 * (1 - q)})`);
+    }
+    R(3, 33, 44, 1, "#56677c");
+  }
+
   // ---- 6.0: hints, stories, ambulances, ranking, weekly challenge, surgery, decor, roof, backup
   var TOP = 10;
   var wk = (k) => s.week?.ch === k;
   // One small card at a time above the toolbar
   var hints = [
-    ["news", () => s.built > 0, "star", "What's new", "See what changed in version 7.0.", "News"],
+    ["news", () => s.built > 0, "star", "What's new", "See what changed in version 7.1.", "News"],
     ["boss", () => count() >= 5, "star", "Put your Boss to work", "Tap a room, then send the Boss there for more income.", "Rooms"],
     ["team", () => lv() >= 4, 1, "Train your team", "Better doctors and nurses treat patients faster.", "Team"],
     ["cars", () => lv() >= 5 && count(5), 5, "Buy an ambulance", "Answer calls around town and earn extra coins.", "Ambulances"],
@@ -8792,6 +9070,8 @@ nav button {
     const card = (pic, title, text, buttons) => '<div class="tour">' + icon(pic, 34) + "<span><b>" + title + "</b>" + text + "</span>" + buttons + "</div>";
     const bad = wornCount();
     if (bad) return card("Upgrade", bad === 1 ? "1 room is closed" : bad + " rooms are closed", "Worn-out equipment. They earn nothing.", btn("fixAll", "Fix all<br>" + icon("coin", 15) + fixPrice()) + (gameMode() === 0 ? btn("autoFix", "Auto") : ""));
+    const v = faultOf();
+    if (v) return card(s.rooms[sim.outage.i].t, v[0], "15% less income until you fix it.", btn("Repair", "Fix"));
     const d = sim.dis;
     if (d && !d.on) return card(storms[d.k][3], storms[d.k][0], "Starts in " + Math.max(0, Math.ceil(d.start - sim.clock)) + "s \xB7 Prepared " + ready3() + " / 3", btn("Disaster", "Prepare"));
     const q = sim.call, story = storyDue(), hint = !q && !story && hintNow();
@@ -8802,6 +9082,8 @@ nav button {
   }
   function newsPanel() {
     return [
+      [33, "Server Room", "A Supply room that adds income to the whole hospital."],
+      [12, "Breakdowns", "Supply rooms can overheat or burst. Tap them to fix."],
       [5, "Ambulance garage", "On the left side. Ambulances drive in and out."],
       [1, "Patient care", "Tap a patient with a ? and choose the right room."],
       [3, "Pharmacy game", "Match medicines to patients. Open it from a Pharmacy."],
@@ -9330,7 +9612,19 @@ nav button {
         s.park = { ...s.park, [v[0]]: true };
         show("Parking", true);
       }
-    } else if (a === "dx") diagnose(i);
+    } else if (a === "Repair") {
+      repair2 = null;
+      show("Repair");
+    } else if (a === "fixPlay") repairStart(false);
+    else if (a === "fixAd") repairStart(true);
+    else if (a === "fixGem") {
+      if (!sim.outage) return true;
+      if (!free() && s.gems < 1) return notify("Need a gem"), true;
+      if (!free()) s.gems--;
+      repairDone(false);
+    } else if (a === "fixTap") repairTap();
+    else if (a === "fixWire") repairWire(i);
+    else if (a === "dx") diagnose(i);
     else if (a === "medGame") startMed();
     else if (a === "med") medPick(i);
     else if (a === "disaster") {
@@ -9539,6 +9833,7 @@ nav button {
     ["Top class", "Upgrade a room to level #", 10, () => Math.max(...s.rooms.map((r) => open(r) ? r.l : 0)), "star"],
     ["Sharp eye", "Choose the right room # times", 25, () => s.rightCare || 0, 1],
     ["Pill master", "Give # right medicines", 40, () => s.pills || 0, 3],
+    ["Repair hero", "Fix # breakdowns", 10, () => s.fixed || 0, 33],
     ["Storm ready", "Get # stars in a disaster", 3, () => s.storms?.top ? 3 : s.storms?.best >= 55 ? 2 : s.storms?.best >= 25 ? 1 : 0, "drop"]
   ];
   var badgeAt = (v) => Math.floor(v[3]() || 0);
@@ -10023,7 +10318,7 @@ nav button {
   });
   var last = s.gameTime ?? s.saved;
   function tick() {
-    let now2 = gameTime(), dt = Math.max(0, Math.min(7200, (now2 - last) / 1e3)), coins = rate() * (dt + Math.min(dt, Math.max(0, (s.boost - last) / 1e3))) / 60 * (dt > 20 ? 0.5 + 0.1 * study(3) : 1);
+    let now2 = gameTime(), dt = Math.max(0, Math.min(7200, (now2 - last) / 1e3)), coins = rate() / (dt > 20 ? disasterHit() * outageHit() : 1) * (dt + Math.min(dt, Math.max(0, (s.boost - last) / 1e3))) / 60 * (dt > 20 ? 0.5 + 0.1 * study(3) : 1);
     last = now2;
     book("Revenue", coins);
     s.earned += coins;
@@ -10675,6 +10970,7 @@ nav button {
     const w = pitch * (r.span || 1) - 2, k = (t - popped[i]) / 1.4;
     drawRank(r, u, y, w);
     drawDecor(r, u, y, w);
+    drawOutage(i, r, u, y, w);
     if (k >= 0 && k < 1) {
       R(u + k * w * 1.2 - 8, y + 2, Math.max(0, Math.min(10, w - k * w * 1.2 + 8)), 40, "rgba(255,250,205," + 0.7 * (1 - k) + ")");
       for (let j = 0; j < 12; j++) R(u + w / 2 + Math.cos(j * 0.52) * k * w * 0.55, y + 22 + Math.sin(j * 0.52) * k * 22, 2, 2, ["#ffce34", F, "#37dd94"][j % 3]);
@@ -10741,7 +11037,8 @@ nav button {
         "#9a84d6",
         "#f0a45c",
         "#ef8fb4",
-        "#5cba98"
+        "#5cba98",
+        "#7f95c4"
       ][k];
       R(0, 0, 63, 42, decorParts.w[r.look?.w || 0] || sim.style.wall || col);
       R(0, 0, 63, 25, "#ffffff96");
@@ -10786,6 +11083,8 @@ nav button {
         bedside(k, 37);
       } else if (isShop(k)) {
         shopArt(k, r.l, 48);
+      } else if (k === 33) {
+        serverArt(r.l);
       } else if (k >= 24 && k !== 25) {
         office(k, r.l, open(r) && !r.preview);
       } else {
@@ -10829,6 +11128,7 @@ nav button {
   function relocate(i, j) {
     for (let q of sim.tickets) if (q.site === i) q.site = j;
     if (sim.incident?.site === i) sim.incident.site = j;
+    if (sim.outage?.i === i) sim.outage.i = j;
     sim.dirt[j] = sim.dirt[i] || 0;
     delete sim.dirt[i];
     let moved = s.rooms[i];
@@ -10900,7 +11200,7 @@ nav button {
       R(3, 27, 4, 7, "#368d89");
       R(3, 33 - sim.garbage * 0.06, 4, 1 + sim.garbage * 0.06, "#ffd463");
     }
-    if (![3, 6, 7, 10, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32].includes(k)) for (let j of [41, 52]) {
+    if (![3, 6, 7, 10, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33].includes(k)) for (let j of [41, 52]) {
       R(j, 30, 8, 6, "#5484ac");
       R(j, 36, 1, 4, D);
       R(j + 6, 36, 1, 4, D);
@@ -11992,6 +12292,7 @@ nav button {
     if (mode === "Person") portrait();
     if (mode === "Boss") bossPortrait();
     if (mode === "Medicine") medTick();
+    if (mode === "Repair") repairTick(wall);
     gainWatch();
     if (mode === "Surgery" && surg && $("#needle")) $("#needle").style.left = surgPos() * 100 + "%";
     if (ghost) {
@@ -12157,6 +12458,10 @@ nav button {
     }
     if (s.rooms[i]) {
       if (pick >= 0) return notify("Choose an empty bay");
+      if (sim.outage?.i === i) {
+        repair2 = null;
+        return show("Repair");
+      }
       focus = i;
       return delayTap(i);
     }
