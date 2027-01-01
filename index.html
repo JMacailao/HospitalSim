@@ -2900,6 +2900,7 @@ button.blue,
     }
     p.route = null;
     p.atSeat = false;
+    p.bed = null;
     p.goal = id ?? -1;
     p.step = n;
     p.stage = stages[n];
@@ -2994,12 +2995,20 @@ button.blue,
     }
     let r = s.rooms[p.goal], k = r.t, queue = sim.visitors.filter((q) => q.goal === p.goal && q.join).sort((a, b) => a.join - b.join || a.id - b.id);
     let x = origin(p.goal);
-    if (!p.join && walk(p, x + 48, dt)) p.join = sim.clock;
+    if (!p.join && walk(p, x + 39, dt)) p.join = sim.clock;
     if (!p.join) return;
     let pos = queue.indexOf(p);
     if (pos < 0) return;
     p.patience -= dt * (r.items?.includes(0) ? 0.55 : 1) * (pos ? 2.2 : 0.7) * p.temper;
     p.atSeat = pos >= (r.span || 1);
+    if (!p.atSeat && r.span > 1) {
+      const taken = new Set(queue.filter((q) => q !== p).map((q) => q.bed));
+      if (p.bed == null || p.bed >= r.span || taken.has(p.bed))
+        p.bed = Array.from({ length: r.span }, (_, n) => n).find(
+          (n) => !taken.has(n)
+        );
+      p.atSeat = p.bed == null;
+    } else p.bed = null;
     if (p.patience < 65 && !p.mad) {
       p.mad = true;
       p.happy -= 14;
@@ -3012,7 +3021,8 @@ button.blue,
       target(p, 4);
       return;
     }
-    if (!walk(p, x + (p.atSeat ? 48 : 32 + 65 * pos), dt) || p.atSeat) return;
+    if (!walk(p, x + (p.atSeat ? 39 : bedCenter(p.bed ?? 0)), dt) || p.atSeat)
+      return;
     let role = required(k), staff = sim.staff.find(
       (a) => a.workAt === p.goal && on(a) && a.role === role
     ), digital = p.step !== 1 || data[k][1] === 2;
@@ -3336,8 +3346,14 @@ button.blue,
     show(mode, true);
   }
   var base = 124;
+  var pitch = 48;
+  var towerWidth = base + 7 * pitch + 9;
+  var extraLift = towerWidth + 15;
+  function bedCenter(n) {
+    return 23 + pitch * n;
+  }
   var isIT = (k) => k === 0 || k === 1 || k >= 10;
-  var origin = (i) => levelOf(i).x + base + bay(i) * 65;
+  var origin = (i) => levelOf(i).x + base + bay(i) * pitch;
   var locationOf = (i) => i < 0 || !s.rooms[i] ? "Entrance" : data[s.rooms[i].t][0] + " \xB7 " + levelLabel(i) + " / " + (bay(i) + 1);
   var required = (k) => k === 0 || k === 20 ? 2 : k === 3 ? 3 : k === 19 ? 7 : k === 2 || k === 11 ? 1 : k <= 11 && k !== 7 || k === 17 ? 0 : -1;
   var closed = (i) => open(s.rooms[i]) && (s.rooms[i].age >= 600 && !free() || required(s.rooms[i].t) >= 0 && !team(required(s.rooms[i].t)).length);
@@ -3535,7 +3551,13 @@ button.blue,
       a.leavingShift = false;
       if (job === "Repair" && !open(s.rooms[i])) continue;
       let home = allocation.get(a);
-      let x = job === "Restore power" ? 104 : job === "On duty" && i >= 0 && home?.i === i ? origin(i) + home.x : i < 0 ? n === 6 ? job === "Guide arrivals" ? 141 : 140 + Math.sin(sim.clock * 0.5) * 22 : 162 + a.id % 6 * 16 : origin(i) + (job === "Repair" ? 9 : job === "Cleaning" ? 18 : 19);
+      let x = job === "Restore power" ? 104 : job === "On duty" && i >= 0 && home?.i === i ? origin(i) + home.x * pitch / 65 : i < 0 ? n === 6 ? job === "Guide arrivals" ? 141 : 140 + Math.sin(sim.clock * 0.5) * 22 : 162 + a.id % 6 * 16 : origin(i) + (job === "Repair" ? 9 : job === "Cleaning" ? 18 : 19);
+      if (n === 1 && job === "On duty" && s.rooms[i]?.t === 2 && s.rooms[i].span > 1) {
+        const patient = sim.visitors.find(
+          (p) => p.goal === i && p.join && p.bed != null
+        );
+        if (patient) x = origin(i) + bedCenter(patient.bed) - 15;
+      }
       if (!travelCampus(a, i, dt) || !walk(a, x, dt)) {
         a.workAt = -1;
         continue;
@@ -3721,6 +3743,8 @@ button.blue,
   }
   var setup3 = () => {
     s.rooms.forEach((r, i) => {
+      if (r?.t === 2 && !r.span && r.parent == null && bay(i) <= 4 && !s.rooms[i + 1] && !s.rooms[i + 2])
+        r.w = 3;
       if (r?.w > 1) reserveSlots(i);
     });
     if (!gameMode() && !sim.layout && !sim.clock) sim.style.name = "RURAL CLINIC";
@@ -3974,7 +3998,7 @@ button.blue,
   function visitSite(i) {
     let z = sim.layout[i].z, x = sim.layout[i].x;
     follow = cinema = null;
-    zoom = clamp(world() / 588, 1, 3);
+    zoom = clamp(world() / towerWidth, 1, 3);
     pan = x;
     resize();
     aim = cam = clamp(-0.15 * H + 45 * z + 22, bottom(), maxCam());
@@ -4294,7 +4318,7 @@ button.blue,
     p.wing ?? (p.wing = 0);
     if (target2 !== p.wing) {
       if (!floorTravel(p, 1, dt)) return false;
-      if (!walk(p, target2 ? wingX + 24 : 560, dt)) return false;
+      if (!walk(p, target2 ? wingX + 24 : towerWidth - 28, dt)) return false;
       p.wing = target2;
     }
     return floorTravel(p, i < 0 ? 0 : fl(i), dt);
@@ -4452,7 +4476,7 @@ button.blue,
     if (m === "Floor")
       h += btn("shaftView", "View stairs & elevator", "buy blue") + hub(m);
     if (m === "Settings")
-      h += '<div class="row">Pixel Hospital Tycoon \xB7 3.2<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 10 ? "MAX" : s.xp % 30 + "/30 XP") + "<br>" + (storage ? "Autosave enabled" : "Storage unavailable") + "</div><p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Double-tap a room to zoom. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
+      h += '<div class="row">Pixel Hospital Tycoon \xB7 3.3<br>' + count() + " rooms \xB7 " + Math.floor(s.treated) + " patients \xB7 " + (lv() === 10 ? "MAX" : s.xp % 30 + "/30 XP") + "<br>" + (storage ? "Autosave enabled" : "Storage unavailable") + "</div><p>Build rooms to earn coins. Add utilities under Supply. Tap an NPC to inspect and follow. Double-tap a room to zoom. Tap a room to upgrade or renovate. Hold and drag to relocate. Pinch to zoom. In Growth, the hospital handles hiring, maintenance, insurance and IT. Switch off auto management for full control.</p>" + btn("chat", "NPC chats \xB7 " + (s.chat === false ? "Off" : "On"), "buy") + btn("sound", "Sounds \xB7 " + (s.sound ? "On" : "Off"), "buy blue") + btn("Reset", "New hospital", "buy red");
     if (m === "Reset") h += btn("clear", "Erase progress and restart", "buy red");
     if (m === "Remove")
       h += btn(
@@ -5101,7 +5125,7 @@ button.blue,
     if (!s.lift) return;
     for (let [car, x] of [
       [sim.car, 104],
-      [sim.second, 603],
+      [sim.second, extraLift],
       [sim.eastCar, wingX + 104]
     ]) {
       if (!car) continue;
@@ -5276,6 +5300,20 @@ button.blue,
     let r = s.rooms[i];
     c.save();
     c.translate(x, y);
+    if (r?.span > 1) {
+      if (open(r)) suite(i, r);
+      else {
+        R(0, 0, pitch * r.span - 2, 41, "#425773");
+        for (let j = 0; j < pitch * r.span - 5; j += 13)
+          R(j, 2, 2, 37, "#946848");
+        for (let j of [3, 17, 31]) R(0, j, pitch * r.span - 2, 2, "#c88c59");
+        c.translate((pitch * r.span - 65) / 2, 0);
+        site(r);
+      }
+      c.restore();
+      return;
+    }
+    c.scale(pitch / 65, 1);
     if (r?.native && !open(s.rooms[r.parent])) {
       R(0, 0, 63, 42, D);
       label("RESERVED", 31, 23, 8, "#ffd26c");
@@ -5424,7 +5462,7 @@ button.blue,
     c.restore();
   }
   function world() {
-    return sim.east ? 1244 : sim.land ? 720 : sim.second ? 628 : 588;
+    return sim.east ? wingX + towerWidth : sim.land ? 720 : sim.second ? extraLift + 25 : towerWidth;
   }
   function syncCrew() {
     let total = supply()[2] + active().length;
@@ -5519,7 +5557,7 @@ button.blue,
       R(j + 6, 36, 1, 4, D);
     }
     let entering = sim.visitors.some(
-      (p) => p.goal === i && Math.abs(p.x - (origin(i) + 53)) < 10 && Math.abs(p.z - fl(i)) < 0.05
+      (p) => p.goal === i && Math.abs(p.x - (origin(i) + 39)) < 10 && Math.abs(p.z - fl(i)) < 0.05
     );
     r.door = clamp((r.door || 0) + (entering ? 0.12 : -0.07), 0, 1);
     if (r.door) R(49, 8, 11 * r.door, 24, "#4d7288");
@@ -5585,11 +5623,11 @@ button.blue,
         let idx = s.rooms.indexOf(r);
         if (idx >= 0)
           p.screen = [
-            origin(idx) + (p.role === 8 ? 51 : 14),
+            origin(idx) + (r.span > 1 ? (pitch * r.span - 65) / 2 + (p.role === 8 ? 51 : 14) : (p.role === 8 ? 51 : 14) * pitch / 65),
             ground - fl(idx) * 45 - 9
           ];
         else {
-          let x2 = p.role === 8 ? 456 : 340 + sim.staff.filter((a) => a.role === 9).indexOf(p) % 10 * 14;
+          let x2 = p.role === 8 ? 392 : 270 + sim.staff.filter((a) => a.role === 9).indexOf(p) % 10 * 14;
           p.screen = [x2, roof - 6];
           if (p.role === 9)
             worker(
@@ -5614,6 +5652,8 @@ button.blue,
       if (p.riding)
         x = liftX(p) - 6 + people.filter((v) => v.riding && v.bank === p.bank).indexOf(p) * 6;
       else if (p.z % 1) x = (p.wing || 0) + stairX(p.z);
+      const sleeping = !staff && p.work && !p.moving && !p.riding && !p.atSeat && p.join && s.rooms[p.goal]?.t === 2;
+      if (sleeping) y -= 10;
       p.screen = [x, y];
       if (y < 0 || y > H + 25 || x < pan - 20 || x > pan + world() / zoom + 20)
         continue;
@@ -5632,7 +5672,7 @@ button.blue,
       } else {
         if (p.atSeat && !p.moving)
           pose = p.id % 3 === 0 ? "eat" : p.id % 3 === 1 ? "phone" : "sit";
-        else if (p.work && s.rooms[p.goal]?.t === 2) pose = "sleep";
+        else if (sleeping) pose = "sleep";
         else if (!p.moving && (t + p.id) % 7 < 1) pose = "cough";
         if (p.type === "ER" && !p.riding && p.step <= 1 && !(p.z % 1))
           pose = "carry";
@@ -5664,7 +5704,7 @@ button.blue,
           false
         );
       }
-      actorDetail(p, x, y, staff, pose);
+      if (!sleeping) actorDetail(p, x, y, staff, pose);
       if (p.type === "VIP") label("VIP", x, y - 19, 7, "#ffd733");
       if (follow === p || inspect === p && mode === "Person") {
         R(x - 3, y - 26, 6, 2, "#ffdd4d");
@@ -5804,9 +5844,12 @@ button.blue,
       slot = -1;
       cinema = follow = null;
       focusAt(
-        origin(i) + 32,
+        origin(i) + pitch * (s.rooms[i]?.span || 1) / 2,
         -fl(i) * 45 - 22,
-        3.7 * world() / main.clientWidth
+        Math.min(
+          3.7 * world() / main.clientWidth,
+          world() / (pitch * (s.rooms[i]?.span || 1) + 14)
+        )
       );
       return;
     }
@@ -5994,11 +6037,11 @@ button.blue,
     $("#tracking").hidden = !follow || hiddenUI || !!mode;
   }
   function hitBay(x, f) {
-    let wing = x >= wingX ? wingX : 0, k = floorAt(f, wing), n = Math.floor((x - wing - base) / 65);
+    let wing = x >= wingX ? wingX : 0, k = floorAt(f, wing), n = Math.floor((x - wing - base) / pitch);
     return k < 0 || n < 0 || n >= 7 ? -1 : k * 7 + n;
   }
   function liftX(p) {
-    return p.bank === 2 ? wingX + 104 : p.bank === 1 ? 603 : 104;
+    return p.bank === 2 ? wingX + 104 : p.bank === 1 ? extraLift : 104;
   }
   function carFor(p) {
     return p.bank === 2 ? sim.eastCar : p.bank === 1 ? sim.second : sim.car;
@@ -6010,15 +6053,15 @@ button.blue,
     }
     if (sim.east) {
       let y = ground - 90;
-      R(576, y + 8, 98, 37, D);
-      R(578, y + 11, 95, 30, "#9fd9ed");
-      for (let x = 578; x < 674; x += 14) {
+      R(457, y + 8, 217, 37, D);
+      R(459, y + 11, 214, 30, "#9fd9ed");
+      for (let x = 459; x < 674; x += 14) {
         R(x, y + 11, 2, 30, "#477bac");
         R(x + 3, y + 12, 3, 23, "#c4ecfa");
       }
-      R(579, y - 4, 84, 13, D);
-      label("SKYBRIDGE", 621, y + 6, 9);
-      R(wingX + 6, ground - 45 * sim.east - 5, 576, 5, D);
+      R(525, y - 4, 84, 13, D);
+      label("SKYBRIDGE", 567, y + 6, 9);
+      R(wingX + 6, ground - 45 * sim.east - 5, towerWidth - 12, 5, D);
       R(wingX + 178, ground - 45 * sim.east - 23, 120, 18, G);
       label("EAST TOWER", wingX + 238, ground - 45 * sim.east - 10, 13);
     }
@@ -6027,12 +6070,13 @@ button.blue,
       if (y > H || y < -50 || x > pan + world() / zoom || x + 626 < pan) return;
       c.save();
       c.translate(x, 0);
-      R(8, y, 572, 45, sim.style.frame);
-      R(9, y + 1, 570, 1, "#94b4c7");
+      R(8, y, towerWidth - 16, 45, sim.style.frame);
+      R(9, y + 1, towerWidth - 18, 1, "#94b4c7");
       shaft(z, y, !!x);
-      if (!x && sim.second) drawRails(603, y, z, false);
+      if (!x && sim.second) drawRails(extraLift, y, z, false);
       for (let n = 0; n < 7; n++) {
-        let i = j * 7 + n, r = s.rooms[i], u = base + 65 * n;
+        let i = j * 7 + n, r = s.rooms[i], u = base + pitch * n;
+        if (r?.parent != null) continue;
         room(i, u, y + 2);
         if (r?.end) {
           for (let b = 0; b < 5; b++)
@@ -6045,20 +6089,16 @@ button.blue,
             );
           R(u + 18, y + 26, 7, 3, "#ffd85b");
         }
-        if (r?.parent != null || r?.span) {
-          R(u - 1, y + 33, 65, 8, "#168a84");
-          label(
-            r.parent != null ? "EXTENSION" : "UNIT \xD7" + r.span,
-            u + 31,
-            y + 39,
-            6
-          );
-          if (r.parent != null) R(u - 2, y + 7, 3, 29, "#abe1e4");
+        if (open(r)) {
+          c.save();
+          c.translate(u, y);
+          c.scale(pitch / 65, 1);
+          furniture(r, 0, 0);
+          c.restore();
         }
-        if (open(r)) furniture(r, u, y);
       }
-      R(6, y + 41, 576, 4, "#7c7f93");
-      R(6, y + 41, 576, 1, "#9aa0b2");
+      R(6, y + 41, towerWidth - 12, 4, "#7c7f93");
+      R(6, y + 41, towerWidth - 12, 1, "#9aa0b2");
       c.restore();
     });
   }
@@ -6285,6 +6325,163 @@ button.blue,
       (_, n) => '<b class="' + (!blocked && i >= 0 && n >= bay(i) && n < bay(i) + w ? "chosen" : group[n] ? "occupied" : i < 0 && n < w ? "chosen" : "") + '"></b>'
     ).join("") + "</div><small>" + (blocked ? "Needs " + w + " adjacent slots" : i < 0 ? w + (w === 1 ? " slot" : " slots") : levelLabel(i) + " \xB7 Slot " + (bay(i) + 1) + (w > 1 ? "\u2013" + (bay(i) + w) : "")) + "</small>";
   }
+  function suite(i, r) {
+    const k = r.t, w = pitch * r.span - 2, clinical = [2, 5, 8, 9, 11].includes(k);
+    const tone = sim.style.wall || {
+      2: "#66a9d3",
+      5: "#e67674",
+      9: "#9b8adb",
+      8: "#52b9ac",
+      11: "#ef99be",
+      7: "#e2a258",
+      19: "#588ab4"
+    }[k] || "#6c9cbd";
+    R(0, 0, w, 41, tone);
+    R(0, 0, w, 23, "#ffffff9c");
+    R(0, 0, w, 2, "#2a507433");
+    R(0, 30, w, 2, "#507293");
+    R(0, 32, w, 9, sim.style.tile || "#b8cfdc");
+    R(0, 32, w, 1, F);
+    for (let x = 3; x < w; x += 12) R(x, 33, 1, 7, "#7394af4d");
+    for (let x of [11, w - 29]) {
+      R(x, 1, 18, 3, "#8baabb");
+      R(x, 1, 18, 2, F);
+    }
+    if (r.reno) R(0, 30, w, 2, "#ffd36a");
+    const door = w - 13;
+    R(door, 8, 12, 24, "#52758a");
+    R(door + 1, 9, 10, 23, "#f5f7f3");
+    R(door + 2, 11, 8, 9, "#7ac9eb");
+    R(door + 3, 12, 2, 5, "#c3f6fa");
+    R(door + 2, 24, 3, 1, D);
+    if (sim.visitors.some(
+      (p) => p.goal === i && Math.abs(p.x - origin(i) - door) < 8 && p.z === fl(i)
+    ))
+      R(door + 1, 9, 6, 23, "#517595");
+    R(w / 2 - 25, 1, 50, 8, D);
+    label(
+      {
+        2: "WARD",
+        5: "EMERGENCY",
+        8: "SURGERY",
+        9: "ICU",
+        11: "MATERNITY",
+        10: "MRI",
+        6: "X-RAY"
+      }[k] || data[k][0].toUpperCase().slice(0, 11),
+      w / 2,
+      7,
+      6,
+      F
+    );
+    R(w - 16, 0, 16, 7, D);
+    label("L" + r.l, w - 8, 6, 6);
+    if (growth()) {
+      R(0, 0, 27, 7, D);
+      label("+" + fmt(earn(i)), 13, 6, 6, "#fff19c");
+    }
+    const windowWidth = r.span === 3 ? 40 : 23;
+    R(4, 9, windowWidth, 11, "#60839c");
+    R(
+      5,
+      10,
+      windowWidth - 2,
+      9,
+      hour() >= 19 || hour() < 7 ? "#374e88" : "#85d5fb"
+    );
+    for (let a = 7; a < windowWidth; a += 9) {
+      R(a, 14 + a % 3, 6, 4, "#ffffff4a");
+      R(a + 2, 10, 1, 9, F);
+    }
+    R(3, 19, windowWidth + 2, 2, F);
+    if (clinical) {
+      for (let j = 0; j < r.span; j++) {
+        const x = bedCenter(j);
+        R(x - 14, 33, 28, 2, "#61859e77");
+        for (let a of [-11, 10]) {
+          R(x + a, 29, 2, 5, "#70889c");
+          R(x + a - 1, 33, 4, 2, D);
+        }
+        R(x - 14, 24, 28, 6, "#879eaf");
+        R(x - 13, 23, 26, 5, F);
+        R(x - 12, 21, 9, 3, "#f7ffff");
+        R(x - 4, 23, 16, 5, tone);
+        R(x - 4, 24, 16, 1, "#ffffff88");
+        R(x - 15, 20, 2, 11, "#f7fafb");
+        R(x + 13, 24, 2, 7, F);
+        R(x - 14, 29, 28, 2, "#f4fbff");
+        R(x - 18, 13, 1, 19, "#567b97");
+        R(x - 20, 13, 6, 1, D);
+        R(x - 17, 14, 3, 5, F);
+        R(x - 17, 16, 3, 2, "#4cd8ee");
+        R(x - 4, 28, 8, 5, D);
+        label(String(j + 1), x, 32, 5);
+        if (j < r.span - 1) {
+          R(x + 17, 22, 9, 11, "#6991a7");
+          R(x + 17, 21, 9, 2, F);
+          R(x + 18, 24, 7, 3, "#fff3cc");
+          R(x + 18, 28, 7, 3, "#f5dec6");
+          R(x + 19, 18, 5, 3, j ? "#f59275" : "#48be93");
+        }
+      }
+      const mx = w - 48;
+      R(mx, 10, 27, 10, D);
+      for (let a = 0; a < 24; a++)
+        R(
+          mx + 1 + a,
+          15 + [0, 0, 0, -1, 1, -3, 2, 0][(a + Math.floor(t * 7)) % 8],
+          1,
+          1,
+          "#6affb2"
+        );
+      R(mx + 23, 11, 2, 2, red);
+      if (r.span === 3) {
+        R(51, 10, 26, 10, F);
+        R(52, 11, 10, 8, "#85afc5");
+        R(63, 11, 13, 8, "#7c9fb0");
+        for (let a = 0; a < 5; a++)
+          R(53 + 4 * a, 13 + a % 2, 3, 4, [F, "#ffae59", G][a % 3]);
+        R(82, 10, 10, 10, F);
+        cross(83, 11, red);
+      }
+    } else {
+      R(4, 25, w - 23, 8, "#82644f");
+      R(4, 24, w - 23, 2, "#ffe2ac");
+      for (let j = 0; j < r.span; j++) {
+        let x = bedCenter(j) - 5;
+        R(x - 7, 27, 14, 5, "#d7aa77");
+        if (k === 7 || k === 3 || k === 4) {
+          for (let a = 0; a < 4; a++) {
+            R(x - 6 + a * 4, 18, 3, 6, [F, G, red, "#6cc5ff"][a]);
+            R(x - 6 + a * 4, 17, 3, 1, D);
+          }
+        } else {
+          R(x - 9, 14, 18, 10, D);
+          R(x - 8, 15, 16, 7, "#65c8f7");
+          R(x - 6, 16, 6, 1, F);
+          R(x - 6, 18, 10, 1, F);
+        }
+      }
+      if (k === 10 || k === 6) {
+        R(34, 10, 25, 20, F);
+        R(37, 12, 19, 16, "#5484ac");
+        R(40, 14, 13, 12, D);
+        R(26, 23, 25, 4, F);
+      }
+      if (k === 19) {
+        R(36, 10, 23, 21, D);
+        for (let y = 12; y < 30; y += 5) {
+          R(37, y, 21, 3, "#486083");
+          R(39, y + 1, 3, 1, G);
+        }
+      }
+    }
+    if (hour() >= 19 || hour() < 7) R(0, 0, w, 32, "#ffefac23");
+    if (closed(i) || sim.tickets.some((q) => q.site === i)) {
+      R(w / 2 - 22, 0, 44, 8, "#973b4e");
+      label(closed(i) ? "CLOSED" : "IT", w / 2, 6, 6);
+    }
+  }
   function scene() {
     ground = H * 0.71 + cam;
     roof = ground - 45 * s.floors;
@@ -6347,16 +6544,16 @@ button.blue,
         if (active()[0] === job) worker(199, roof - 6, true, 0);
       }
     }
-    R(6, roof - 5, 576, 6, sim.style.frame);
-    R(7, roof - 6, 574, 2, F);
+    R(6, roof - 5, towerWidth - 12, 6, sim.style.frame);
+    R(7, roof - 6, towerWidth - 14, 2, F);
     R(18, roof - 16, 26, 10, "#7692a8");
     R(17, roof - 17, 28, 2, F);
     for (let n = 0; n < 5; n++) R(20 + 5 * n, roof - 13, 2, 6, "#46617c");
-    if (!active().length) worker(456, roof - 6, true, 0);
-    R(490, roof - 25, 2, 19, D);
-    R(486, roof - 18, 10, 1, D);
-    R(489, roof - 26, 4, 3, Math.sin(t * 4) > 0 ? red : F);
-    for (let sx of [85, 153, 292, 390]) {
+    if (!active().length) worker(392, roof - 6, true, 0);
+    R(443, roof - 25, 2, 19, D);
+    R(439, roof - 18, 10, 1, D);
+    R(442, roof - 26, 4, 3, Math.sin(t * 4) > 0 ? red : F);
+    for (let sx of [85, 153, 292, 339]) {
       R(sx, roof - 17, 31, 11, "#2a5579");
       R(sx + 1, roof - 16, 29, 8, "#478ec4");
       for (let n = 1; n < 5; n++) R(sx + 6 * n, roof - 16, 1, 8, "#aedaff");
@@ -6432,8 +6629,9 @@ button.blue,
     if (mode === "Person") portrait();
     if (ghost) {
       let gx = ghost.x / scale + pan, gy = ghost.y / scale;
-      R(gx - 32, gy - 22, 65, 45, G);
-      room(ghost.i, gx - 31, gy - 21);
+      let w = pitch * (s.rooms[ghost.i]?.span || 1);
+      R(gx - w / 2, gy - 22, w, 45, G);
+      room(ghost.i, gx - w / 2 + 1, gy - 21);
     }
     requestAnimationFrame(draw);
   }
@@ -6442,7 +6640,7 @@ button.blue,
   var holdTimer;
   var ghost;
   function address(e) {
-    let x = pan + (e.clientX - main.getBoundingClientRect().left) / scale, y = e.clientY / scale, f = Math.floor((ground - y) / 45), n = Math.floor((x - base) / 65);
+    let x = pan + (e.clientX - main.getBoundingClientRect().left) / scale, y = e.clientY / scale, f = Math.floor((ground - y) / 45), n = Math.floor((x - base) / pitch);
     return hitBay(x, f);
   }
   function dragRoom(e) {
@@ -6549,10 +6747,10 @@ button.blue,
       return;
     }
     if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 7) return;
-    let x = pan + (e.clientX - main.getBoundingClientRect().left) / scale, y = e.clientY / scale, f = Math.floor((ground - y) / 45), n = Math.floor((x - base) / 65);
+    let x = pan + (e.clientX - main.getBoundingClientRect().left) / scale, y = e.clientY / scale, f = Math.floor((ground - y) / 45), n = Math.floor((x - base) / pitch);
     if (mode || hiddenUI) return;
     if (move < 0 && pick < 0 && tapPerson(x, y)) return;
-    if (x >= 8 && x < base || sim.second && x >= 584 && x < 622 || sim.east && x > wingX && x < wingX + base) {
+    if (x >= 8 && x < base || sim.second && x >= extraLift - 19 && x < extraLift + 19 || sim.east && x > wingX && x < wingX + base) {
       slot = pick = -1;
       return show("Floor");
     }
