@@ -32,3 +32,18 @@ jobs:
         with:
           name: pictures
           path: pictures
+  # The same build that TestFlight gets, without signing
+  release:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for a real iPhone
+        run: |
+          set -euo pipefail
+          xcodebuild archive -project ios/HospitalTycoon.xcodeproj -scheme HospitalTycoon \
+            -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO MARKETING_VERSION="$(bash ios/version.sh)" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
+          APP="$RUNNER_TEMP/app.xcarchive/Products/Applications/HospitalTycoon.app"
+          for file in index.html bridge.js PrivacyInfo.xcprivacy Assets.car; do test -f "$APP/$file"; done
+          plutil -p "$APP/Info.plist"
