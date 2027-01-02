@@ -1,0 +1,41 @@
+# Sends the iPhone app to TestFlight. Needs a paid Apple Developer account; see "iPhone app" in README.md.
+name: Send to TestFlight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the secrets
+        env:
+          KEY: ${{ secrets.ASC_KEY }}
+        run: |
+          set -euo pipefail
+          for name in TEAM KEY_ID ISSUER KEY; do
+            [ -n "${!name}" ] || { echo "::error::A secret is missing ($name). See README.md, iPhone app."; exit 1; }
+          done
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/key.p8"
+      - name: Build
+        run: |
+          xcodebuild archive -project ios/HospitalTycoon.xcodeproj -scheme HospitalTycoon \
+            -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM="$TEAM" \
+            MARKETING_VERSION="$(bash ios/version.sh)" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
+      - name: Sign and send
+        run: |
+          cp ios/ExportOptions.plist "$RUNNER_TEMP/options.plist"
+          plutil -insert teamID -string "$TEAM" "$RUNNER_TEMP/options.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/options.plist" -exportPath "$RUNNER_TEMP/out" -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key.p8"

@@ -14755,7 +14755,7 @@ main #party:not(:empty) ~ #toast {
   }
   // A linked file: the browser keeps writing the newest progress into it
   var saveFile = null, fileBusy = false, fileTime = 0;
-  // Inside the Android app, the app itself opens phone files and sends the reminder
+  // Inside the Android or iPhone app, the app itself opens phone files and sends the reminder
   var phone = window.AndroidApp, phoneWait = {};
   window.appDone = (what, ok) => {
     const next = phoneWait[what];
@@ -14772,7 +14772,7 @@ main #party:not(:empty) ~ #toast {
     if (!name) return null;
     const yes = async () => "granted";
     return { name, queryPermission: yes, requestPermission: yes, createWritable: async () => ({ write: async (text) => {
-      if (!phone.writeLinked(text)) throw new Error("not saved");
+      if (!await phone.writeLinked(text)) throw new Error("not saved");
     }, close: async () => {
     } }) };
   }
@@ -15495,7 +15495,7 @@ main #party:not(:empty) ~ #toast {
   }
   function musicStep() {
     if (!audio || !s.sound || !volume() || s.music === false || s.paused || document.hidden) return;
-    if (audio.state === "suspended") audio.resume();
+    if (audio.state !== "running") audio.resume();
     if (audio.state !== "running") return;
     if (beatAt < audio.currentTime) beatAt = audio.currentTime + 0.05;
     while (beatAt < audio.currentTime + 0.5) {

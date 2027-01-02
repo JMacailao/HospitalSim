@@ -70,3 +70,20 @@ Open index.html in a browser. The game is self-contained and stores each mode in
 `android/` holds a small Android app that shows the game from files inside the app. It needs Android 7 or newer. In the app, Backup saves into phone files, the back button closes panels, and Settings has a reminder for when the hospital has worked 8 hours.
 
 Build it with `android/build.sh`; the tools it needs are listed in the script. Updates must be signed with the same key. The key is not in this repository: keep it private.
+
+## iPhone app
+
+`ios/` holds a small iPhone app that shows the same game from files inside the app. It needs iOS 16 or newer. Backup saves through Files and the share sheet, Settings has the 8-hour reminder, and buttons give a light tap. The app keeps its own copy of the saves in case iOS clears web storage.
+
+No Mac is needed. GitHub builds the app on a cloud Mac:
+
+- **iPhone check** runs whenever the game or `ios/` changes. It plays the game in a simulator and keeps pictures under the run's Artifacts.
+- **Send to TestFlight** is started by hand from the Actions tab, once the file is on the default branch. The version comes from `index.html`.
+
+Before the first TestFlight run, with a paid Apple Developer account:
+
+1. Register the bundle ID `io.github.jmacailao.hospitalsim` at developer.apple.com, then create the app in App Store Connect with it.
+2. In App Store Connect, under Users and Access → Integrations, create a team API key with the Admin role. Signing in the cloud needs that role. The key file downloads only once.
+3. In this repository, under Settings → Secrets and variables → Actions, add `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY` (the full text of the `.p8` file). Never commit the key.
+
+With a Mac, open `ios/HospitalTycoon.xcodeproj`. After adding files, run `ruby ios/make-project.rb`.
