@@ -6646,6 +6646,8 @@ main #party:not(:empty) ~ #toast {
     const kept = localStorage.getItem(key);
     s = JSON.parse(kept) || s;
     newHere = !kept;
+    // Set before the first save, so closing the game early does not skip the questions
+    if (newHere) s.ask = true;
   } catch {
     storage = false;
   }
